@@ -63,6 +63,90 @@ Kemampuan utama:
 
 ---
 
+## Screenshots
+
+## Login
+
+![Login](./images/login.png)
+
+## Dashboard
+
+![Dashboard](./images/dashboard.png)
+
+## Transactions
+
+![Transactions](./images/transactions.png)
+
+## Import
+
+![Import](./images/import.png)
+
+## Categories
+
+![Categories](./images/categories.png)
+
+## Add Transaction Modal
+
+![Add Transaction Modal](./images/modal-add-transaction.png)
+
+---
+
+## Step-by-Step Usage (Visual)
+
+### 1. Login
+
+- Buka aplikasi di browser.
+- Isi `admin` / `admin`.
+- Klik `Launch Dashboard`.
+
+![Login](./images/login.png)
+
+---
+
+### 2. Dashboard
+
+- Lihat KPI: income, expense, net cashflow.
+- Gunakan filter range: `This Month`, `Last 30 Days`, `This Year`, `All Time`, `Custom Range`.
+- Review chart trend dan financial freedom card.
+
+![Dashboard](./images/dashboard.png)
+
+---
+
+### 3. Transactions
+
+- Buka tab `Transactions`.
+- Lakukan search/filter/sort.
+- Klik `+ Add` untuk tambah transaksi.
+
+![Transactions](./images/transactions.png)
+
+#### Modal Add Transaction
+
+![Add Transaction Modal](./images/modal-add-transaction.png)
+
+---
+
+### 4. Import PDF/Text
+
+- Buka tab `Import`.
+- Upload file PDF/TXT atau paste text statement.
+- Klik `Parse Statement`, review hasil, lalu `Import`.
+
+![Import](./images/import.png)
+
+---
+
+### 5. Categories
+
+- Buka tab `Categories`.
+- Review daftar kategori income/expense.
+- Tambah kategori baru lewat tombol `+ Add Category`.
+
+![Categories](./images/categories.png)
+
+---
+
 ## 4. System Architecture
 
 Alur inti:
