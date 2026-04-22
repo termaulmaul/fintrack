@@ -3,6 +3,7 @@ import {
   LineChart, Line, BarChart, Bar, PieChart, Pie, Cell,
   XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer
 } from "recharts";
+import { financeRepository } from "./src/repositories/financeRepository";
 
 // ============================================================
 // DATA TYPES (as JSDoc for runtime clarity)
@@ -78,90 +79,6 @@ function autoCategorize(remarks, amount) {
 }
 
 // ============================================================
-// SAMPLE SEED DATA
-// ============================================================
-function generateSeedData() {
-  const now = new Date();
-  const txs = [];
-  const months = 6;
-  let id = 1;
-
-  const expenseTemplates = [
-    { desc: "Alfamart - Groceries", cat: "food", base: 150000 },
-    { desc: "GoPay Top Up - Transport", cat: "transport", base: 50000 },
-    { desc: "Indosat IOH - Monthly Plan", cat: "bills", base: 75000 },
-    { desc: "Netflix Subscription", cat: "subscriptions", base: 65000 },
-    { desc: "Shopee - Shopping", cat: "shopping", base: 250000 },
-    { desc: "Warung Makan Padang", cat: "food", base: 35000 },
-    { desc: "Biaya administrasi BCA", cat: "fees", base: 17000 },
-    { desc: "Grab - Ojek Online", cat: "transport", base: 30000 },
-    { desc: "Guardian - Vitamins", cat: "health", base: 120000 },
-    { desc: "Penarikan tunai ATM", cat: "cash", base: 500000 },
-  ];
-
-  for (let m = months - 1; m >= 0; m--) {
-    const d = new Date(now.getFullYear(), now.getMonth() - m, 1);
-    const yr = d.getFullYear();
-    const mo = d.getMonth();
-
-    // Salary
-    txs.push({
-      id: `tx-${id++}`, date: `${yr}-${String(mo + 1).padStart(2, "0")}-05`,
-      type: "income", amount: 8500000, category: "salary",
-      description: "Gaji Bulanan - PT Anugerah Mitrautama", merchant: "PT Anugerah",
-      source: "manual", rawRemarks: "GAJI BULANAN",
-      createdAt: new Date().toISOString(), updatedAt: new Date().toISOString(),
-    });
-
-    // Random expenses
-    const numExp = 8 + Math.floor(Math.random() * 6);
-    for (let i = 0; i < numExp; i++) {
-      const t = expenseTemplates[Math.floor(Math.random() * expenseTemplates.length)];
-      const day = 1 + Math.floor(Math.random() * 27);
-      const amount = Math.round(t.base * (0.8 + Math.random() * 0.6) / 1000) * 1000;
-      txs.push({
-        id: `tx-${id++}`,
-        date: `${yr}-${String(mo + 1).padStart(2, "0")}-${String(day).padStart(2, "0")}`,
-        type: "expense", amount, category: t.cat,
-        description: t.desc, merchant: t.desc.split(" - ")[0],
-        source: "manual", rawRemarks: t.desc,
-        createdAt: new Date().toISOString(), updatedAt: new Date().toISOString(),
-      });
-    }
-
-    // Occasional transfer in
-    if (m % 2 === 0) {
-      txs.push({
-        id: `tx-${id++}`,
-        date: `${yr}-${String(mo + 1).padStart(2, "0")}-15`,
-        type: "income", amount: 1500000, category: "transfer_in",
-        description: "Transfer dari Orang Tua", source: "manual",
-        rawRemarks: "TRANSFER DARI IBU",
-        createdAt: new Date().toISOString(), updatedAt: new Date().toISOString(),
-      });
-    }
-  }
-
-  return txs.sort((a, b) => b.date.localeCompare(a.date));
-}
-
-// ============================================================
-// PERSISTENCE
-// ============================================================
-const LS_KEYS = { transactions: "finapp_txs", categories: "finapp_cats" };
-
-function loadFromStorage(key, fallback) {
-  try {
-    const raw = localStorage.getItem(key);
-    return raw ? JSON.parse(raw) : fallback;
-  } catch { return fallback; }
-}
-
-function saveToStorage(key, data) {
-  try { localStorage.setItem(key, JSON.stringify(data)); } catch {}
-}
-
-// ============================================================
 // UTILITIES
 // ============================================================
 function formatIDR(n) {
@@ -172,12 +89,52 @@ function parseIDRAmount(str) {
   return parseFloat(str.replace(/\./g, "").replace(",", ".")) || 0;
 }
 
+const MONTH_MAP = {
+  jan: "01",
+  feb: "02",
+  mar: "03",
+  apr: "04",
+  mei: "05",
+  may: "05",
+  jun: "06",
+  jul: "07",
+  agu: "08",
+  ags: "08",
+  aug: "08",
+  sep: "09",
+  okt: "10",
+  oct: "10",
+  nov: "11",
+  des: "12",
+  dec: "12",
+};
+
+function parseDateToken(raw) {
+  const slash = raw.match(/^(\d{2})[/-](\d{2})[/-](\d{4})$/);
+  if (slash) return `${slash[3]}-${slash[2]}-${slash[1]}`;
+  const month = raw.match(/^(\d{1,2})\s+([A-Za-z]{3})\s+(\d{4})$/);
+  if (!month) return null;
+  const mm = MONTH_MAP[month[2].toLowerCase()];
+  if (!mm) return null;
+  return `${month[3]}-${mm}-${String(month[1]).padStart(2, "0")}`;
+}
+
 function fingerprint(tx) {
   return `${tx.date}|${tx.amount}|${(tx.rawRemarks || tx.description || "").toLowerCase().trim().slice(0, 40)}`;
 }
 
 function uid() {
   return `tx-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
+}
+
+function useViewport() {
+  const [width, setWidth] = useState(() => (typeof window === "undefined" ? 1280 : window.innerWidth));
+  useEffect(() => {
+    const onResize = () => setWidth(window.innerWidth);
+    window.addEventListener("resize", onResize);
+    return () => window.removeEventListener("resize", onResize);
+  }, []);
+  return width;
 }
 
 function monthKey(dateStr) {
@@ -189,11 +146,48 @@ function monthLabel(key) {
   return new Date(+y, +m - 1, 1).toLocaleDateString("id-ID", { month: "short", year: "2-digit" });
 }
 
+function ChartTooltip({ active, payload, label }) {
+  if (!active || !payload?.length) return null;
+  return (
+    <div style={{ background: "#1e293b", border: "1px solid rgba(255,255,255,0.1)", borderRadius: 10, padding: "10px 14px", fontSize: 13 }}>
+      <div style={{ color: "#94a3b8", marginBottom: 6 }}>{label}</div>
+      {payload.map(p => (
+        <div key={p.name} style={{ color: p.color, fontWeight: 600 }}>
+          {p.name}: {formatIDR(p.value)}
+        </div>
+      ))}
+    </div>
+  );
+}
+
+function CategorySection({ cats, title }) {
+  return (
+    <div>
+      <h3 style={{ fontSize: 14, color: "#64748b", margin: "0 0 12px", textTransform: "uppercase", letterSpacing: "0.08em" }}>{title}</h3>
+      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(200px, 1fr))", gap: 10 }}>
+        {cats.map(c => (
+          <div key={c.id} style={{
+            background: `${c.color}11`, border: `1px solid ${c.color}33`,
+            borderRadius: 12, padding: "14px 16px", display: "flex", alignItems: "center", gap: 12,
+          }}>
+            <span style={{ fontSize: 24 }}>{c.icon}</span>
+            <div>
+              <div style={{ fontWeight: 600, color: "#e2e8f0", fontSize: 14 }}>{c.name}</div>
+              <div style={{ fontSize: 11, color: c.color, marginTop: 2 }}>{c.type}</div>
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
 // ============================================================
 // PDF PARSER (browser-safe, pdf.js-free fallback with textarea paste)
 // ============================================================
 function parseMandiriStatement(text) {
   const lines = text.split("\n").map(l => l.trim()).filter(Boolean);
+  const normalizedText = text.replace(/\s+/g, " ").trim();
   const transactions = [];
   const header = {};
 
@@ -207,7 +201,7 @@ function parseMandiriStatement(text) {
   const closeMatch = text.match(/Saldo Akhir[:\s]+([\d.,]+)/i);
   if (closeMatch) header.closingBalance = parseIDRAmount(closeMatch[1]);
 
-  const periodMatch = text.match(/(\d{2}[-\/]\d{2}[-\/]\d{4})\s*[-–]\s*(\d{2}[-\/]\d{2}[-\/]\d{4})/);
+  const periodMatch = text.match(/(\d{2}[/-]\d{2}[/-]\d{4})\s*[-–]\s*(\d{2}[/-]\d{2}[/-]\d{4})/);
   if (periodMatch) {
     header.periodStart = periodMatch[1];
     header.periodEnd = periodMatch[2];
@@ -215,11 +209,11 @@ function parseMandiriStatement(text) {
 
   // Transaction row pattern: date, amount (+/-), balance, remarks
   // Typical: 01/01/2024  +1.000.000,00  9.000.000,00  Transfer dari BCA
-  const txPattern = /(\d{2}[\/\-]\d{2}[\/\-]\d{4})\s+([-+][\d.,]+)\s+([\d.,]+)\s+(.+?)(?=\d{2}[\/\-]\d{2}[\/\-]\d{4}|$)/gs;
+  const txPattern = /(\d{2}[/-]\d{2}[/-]\d{4})\s+([-+][\d.,]+)\s+([\d.,]+)\s+(.+?)(?=\d{2}[/-]\d{2}[/-]\d{4}|$)/gs;
   let match;
   while ((match = txPattern.exec(text)) !== null) {
     const [, rawDate, rawAmount, rawBal, rawRemarks] = match;
-    const [d, m, y] = rawDate.split(/[\/\-]/);
+    const [d, m, y] = rawDate.split(/[-/]/);
     const date = `${y}-${m}-${d}`;
     const amount = parseIDRAmount(rawAmount);
     const balance = parseIDRAmount(rawBal);
@@ -236,34 +230,121 @@ function parseMandiriStatement(text) {
     });
   }
 
-  // Fallback: line-by-line heuristic
+  // Fallback 0: dense parser for flattened PDF text from pdfjs.
+  if (transactions.length === 0) {
+    const start = normalizedText.search(/Keterangan\s+Remarks/i);
+    const dense = start >= 0 ? normalizedText.slice(start) : normalizedText;
+    const rowPattern = /(.+?)\s+(\d{1,3}(?:\.\d{3})*,\d{2})\s+\d+\s+([+-]\d{1,3}(?:\.\d{3})*,\d{2})\s+\d{2}:\d{2}:\d{2}\sWIB\s+(\d{1,2}\s[A-Za-z]{3}\s\d{4})(?=\s+.+?\s+\d{1,3}(?:\.\d{3})*,\d{2}\s+\d+\s+[+-]\d{1,3}(?:\.\d{3})*,\d{2}\s+\d{2}:\d{2}:\d{2}\sWIB\s+\d{1,2}\s[A-Za-z]{3}\s\d{4}|$)/g;
+    let m;
+    while ((m = rowPattern.exec(dense)) !== null) {
+      const remarks = m[1].replace(/^Keterangan\s+Remarks/i, "").replace(/\s+/g, " ").trim();
+      const runningBalance = parseIDRAmount(m[2]);
+      const amount = parseIDRAmount(m[3]);
+      const date = parseDateToken(m[4]);
+      if (!date || isNaN(amount)) continue;
+      const { category, confidence } = autoCategorize(remarks, amount);
+      transactions.push({
+        id: uid(),
+        date,
+        amount: Math.abs(amount),
+        type: amount >= 0 ? "income" : "expense",
+        category,
+        description: remarks || "(no description)",
+        rawRemarks: remarks || "(no description)",
+        runningBalance: isNaN(runningBalance) ? undefined : runningBalance,
+        source: "pdf-import",
+        confidence,
+        createdAt: new Date().toISOString(),
+        updatedAt: new Date().toISOString(),
+      });
+    }
+  }
+
+  // Fallback A: Mandiri e-statement line parser.
+  // Real extracted rows end with "...<running-balance><row-no> <signed-amount><time>WIB"
+  // then the date appears on next line as "02 Jan 2026".
+  if (transactions.length === 0) {
+    const noiseLine = /^(No|Date|Tanggal|Saldo|Balance|Nominal|Amount|Keterangan|Remarks|e-Statement|Nama\/Name|Cabang\/Branch|Periode\/Period|Mata Uang\/Currency|Tabungan|PT Bank|Mandiri Call|\d+\sof\s\d+|\d+\sdari)$/i;
+    const rows = [];
+    let remarkBuffer = [];
+    let pending = null;
+    for (const line of lines) {
+      if (noiseLine.test(line)) continue;
+      const parsedDate = parseDateToken(line);
+      if (parsedDate && pending) {
+        rows.push({ ...pending, date: parsedDate, remarks: remarkBuffer.join(" ").trim() });
+        pending = null;
+        remarkBuffer = [];
+        continue;
+      }
+
+      if (/WIB$/i.test(line)) {
+        const signed = line.match(/([+-]\d{1,3}(?:\.\d{3})*,\d{2})\s*(\d{2}:\d{2}:\d{2}\s*WIB)$/i);
+        if (!signed) {
+          remarkBuffer.push(line);
+          continue;
+        }
+        const rawAmount = signed[1];
+        const beforeAmount = line.slice(0, signed.index).trim();
+        const balMatch = beforeAmount.match(/(\d{1,3}(?:\.\d{3})*,\d{2})\s*\d*$/);
+        const rawBal = balMatch ? balMatch[1] : null;
+        pending = { rawAmount, rawBal };
+        continue;
+      }
+
+      if (line.length > 2 && !/^\d+$/.test(line)) remarkBuffer.push(line);
+    }
+
+    rows.forEach((row) => {
+      const amount = parseIDRAmount(row.rawAmount);
+      const balance = row.rawBal ? parseIDRAmount(row.rawBal) : undefined;
+      if (!row.date || isNaN(amount)) return;
+      const remarks = row.remarks.replace(/\s+/g, " ").trim();
+      const { category, confidence } = autoCategorize(remarks, amount);
+      transactions.push({
+        id: uid(),
+        date: row.date,
+        amount: Math.abs(amount),
+        type: amount >= 0 ? "income" : "expense",
+        category,
+        description: remarks || "(no description)",
+        rawRemarks: remarks || "(no description)",
+        runningBalance: balance,
+        source: "pdf-import",
+        confidence,
+        createdAt: new Date().toISOString(),
+        updatedAt: new Date().toISOString(),
+      });
+    });
+  }
+
+  // Fallback B: old generic line-by-line heuristic
   if (transactions.length === 0) {
     let i = 0;
     while (i < lines.length) {
       const line = lines[i];
-      const dateMatch = line.match(/^(\d{2})[\/\-](\d{2})[\/\-](\d{4})/);
-      if (dateMatch) {
-        const date = `${dateMatch[3]}-${dateMatch[2]}-${dateMatch[1]}`;
+      const dateCandidate = line.match(/^(\d{2}[/-]\d{2}[/-]\d{4}|\d{1,2}\s+[A-Za-z]{3}\s+\d{4})/);
+      if (dateCandidate) {
+        const date = parseDateToken(dateCandidate[1]);
         const amountMatch = line.match(/([-+][\d.,]{3,})/);
-        if (amountMatch) {
+        if (date && amountMatch) {
           const rawAmount = amountMatch[1];
           const amount = parseIDRAmount(rawAmount);
-          let remarks = line.replace(dateMatch[0], "").replace(amountMatch[0], "").trim();
-          // Merge continuation lines
+          let remarks = line.replace(dateCandidate[1], "").replace(amountMatch[0], "").trim();
           let j = i + 1;
-          while (j < lines.length && !lines[j].match(/^\d{2}[\/\-]\d{2}[\/\-]\d{4}/)) {
+          while (j < lines.length && !lines[j].match(/^(\d{2}[/-]\d{2}[/-]\d{4}|\d{1,2}\s+[A-Za-z]{3}\s+\d{4})/)) {
             const cont = lines[j];
             if (cont.match(/^[\d.,]+$/) || cont.length < 3) { j++; continue; }
             remarks += " " + cont;
             j++;
           }
           remarks = remarks.replace(/\s+/g, " ").trim();
-          if (remarks.length > 0 && !isNaN(amount)) {
+          if (!isNaN(amount)) {
             const { category, confidence } = autoCategorize(remarks, amount);
             transactions.push({
               id: uid(), date, amount: Math.abs(amount),
               type: amount >= 0 ? "income" : "expense",
-              category, description: remarks, rawRemarks: remarks,
+              category, description: remarks || "(no description)", rawRemarks: remarks || "(no description)",
               source: "pdf-import", confidence,
               createdAt: new Date().toISOString(), updatedAt: new Date().toISOString(),
             });
@@ -280,9 +361,11 @@ function parseMandiriStatement(text) {
 }
 
 async function extractTextFromPDF(file) {
-  const pdfjs = await import("https://esm.sh/pdfjs-dist@4.6.82/build/pdf.min.mjs");
+  const pdfjs = await import("pdfjs-dist");
+  const worker = await import("pdfjs-dist/build/pdf.worker.min.mjs?url");
+  pdfjs.GlobalWorkerOptions.workerSrc = worker.default;
   const buffer = await file.arrayBuffer();
-  const loadingTask = pdfjs.getDocument({ data: buffer });
+  const loadingTask = pdfjs.getDocument({ data: buffer, useWorkerFetch: false });
   const pdf = await loadingTask.promise;
   const parts = [];
   for (let pageNum = 1; pageNum <= pdf.numPages; pageNum++) {
@@ -297,44 +380,71 @@ async function extractTextFromPDF(file) {
 // ============================================================
 // HOOKS
 // ============================================================
-function useFinanceStore() {
-  const [transactions, setTransactions] = useState(() =>
-    loadFromStorage(LS_KEYS.transactions, generateSeedData())
-  );
-  const [categories, setCategories] = useState(() =>
-    loadFromStorage(LS_KEYS.categories, ALL_DEFAULT_CATEGORIES)
-  );
+function useFinanceStore(owner) {
+  const [transactions, setTransactions] = useState([]);
+  const [categories, setCategories] = useState(ALL_DEFAULT_CATEGORIES);
 
-  useEffect(() => { saveToStorage(LS_KEYS.transactions, transactions); }, [transactions]);
-  useEffect(() => { saveToStorage(LS_KEYS.categories, categories); }, [categories]);
+  useEffect(() => {
+    let active = true;
+    (async () => {
+      try {
+        await financeRepository.initialize({
+          seedCategories: ALL_DEFAULT_CATEGORIES,
+          seedTransactions: [],
+          owner,
+        });
+        const [dbTxs, dbCats] = await Promise.all([
+          financeRepository.getTransactions(owner),
+          financeRepository.getCategories(owner),
+        ]);
+        if (!active) return;
+        setTransactions(dbTxs);
+        setCategories(dbCats.length ? dbCats : ALL_DEFAULT_CATEGORIES);
+      } catch {
+        if (!active) return;
+        setTransactions([]);
+        setCategories(ALL_DEFAULT_CATEGORIES);
+      }
+    })();
+    return () => { active = false; };
+  }, [owner]);
 
-  const addTransaction = useCallback((tx) => {
-    setTransactions(prev => [{ ...tx, id: uid(), createdAt: new Date().toISOString(), updatedAt: new Date().toISOString() }, ...prev]);
-  }, []);
+  const addTransaction = useCallback(async (tx) => {
+    const next = { ...tx, id: uid(), createdAt: new Date().toISOString(), updatedAt: new Date().toISOString() };
+    await financeRepository.addTransaction(next, owner);
+    setTransactions(prev => [next, ...prev]);
+  }, [owner]);
 
-  const updateTransaction = useCallback((id, updates) => {
-    setTransactions(prev => prev.map(t => t.id === id ? { ...t, ...updates, updatedAt: new Date().toISOString() } : t));
-  }, []);
+  const updateTransaction = useCallback(async (id, updates) => {
+    const patched = { ...updates, updatedAt: new Date().toISOString() };
+    await financeRepository.updateTransaction(id, patched, owner);
+    setTransactions(prev => prev.map(t => t.id === id ? { ...t, ...patched } : t));
+  }, [owner]);
 
-  const deleteTransaction = useCallback((id) => {
+  const deleteTransaction = useCallback(async (id) => {
+    await financeRepository.deleteTransaction(id, owner);
     setTransactions(prev => prev.filter(t => t.id !== id));
-  }, []);
+  }, [owner]);
 
-  const bulkDelete = useCallback((ids) => {
+  const bulkDelete = useCallback(async (ids) => {
+    await financeRepository.bulkDeleteTransactions(Array.from(ids), owner);
     setTransactions(prev => prev.filter(t => !ids.has(t.id)));
-  }, []);
+  }, [owner]);
 
-  const importTransactions = useCallback((txs) => {
-    setTransactions(prev => {
-      const existing = new Set(prev.map(fingerprint));
-      const unique = txs.filter(t => !existing.has(fingerprint(t)));
-      return [...unique, ...prev].sort((a, b) => b.date.localeCompare(a.date));
-    });
-  }, []);
+  const importTransactions = useCallback(async (txs) => {
+    const existing = new Set(transactions.map(fingerprint));
+    const unique = txs.filter(t => !existing.has(fingerprint(t)));
+    if (!unique.length) return 0;
+    await financeRepository.importTransactions(unique, owner);
+    setTransactions(prev => [...unique, ...prev].sort((a, b) => b.date.localeCompare(a.date)));
+    return unique.length;
+  }, [transactions, owner]);
 
-  const addCategory = useCallback((cat) => {
-    setCategories(prev => [...prev, { ...cat, id: `cat-${Date.now()}` }]);
-  }, []);
+  const addCategory = useCallback(async (cat) => {
+    const next = { ...cat, id: `cat-${Date.now()}` };
+    await financeRepository.addCategory(next, owner);
+    setCategories(prev => [...prev, next]);
+  }, [owner]);
 
   return {
     transactions, categories,
@@ -348,9 +458,6 @@ function useFinanceStore() {
 // ============================================================
 function useAnalytics(transactions) {
   return useMemo(() => {
-    const now = new Date();
-    const currentMonth = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}`;
-
     const byMonth = {};
     transactions.forEach(tx => {
       const mk = monthKey(tx.date);
@@ -368,13 +475,13 @@ function useAnalytics(transactions) {
       net: byMonth[mk].income - byMonth[mk].expense,
     }));
 
-    const cur = byMonth[currentMonth] || { income: 0, expense: 0, txs: [] };
     const totalIncome = transactions.filter(t => t.type === "income").reduce((s, t) => s + t.amount, 0);
     const totalExpense = transactions.filter(t => t.type === "expense").reduce((s, t) => s + t.amount, 0);
+    const periodTxCount = transactions.length;
 
-    // Category breakdown for current month
+    // Category breakdown for currently filtered period
     const catBreakdown = {};
-    cur.txs.filter(t => t.type === "expense").forEach(t => {
+    transactions.filter(t => t.type === "expense").forEach(t => {
       catBreakdown[t.category] = (catBreakdown[t.category] || 0) + t.amount;
     });
 
@@ -383,15 +490,67 @@ function useAnalytics(transactions) {
       .sort((a, b) => b.value - a.value)
       .slice(0, 8);
 
+    const sortedDates = transactions.map(t => t.date).filter(Boolean).sort();
+    const firstDate = sortedDates[0];
+    const lastDate = sortedDates[sortedDates.length - 1];
+    const observedDays = firstDate && lastDate
+      ? Math.max(1, Math.ceil((new Date(`${lastDate}T00:00:00`) - new Date(`${firstDate}T00:00:00`)) / (1000 * 60 * 60 * 24)) + 1)
+      : 0;
+    const observedMonthsEquivalent = observedDays > 0 ? Math.max(observedDays / 30.44, 1) : 0;
+    const avgMonthlyExpense = observedMonthsEquivalent > 0 ? totalExpense / observedMonthsEquivalent : 0;
+    const annualExpenseEstimate = avgMonthlyExpense * 12;
+    const withdrawalRate = 0.04;
+    const financialFreedomTarget = withdrawalRate > 0 ? annualExpenseEstimate / withdrawalRate : 0;
+
+    const freedomConfidence = observedDays >= 180 ? "high" : observedDays >= 60 ? "medium" : "low";
+    const freedomConfidenceLabel = freedomConfidence === "high"
+      ? "High confidence"
+      : freedomConfidence === "medium"
+        ? "Medium confidence"
+        : "Low confidence (short period)";
+
     return {
       monthlyData, totalIncome, totalExpense,
       netCashflow: totalIncome - totalExpense,
-      currentMonthIncome: cur.income,
-      currentMonthExpense: cur.expense,
+      periodIncome: totalIncome,
+      periodExpense: totalExpense,
+      periodTxCount,
       pieData,
       recentTransactions: transactions.slice(0, 8),
+      observedDays,
+      avgMonthlyExpense,
+      annualExpenseEstimate,
+      withdrawalRate,
+      financialFreedomTarget,
+      freedomConfidence,
+      freedomConfidenceLabel,
     };
   }, [transactions]);
+}
+
+function inDateRange(date, mode, from, to) {
+  const d = new Date(`${date}T00:00:00`);
+  const now = new Date();
+  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  if (mode === "all") return true;
+  if (mode === "month") {
+    return d.getFullYear() === now.getFullYear() && d.getMonth() === now.getMonth();
+  }
+  if (mode === "30d") {
+    const start = new Date(today);
+    start.setDate(start.getDate() - 29);
+    return d >= start && d <= today;
+  }
+  if (mode === "year") {
+    return d.getFullYear() === now.getFullYear();
+  }
+  if (mode === "custom") {
+    if (!from && !to) return true;
+    if (from && d < new Date(`${from}T00:00:00`)) return false;
+    if (to && d > new Date(`${to}T23:59:59`)) return false;
+    return true;
+  }
+  return true;
 }
 
 // ============================================================
@@ -470,7 +629,7 @@ function Modal({ open, onClose, title, children, width = 560 }) {
     }} onClick={onClose}>
       <div style={{
         background: "#0f172a", border: "1px solid rgba(255,255,255,0.1)", borderRadius: 20,
-        padding: 28, width: "100%", maxWidth: width, maxHeight: "90vh", overflowY: "auto",
+        padding: "clamp(16px, 2.5vw, 28px)", width: "100%", maxWidth: width, maxHeight: "90vh", overflowY: "auto",
         boxShadow: "0 24px 64px rgba(0,0,0,0.6)",
       }} onClick={e => e.stopPropagation()}>
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 24 }}>
@@ -540,6 +699,8 @@ function Btn({ children, variant = "primary", ...props }) {
 // TRANSACTION FORM
 // ============================================================
 function TransactionForm({ categories, onSave, initial = {}, onClose }) {
+  const vw = useViewport();
+  const isNarrow = vw < 720;
   const [form, setForm] = useState({
     date: new Date().toISOString().slice(0, 10),
     type: "expense", amount: "", category: "other_exp",
@@ -555,29 +716,29 @@ function TransactionForm({ categories, onSave, initial = {}, onClose }) {
     return next;
   });
 
-  const handleSave = () => {
+  const handleSave = async () => {
     if (!form.amount || !form.date || !form.description) return;
-    onSave({ ...form, amount: parseFloat(form.amount) });
+    await onSave({ ...form, amount: parseFloat(form.amount) });
     onClose();
   };
 
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
-      <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12 }}>
+      <div style={{ display: "grid", gridTemplateColumns: isNarrow ? "1fr" : "1fr 1fr", gap: 12 }}>
         <Input label="Date" type="date" value={form.date} onChange={e => set("date", e.target.value)} />
         <Select label="Type" value={form.type} onChange={e => set("type", e.target.value)}>
           <option value="income">Income</option>
           <option value="expense">Expense</option>
         </Select>
       </div>
-      <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12 }}>
+      <div style={{ display: "grid", gridTemplateColumns: isNarrow ? "1fr" : "1fr 1fr", gap: 12 }}>
         <Input label="Amount (IDR)" type="number" placeholder="0" value={form.amount} onChange={e => set("amount", e.target.value)} />
         <Select label="Category" value={form.category} onChange={e => set("category", e.target.value)}>
           {filteredCats.map(c => <option key={c.id} value={c.id}>{c.icon} {c.name}</option>)}
         </Select>
       </div>
       <Input label="Description *" placeholder="e.g. Makan siang di warung..." value={form.description} onChange={e => set("description", e.target.value)} />
-      <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12 }}>
+      <div style={{ display: "grid", gridTemplateColumns: isNarrow ? "1fr" : "1fr 1fr", gap: 12 }}>
         <Input label="Merchant" placeholder="e.g. Alfamart" value={form.merchant} onChange={e => set("merchant", e.target.value)} />
         <Select label="Payment Method" value={form.paymentMethod} onChange={e => set("paymentMethod", e.target.value)}>
           <option value="">Select...</option>
@@ -599,39 +760,52 @@ function TransactionForm({ categories, onSave, initial = {}, onClose }) {
 // ============================================================
 // DASHBOARD PAGE
 // ============================================================
-function DashboardPage({ transactions, categories, analytics }) {
+function DashboardPage({ categories, analytics, dateFilter, setDateFilter }) {
+  const vw = useViewport();
+  const isMobile = vw < 640;
+  const isTablet = vw < 1024;
   const getCat = id => categories.find(c => c.id === id);
   const COLORS = categories.map(c => c.color);
-
-  const CustomTooltip = ({ active, payload, label }) => {
-    if (!active || !payload?.length) return null;
-    return (
-      <div style={{ background: "#1e293b", border: "1px solid rgba(255,255,255,0.1)", borderRadius: 10, padding: "10px 14px", fontSize: 13 }}>
-        <div style={{ color: "#94a3b8", marginBottom: 6 }}>{label}</div>
-        {payload.map(p => (
-          <div key={p.name} style={{ color: p.color, fontWeight: 600 }}>
-            {p.name}: {formatIDR(p.value)}
-          </div>
-        ))}
-      </div>
-    );
-  };
+  const rangeLabel = dateFilter.mode === "month"
+    ? "This Month"
+    : dateFilter.mode === "30d"
+      ? "Last 30 Days"
+      : dateFilter.mode === "year"
+        ? "This Year"
+        : dateFilter.mode === "custom"
+          ? "Custom Range"
+          : "All Time";
 
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 24 }}>
+      <div style={{ display: "flex", gap: 10, flexWrap: "wrap", alignItems: "center" }}>
+        <Select value={dateFilter.mode} onChange={e => setDateFilter(p => ({ ...p, mode: e.target.value }))} style={{ maxWidth: isMobile ? "100%" : 220, width: isMobile ? "100%" : "auto" }}>
+          <option value="month">This Month</option>
+          <option value="30d">Last 30 Days</option>
+          <option value="year">This Year</option>
+          <option value="all">All Time</option>
+          <option value="custom">Custom Range</option>
+        </Select>
+        {dateFilter.mode === "custom" && (
+          <>
+            <Input type="date" value={dateFilter.from} onChange={e => setDateFilter(p => ({ ...p, from: e.target.value }))} style={{ width: isMobile ? "100%" : 160, minWidth: isMobile ? "100%" : 0 }} />
+            <Input type="date" value={dateFilter.to} onChange={e => setDateFilter(p => ({ ...p, to: e.target.value }))} style={{ width: isMobile ? "100%" : 160, minWidth: isMobile ? "100%" : 0 }} />
+          </>
+        )}
+      </div>
       {/* Stat Cards */}
-      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(200px, 1fr))", gap: 16 }}>
+      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(180px, 1fr))", gap: 14 }}>
         <StatCard label="Total Income" value={formatIDR(analytics.totalIncome)} icon="💰" color="#22c55e" />
         <StatCard label="Total Expense" value={formatIDR(analytics.totalExpense)} icon="💸" color="#ef4444" />
         <StatCard label="Net Cashflow" value={formatIDR(analytics.netCashflow)} icon="📊"
           color={analytics.netCashflow >= 0 ? "#22c55e" : "#ef4444"} />
-        <StatCard label="This Month" value={formatIDR(analytics.currentMonthIncome - analytics.currentMonthExpense)}
+        <StatCard label={rangeLabel} value={formatIDR(analytics.periodIncome - analytics.periodExpense)}
           icon="📅" color="#6366f1"
-          sub={`In: ${formatIDR(analytics.currentMonthIncome)} | Out: ${formatIDR(analytics.currentMonthExpense)}`} />
+          sub={`In: ${formatIDR(analytics.periodIncome)} | Out: ${formatIDR(analytics.periodExpense)}`} />
       </div>
 
       {/* Charts row */}
-      <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 20 }}>
+      <div style={{ display: "grid", gridTemplateColumns: `repeat(auto-fit, minmax(${isMobile ? 260 : 320}px, 1fr))`, gap: 16 }}>
         {/* Bar chart */}
         <div style={{ background: "rgba(255,255,255,0.03)", border: "1px solid rgba(255,255,255,0.07)", borderRadius: 16, padding: 20 }}>
           <h3 style={{ margin: "0 0 16px", fontSize: 15, color: "#cbd5e1", fontWeight: 600 }}>Monthly Income vs Expense</h3>
@@ -640,7 +814,7 @@ function DashboardPage({ transactions, categories, analytics }) {
               <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.05)" />
               <XAxis dataKey="month" stroke="#475569" tick={{ fill: "#64748b", fontSize: 12 }} />
               <YAxis stroke="#475569" tick={{ fill: "#64748b", fontSize: 11 }} tickFormatter={v => `${(v / 1e6).toFixed(1)}M`} />
-              <Tooltip content={<CustomTooltip />} />
+              <Tooltip content={<ChartTooltip />} />
               <Bar dataKey="income" fill="#22c55e" radius={[4, 4, 0, 0]} name="Income" />
               <Bar dataKey="expense" fill="#ef4444" radius={[4, 4, 0, 0]} name="Expense" />
             </BarChart>
@@ -649,9 +823,10 @@ function DashboardPage({ transactions, categories, analytics }) {
 
         {/* Donut chart */}
         <div style={{ background: "rgba(255,255,255,0.03)", border: "1px solid rgba(255,255,255,0.07)", borderRadius: 16, padding: 20 }}>
-          <h3 style={{ margin: "0 0 16px", fontSize: 15, color: "#cbd5e1", fontWeight: 600 }}>Expense by Category (This Month)</h3>
-          <div style={{ display: "flex", alignItems: "center", gap: 16 }}>
-            <ResponsiveContainer width={160} height={160}>
+          <h3 style={{ margin: "0 0 16px", fontSize: 15, color: "#cbd5e1", fontWeight: 600 }}>{`Expense by Category (${rangeLabel})`}</h3>
+          <div style={{ display: "flex", flexDirection: isTablet ? "column" : "row", alignItems: "center", gap: 16 }}>
+            <div style={{ width: isTablet ? "100%" : 180, maxWidth: isTablet ? 260 : 180, height: 180 }}>
+              <ResponsiveContainer width="100%" height="100%">
               <PieChart>
                 <Pie data={analytics.pieData} cx="50%" cy="50%" innerRadius={45} outerRadius={72}
                   dataKey="value" paddingAngle={2}>
@@ -663,6 +838,7 @@ function DashboardPage({ transactions, categories, analytics }) {
                 <Tooltip formatter={(v) => formatIDR(v)} />
               </PieChart>
             </ResponsiveContainer>
+            </div>
             <div style={{ flex: 1, display: "flex", flexDirection: "column", gap: 6 }}>
               {analytics.pieData.slice(0, 6).map(entry => {
                 const cat = getCat(entry.id);
@@ -686,10 +862,41 @@ function DashboardPage({ transactions, categories, analytics }) {
             <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.05)" />
             <XAxis dataKey="month" stroke="#475569" tick={{ fill: "#64748b", fontSize: 12 }} />
             <YAxis stroke="#475569" tick={{ fill: "#64748b", fontSize: 11 }} tickFormatter={v => `${(v / 1e6).toFixed(1)}M`} />
-            <Tooltip content={<CustomTooltip />} />
+            <Tooltip content={<ChartTooltip />} />
             <Line type="monotone" dataKey="net" stroke="#6366f1" strokeWidth={2.5} dot={{ r: 4, fill: "#6366f1" }} name="Net" />
           </LineChart>
         </ResponsiveContainer>
+      </div>
+
+      {/* Financial Freedom card */}
+      <div style={{ background: "rgba(99,102,241,0.08)", border: "1px solid rgba(99,102,241,0.24)", borderRadius: 16, padding: 20 }}>
+        <h3 style={{ margin: "0 0 8px", fontSize: 15, color: "#cbd5e1", fontWeight: 700 }}>Financial Freedom Target</h3>
+        <div style={{ fontSize: 26, fontWeight: 800, color: "#a5b4fc", letterSpacing: "-0.02em", marginBottom: 8 }}>
+          {formatIDR(analytics.financialFreedomTarget)}
+        </div>
+        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(180px, 1fr))", gap: 10 }}>
+          <div style={{ fontSize: 12, color: "#94a3b8" }}>
+            Avg Monthly Expense
+            <div style={{ color: "#e2e8f0", fontSize: 14, fontWeight: 700 }}>{formatIDR(analytics.avgMonthlyExpense)}</div>
+          </div>
+          <div style={{ fontSize: 12, color: "#94a3b8" }}>
+            Annual Expense (Estimate)
+            <div style={{ color: "#e2e8f0", fontSize: 14, fontWeight: 700 }}>{formatIDR(analytics.annualExpenseEstimate)}</div>
+          </div>
+          <div style={{ fontSize: 12, color: "#94a3b8" }}>
+            Rule
+            <div style={{ color: "#e2e8f0", fontSize: 14, fontWeight: 700 }}>{`${(analytics.withdrawalRate * 100).toFixed(0)}% withdrawal (25x)`}</div>
+          </div>
+          <div style={{ fontSize: 12, color: "#94a3b8" }}>
+            Reliability
+            <div style={{ color: analytics.freedomConfidence === "high" ? "#22c55e" : analytics.freedomConfidence === "medium" ? "#f59e0b" : "#f97316", fontSize: 14, fontWeight: 700 }}>
+              {analytics.freedomConfidenceLabel}
+            </div>
+          </div>
+        </div>
+        <div style={{ marginTop: 10, fontSize: 11, color: "#64748b" }}>
+          Based on filtered data only · observed {analytics.observedDays} day(s) · {analytics.periodTxCount} transaction(s)
+        </div>
       </div>
 
       {/* Recent transactions */}
@@ -703,10 +910,10 @@ function DashboardPage({ transactions, categories, analytics }) {
                 display: "flex", alignItems: "center", justifyContent: "space-between",
                 padding: "12px 0", borderBottom: "1px solid rgba(255,255,255,0.05)",
               }}>
-                <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
+                <div style={{ display: "flex", alignItems: "center", gap: 12, minWidth: 0, flex: 1 }}>
                   <span style={{ fontSize: 22 }}>{cat?.icon || "💳"}</span>
-                  <div>
-                    <div style={{ fontSize: 14, color: "#e2e8f0", fontWeight: 500 }}>{tx.description}</div>
+                  <div style={{ minWidth: 0, flex: 1 }}>
+                    <div style={{ fontSize: 14, color: "#e2e8f0", fontWeight: 500, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{tx.description}</div>
                     <div style={{ fontSize: 12, color: "#475569" }}>{tx.date} · {cat?.name}</div>
                   </div>
                 </div>
@@ -726,6 +933,9 @@ function DashboardPage({ transactions, categories, analytics }) {
 // TRANSACTIONS PAGE
 // ============================================================
 function TransactionsPage({ transactions, categories, onAdd, onEdit, onDelete, onBulkDelete, toast }) {
+  const vw = useViewport();
+  const isMobile = vw < 640;
+  const isSmallTablet = vw < 960;
   const [search, setSearch] = useState("");
   const [filterType, setFilterType] = useState("all");
   const [filterCat, setFilterCat] = useState("all");
@@ -765,8 +975,9 @@ function TransactionsPage({ transactions, categories, onAdd, onEdit, onDelete, o
     return txs;
   }, [transactions, search, filterType, filterCat, filterDateFrom, filterDateTo, sort]);
 
-  const paged = filtered.slice(page * PAGE_SIZE, (page + 1) * PAGE_SIZE);
   const totalPages = Math.ceil(filtered.length / PAGE_SIZE);
+  const safePage = Math.min(page, Math.max(totalPages - 1, 0));
+  const paged = filtered.slice(safePage * PAGE_SIZE, (safePage + 1) * PAGE_SIZE);
 
   const toggleSort = (key) => {
     setSort(s => s.key === key ? { key, dir: s.dir === "asc" ? "desc" : "asc" } : { key, dir: "desc" });
@@ -800,20 +1011,20 @@ function TransactionsPage({ transactions, categories, onAdd, onEdit, onDelete, o
     <div style={{ display: "flex", flexDirection: "column", gap: 20 }}>
       {/* Controls */}
       <div style={{ display: "flex", gap: 12, flexWrap: "wrap", alignItems: "flex-end" }}>
-        <div style={{ flex: "1 1 200px" }}>
+        <div style={{ flex: "1 1 220px", minWidth: isMobile ? "100%" : 220 }}>
           <Input placeholder="🔍  Search description, merchant..." value={search} onChange={e => { setSearch(e.target.value); setPage(0); }} />
         </div>
-        <select value={filterType} onChange={e => { setFilterType(e.target.value); setPage(0); }} style={{ background: "#1e293b", border: "1px solid rgba(255,255,255,0.1)", borderRadius: 10, padding: "10px 14px", color: "#f1f5f9", fontSize: 13, fontFamily: "inherit" }}>
+        <select value={filterType} onChange={e => { setFilterType(e.target.value); setPage(0); }} style={{ background: "#1e293b", border: "1px solid rgba(255,255,255,0.1)", borderRadius: 10, padding: "10px 14px", color: "#f1f5f9", fontSize: 13, fontFamily: "inherit", minWidth: isMobile ? "calc(50% - 6px)" : 140, flex: isMobile ? "1 1 calc(50% - 6px)" : "0 0 auto" }}>
           <option value="all">All Types</option>
           <option value="income">Income</option>
           <option value="expense">Expense</option>
         </select>
-        <select value={filterCat} onChange={e => { setFilterCat(e.target.value); setPage(0); }} style={{ background: "#1e293b", border: "1px solid rgba(255,255,255,0.1)", borderRadius: 10, padding: "10px 14px", color: "#f1f5f9", fontSize: 13, fontFamily: "inherit" }}>
+        <select value={filterCat} onChange={e => { setFilterCat(e.target.value); setPage(0); }} style={{ background: "#1e293b", border: "1px solid rgba(255,255,255,0.1)", borderRadius: 10, padding: "10px 14px", color: "#f1f5f9", fontSize: 13, fontFamily: "inherit", minWidth: isMobile ? "100%" : 180, flex: isMobile ? "1 1 100%" : "0 0 auto" }}>
           <option value="all">All Categories</option>
           {categories.map(c => <option key={c.id} value={c.id}>{c.icon} {c.name}</option>)}
         </select>
-        <Input type="date" value={filterDateFrom} onChange={e => setFilterDateFrom(e.target.value)} style={{ width: 140 }} />
-        <Input type="date" value={filterDateTo} onChange={e => setFilterDateTo(e.target.value)} style={{ width: 140 }} />
+        <Input type="date" value={filterDateFrom} onChange={e => { setFilterDateFrom(e.target.value); setPage(0); }} style={{ width: isMobile ? "calc(50% - 6px)" : 140 }} />
+        <Input type="date" value={filterDateTo} onChange={e => { setFilterDateTo(e.target.value); setPage(0); }} style={{ width: isMobile ? "calc(50% - 6px)" : 140 }} />
         <Btn variant="ghost" onClick={exportCSV}>⬇ CSV</Btn>
         {selected.size > 0 && (
           <Btn variant="danger" onClick={() => { onBulkDelete(selected); setSelected(new Set()); toast(`Deleted ${selected.size} transactions`, "success"); }}>
@@ -823,8 +1034,45 @@ function TransactionsPage({ transactions, categories, onAdd, onEdit, onDelete, o
         <Btn onClick={() => { setEditTx(null); setShowForm(true); }}>+ Add</Btn>
       </div>
 
-      {/* Table */}
+      {/* Data view */}
       <div style={{ background: "rgba(255,255,255,0.02)", border: "1px solid rgba(255,255,255,0.07)", borderRadius: 16, overflow: "hidden" }}>
+        {isSmallTablet ? (
+          <div style={{ display: "flex", flexDirection: "column" }}>
+            {paged.length === 0 && (
+              <div style={{ textAlign: "center", padding: 28, color: "#64748b", fontSize: 13 }}>
+                No transactions found. Try adjusting filters.
+              </div>
+            )}
+            {paged.map(tx => {
+              const cat = getCat(tx.category);
+              return (
+                <div key={tx.id} style={{ borderBottom: "1px solid rgba(255,255,255,0.06)", padding: "12px 14px", display: "flex", flexDirection: "column", gap: 10 }}>
+                  <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 10 }}>
+                    <div style={{ display: "flex", alignItems: "center", gap: 8, minWidth: 0 }}>
+                      <input type="checkbox" checked={selected.has(tx.id)} onChange={() => toggleSelect(tx.id)} />
+                      <span style={{ fontSize: 12, color: "#94a3b8" }}>{tx.date}</span>
+                      <span style={{ padding: "2px 8px", borderRadius: 6, fontSize: 10, fontWeight: 700, background: tx.type === "income" ? "#22c55e22" : "#ef444422", color: tx.type === "income" ? "#22c55e" : "#ef4444" }}>{tx.type.toUpperCase()}</span>
+                    </div>
+                    <div style={{ fontWeight: 700, fontSize: 13, color: tx.type === "income" ? "#22c55e" : "#ef4444", whiteSpace: "nowrap" }}>
+                      {tx.type === "income" ? "+" : "-"}{formatIDR(tx.amount)}
+                    </div>
+                  </div>
+                  <div style={{ fontSize: 13, color: "#e2e8f0", fontWeight: 600, lineHeight: 1.35 }}>{tx.description}</div>
+                  <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8 }}>
+                    <div style={{ display: "flex", alignItems: "center", gap: 8, minWidth: 0 }}>
+                      {cat ? <CatBadge cat={cat} /> : <span style={{ color: "#94a3b8", fontSize: 12 }}>{tx.category}</span>}
+                      <span style={{ fontSize: 11, padding: "2px 6px", borderRadius: 6, background: "rgba(255,255,255,0.07)", color: "#94a3b8" }}>{tx.source}</span>
+                    </div>
+                    <div style={{ display: "flex", gap: 6 }}>
+                      <button onClick={() => { setEditTx(tx); setShowForm(true); }} style={{ background: "none", border: "none", color: "#6366f1", cursor: "pointer", fontSize: 16 }} title="Edit">✏️</button>
+                      <button onClick={() => { onDelete(tx.id); toast("Deleted", "success"); }} style={{ background: "none", border: "none", color: "#ef4444", cursor: "pointer", fontSize: 16 }} title="Delete">🗑️</button>
+                    </div>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        ) : (
         <div style={{ overflowX: "auto" }}>
           <table style={{ width: "100%", borderCollapse: "collapse" }}>
             <thead style={{ background: "rgba(255,255,255,0.03)" }}>
@@ -875,10 +1123,11 @@ function TransactionsPage({ transactions, categories, onAdd, onEdit, onDelete, o
             </tbody>
           </table>
         </div>
+        )}
 
         {/* Pagination */}
         {totalPages > 1 && (
-          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: "12px 16px", borderTop: "1px solid rgba(255,255,255,0.06)", fontSize: 13, color: "#64748b" }}>
+          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 10, padding: "12px 16px", borderTop: "1px solid rgba(255,255,255,0.06)", fontSize: 13, color: "#64748b" }}>
             <span>{filtered.length} transactions</span>
             <div style={{ display: "flex", gap: 8 }}>
               <Btn variant="ghost" style={{ padding: "6px 14px" }} onClick={() => setPage(p => Math.max(0, p - 1))} disabled={page === 0}>← Prev</Btn>
@@ -893,7 +1142,19 @@ function TransactionsPage({ transactions, categories, onAdd, onEdit, onDelete, o
       <Modal open={showForm} onClose={() => { setShowForm(false); setEditTx(null); }}
         title={editTx ? "Edit Transaction" : "Add Transaction"}>
         <TransactionForm categories={categories} initial={editTx || {}}
-          onSave={tx => { editTx ? (onEdit(editTx.id, tx), toast("Updated!", "success")) : (onAdd(tx), toast("Added!", "success")); }}
+          onSave={async (tx) => {
+            try {
+              if (editTx) {
+                await onEdit(editTx.id, tx);
+                toast("Updated!", "success");
+              } else {
+                await onAdd(tx);
+                toast("Added!", "success");
+              }
+            } catch {
+              toast("Failed to save transaction", "error");
+            }
+          }}
           onClose={() => { setShowForm(false); setEditTx(null); }} />
       </Modal>
     </div>
@@ -904,6 +1165,9 @@ function TransactionsPage({ transactions, categories, onAdd, onEdit, onDelete, o
 // IMPORT PAGE
 // ============================================================
 function ImportPage({ categories, onImport, toast }) {
+  const vw = useViewport();
+  const isMobile = vw < 640;
+  const isDesktop = vw >= 1024;
   const [stage, setStage] = useState("upload"); // upload | parsing | preview | done
   const [parsedData, setParsedData] = useState(null);
   const [editableRows, setEditableRows] = useState([]);
@@ -911,8 +1175,6 @@ function ImportPage({ categories, onImport, toast }) {
   const [dragging, setDragging] = useState(false);
   const [loadingFile, setLoadingFile] = useState(false);
   const fileRef = useRef();
-
-  const getCat = id => categories.find(c => c.id === id);
 
   const handleParse = () => {
     if (!rawText.trim()) { toast("Paste some statement text first!", "error"); return; }
@@ -960,13 +1222,17 @@ function ImportPage({ categories, onImport, toast }) {
     setEditableRows(p => p.map((r, ri) => ri === i ? { ...r, [key]: val } : r));
   };
 
-  const confirmImport = () => {
-    onImport(editableRows);
-    toast(`Imported ${editableRows.length} transactions!`, "success");
-    setStage("done");
-    setRawText("");
-    setParsedData(null);
-    setEditableRows([]);
+  const confirmImport = async () => {
+    try {
+      const importedCount = await onImport(editableRows);
+      toast(`Imported ${importedCount || 0} transactions!`, "success");
+      setStage("done");
+      setRawText("");
+      setParsedData(null);
+      setEditableRows([]);
+    } catch {
+      toast("Import failed to persist to Supabase.", "error");
+    }
   };
 
   if (stage === "done") return (
@@ -991,7 +1257,7 @@ function ImportPage({ categories, onImport, toast }) {
     const lowConf = editableRows.filter(t => t.confidence < 0.5).length;
 
     return (
-      <div style={{ display: "flex", flexDirection: "column", gap: 20 }}>
+      <div style={{ display: "flex", flexDirection: "column", gap: 20, width: "100%", maxWidth: 1040, marginInline: "auto" }}>
         {/* Summary */}
         <div style={{ background: "rgba(255,255,255,0.03)", border: "1px solid rgba(255,255,255,0.07)", borderRadius: 16, padding: 20 }}>
           <h3 style={{ margin: "0 0 16px", fontSize: 15, color: "#cbd5e1" }}>Import Summary</h3>
@@ -1074,7 +1340,7 @@ function ImportPage({ categories, onImport, toast }) {
   }
 
   return (
-    <div style={{ display: "flex", flexDirection: "column", gap: 20, maxWidth: 700 }}>
+    <div style={{ display: "flex", flexDirection: "column", gap: 20, width: "100%", maxWidth: 1040, marginInline: "auto" }}>
       <div style={{ background: "rgba(99,102,241,0.1)", border: "1px solid rgba(99,102,241,0.3)", borderRadius: 12, padding: "14px 18px", fontSize: 14, color: "#a5b4fc" }}>
         💡 <strong>How it works:</strong> Copy-paste your bank statement text (from PDF viewer or e-banking export), and the parser will extract all transactions automatically.
       </div>
@@ -1087,7 +1353,7 @@ function ImportPage({ categories, onImport, toast }) {
         onClick={() => fileRef.current?.click()}
         style={{
           border: `2px dashed ${dragging ? "#6366f1" : "rgba(255,255,255,0.15)"}`,
-          borderRadius: 16, padding: "32px 24px", textAlign: "center", cursor: "pointer",
+          borderRadius: 16, padding: isMobile ? "24px 14px" : "32px 24px", textAlign: "center", cursor: "pointer",
           background: dragging ? "rgba(99,102,241,0.08)" : "rgba(255,255,255,0.02)",
           transition: "all 0.2s",
         }}>
@@ -1117,7 +1383,7 @@ function ImportPage({ categories, onImport, toast }) {
         value={rawText}
         onChange={e => setRawText(e.target.value)}
         placeholder={`Paste your bank statement text here...\n\nExample:\n01/01/2024  +8.500.000,00  9.000.000,00  GAJI BULANAN PT ANUGERAH\n02/01/2024  -150.000,00  8.850.000,00  Alfamart sembako\n03/01/2024  -75.000,00  8.775.000,00  INDOSAT IOH...`}
-        rows={10}
+        rows={isDesktop ? 12 : 10}
         style={{
           background: "rgba(255,255,255,0.03)", border: "1px solid rgba(255,255,255,0.1)",
           borderRadius: 12, padding: 16, color: "#e2e8f0", fontSize: 13, fontFamily: "monospace",
@@ -1125,7 +1391,7 @@ function ImportPage({ categories, onImport, toast }) {
         }}
       />
 
-      <Btn onClick={handleParse} style={{ alignSelf: "flex-start" }}>
+      <Btn onClick={handleParse} style={{ alignSelf: isMobile ? "stretch" : "flex-start", justifyContent: "center" }}>
         {loadingFile ? "Loading file..." : "⚙️ Parse Statement"}
       </Btn>
     </div>
@@ -1136,41 +1402,23 @@ function ImportPage({ categories, onImport, toast }) {
 // CATEGORIES PAGE
 // ============================================================
 function CategoriesPage({ categories, onAdd, toast }) {
+  const vw = useViewport();
+  const isMobile = vw < 640;
   const [showAdd, setShowAdd] = useState(false);
   const [form, setForm] = useState({ name: "", type: "expense", color: "#6366f1", icon: "📦" });
 
   const expCats = categories.filter(c => c.type === "expense");
   const incCats = categories.filter(c => c.type === "income");
 
-  const CatSection = ({ cats, title }) => (
-    <div>
-      <h3 style={{ fontSize: 14, color: "#64748b", margin: "0 0 12px", textTransform: "uppercase", letterSpacing: "0.08em" }}>{title}</h3>
-      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(200px, 1fr))", gap: 10 }}>
-        {cats.map(c => (
-          <div key={c.id} style={{
-            background: `${c.color}11`, border: `1px solid ${c.color}33`,
-            borderRadius: 12, padding: "14px 16px", display: "flex", alignItems: "center", gap: 12,
-          }}>
-            <span style={{ fontSize: 24 }}>{c.icon}</span>
-            <div>
-              <div style={{ fontWeight: 600, color: "#e2e8f0", fontSize: 14 }}>{c.name}</div>
-              <div style={{ fontSize: 11, color: c.color, marginTop: 2 }}>{c.type}</div>
-            </div>
-          </div>
-        ))}
-      </div>
-    </div>
-  );
-
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 28 }}>
-      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 10 }}>
         <h2 style={{ margin: 0, fontSize: 20, color: "#f1f5f9" }}>Categories</h2>
         <Btn onClick={() => setShowAdd(true)}>+ Add Category</Btn>
       </div>
 
-      <CatSection cats={expCats} title="Expense Categories" />
-      <CatSection cats={incCats} title="Income Categories" />
+      <CategorySection cats={expCats} title="Expense Categories" />
+      <CategorySection cats={incCats} title="Income Categories" />
 
       <Modal open={showAdd} onClose={() => setShowAdd(false)} title="Add Category" width={400}>
         <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
@@ -1179,7 +1427,7 @@ function CategoriesPage({ categories, onAdd, toast }) {
             <option value="expense">Expense</option>
             <option value="income">Income</option>
           </Select>
-          <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12 }}>
+          <div style={{ display: "grid", gridTemplateColumns: isMobile ? "1fr" : "1fr 1fr", gap: 12 }}>
             <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
               <label style={{ fontSize: 13, color: "#94a3b8" }}>Color</label>
               <input type="color" value={form.color} onChange={e => setForm(p => ({ ...p, color: e.target.value }))}
@@ -1200,101 +1448,180 @@ function CategoriesPage({ categories, onAdd, toast }) {
 // ============================================================
 // MAIN APP
 // ============================================================
-export default function App() {
-  const store = useFinanceStore();
-  const analytics = useAnalytics(store.transactions);
+export default function App({ onLogout }) {
+  const vw = useViewport();
+  const isMobile = vw < 640;
+  const mobileNavBehavior = vw < 900;
+  const store = useFinanceStore("admin");
+  const [dateFilter, setDateFilter] = useState({ mode: "month", from: "", to: "" });
+  const filteredTransactions = useMemo(
+    () => store.transactions.filter(t => inDateRange(t.date, dateFilter.mode, dateFilter.from, dateFilter.to)),
+    [store.transactions, dateFilter],
+  );
+  const analytics = useAnalytics(filteredTransactions);
   const { toasts, show: toast } = useToast();
   const [page, setPage] = useState("dashboard");
+  const [headerVisible, setHeaderVisible] = useState(true);
+  const [headerCompact, setHeaderCompact] = useState(false);
+
+  useEffect(() => {
+    if (!mobileNavBehavior) return;
+    let lastY = window.scrollY;
+    let ticking = false;
+
+    const update = () => {
+      const y = window.scrollY;
+      const delta = y - lastY;
+      const absDelta = Math.abs(delta);
+      const nearTop = y < 18;
+
+      if (nearTop) {
+        setHeaderVisible(true);
+        setHeaderCompact(false);
+      } else {
+        if (y > 36) setHeaderCompact(true);
+        if (absDelta > 6) {
+          if (delta > 0 && y > 140) setHeaderVisible(false);
+          if (delta < 0) setHeaderVisible(true);
+        }
+      }
+      lastY = y;
+      ticking = false;
+    };
+
+    const onScroll = () => {
+      if (ticking) return;
+      ticking = true;
+      requestAnimationFrame(update);
+    };
+
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, [mobileNavBehavior]);
+
+  const effectiveHeaderVisible = mobileNavBehavior ? headerVisible : true;
+  const effectiveHeaderCompact = mobileNavBehavior ? headerCompact : false;
 
   const NAV = [
-    { id: "dashboard", label: "Dashboard", icon: "📊" },
-    { id: "transactions", label: "Transactions", icon: "💳" },
-    { id: "import", label: "Import PDF", icon: "📥" },
-    { id: "categories", label: "Categories", icon: "🏷️" },
+    { id: "dashboard", label: "Dashboard", icon: "◉" },
+    { id: "transactions", label: "Transactions", icon: "⇌" },
+    { id: "import", label: "Import", icon: "↥" },
+    { id: "categories", label: "Categories", icon: "◈" },
   ];
 
   return (
-    <div style={{
-      minHeight: "100vh", background: "#060b14",
-      fontFamily: "'DM Sans', system-ui, sans-serif", color: "#f1f5f9",
-    }}>
+    <div style={{ minHeight: "100vh", position: "relative", display: "flex", flexDirection: "column", width: "100%" }}>
       <style>{`
-        @import url('https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&display=swap');
-        * { box-sizing: border-box; }
-        ::-webkit-scrollbar { width: 6px; height: 6px; }
-        ::-webkit-scrollbar-track { background: transparent; }
-        ::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.12); border-radius: 3px; }
-        input[type="checkbox"] { accent-color: #6366f1; width: 15px; height: 15px; cursor: pointer; }
-        select option { background: #1e293b; }
-        @keyframes slideIn { from { opacity:0; transform:translateX(20px); } to { opacity:1; transform:translateX(0); } }
+        @keyframes navGlow { 0%,100%{box-shadow:0 0 0 0 rgba(124,156,255,0)} 50%{box-shadow:0 0 24px -6px rgba(124,156,255,0.55)} }
       `}</style>
 
-      {/* Ambient BG */}
-      <div style={{
-        position: "fixed", inset: 0, pointerEvents: "none", zIndex: 0,
-        background: "radial-gradient(ellipse 80% 60% at 20% 0%, rgba(99,102,241,0.08) 0%, transparent 60%), radial-gradient(ellipse 60% 40% at 80% 100%, rgba(34,197,94,0.05) 0%, transparent 60%)",
-      }} />
-
-      <div style={{ position: "relative", zIndex: 1, display: "flex", flexDirection: "column", minHeight: "100vh" }}>
-        {/* Header */}
-        <header style={{
-          borderBottom: "1px solid rgba(255,255,255,0.07)",
-          background: "rgba(6,11,20,0.85)", backdropFilter: "blur(12px)",
-          position: "sticky", top: 0, zIndex: 100,
+      <header style={{
+        position: "sticky", top: 0, zIndex: 100,
+        borderBottom: "1px solid var(--border)",
+        background: "linear-gradient(180deg, rgba(5,7,13,0.85), rgba(5,7,13,0.65))",
+        backdropFilter: "blur(14px) saturate(140%)",
+        WebkitBackdropFilter: "blur(14px) saturate(140%)",
+        transform: mobileNavBehavior ? (effectiveHeaderVisible ? "translateY(0)" : "translateY(-105%)") : "translateY(0)",
+        opacity: mobileNavBehavior ? (effectiveHeaderVisible ? 1 : 0.92) : 1,
+        transition: "transform .26s ease, opacity .2s ease, background .2s ease",
+      }}>
+        <div style={{
+          width: "100%", padding: isMobile
+            ? (effectiveHeaderCompact ? "6px 10px" : "10px 12px")
+            : "0 clamp(14px, 2.4vw, 32px)",
+          display: "flex", alignItems: isMobile ? "stretch" : "center", justifyContent: "space-between",
+          minHeight: effectiveHeaderCompact && isMobile ? 52 : 62, gap: isMobile ? (effectiveHeaderCompact ? 6 : 8) : 12, flexWrap: "wrap",
+          flexDirection: isMobile ? "column" : "row",
+          transition: "padding .22s ease, min-height .22s ease, gap .22s ease",
         }}>
-          <div style={{ maxWidth: 1280, margin: "0 auto", padding: "0 24px", display: "flex", alignItems: "center", justifyContent: "space-between", height: 60 }}>
-            <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
-              <span style={{ fontSize: 22 }}>💎</span>
-              <span style={{ fontWeight: 800, fontSize: 18, letterSpacing: "-0.03em", color: "#f1f5f9" }}>FinTrack</span>
-              <span style={{ fontSize: 12, padding: "2px 8px", borderRadius: 99, background: "rgba(99,102,241,0.2)", color: "#a5b4fc", fontWeight: 600 }}>ID</span>
-            </div>
-
-            <nav style={{ display: "flex", gap: 4 }}>
-              {NAV.map(n => (
-                <button key={n.id} onClick={() => setPage(n.id)} style={{
-                  background: page === n.id ? "rgba(99,102,241,0.2)" : "none",
-                  border: "none", borderRadius: 10, padding: "6px 16px",
-                  color: page === n.id ? "#a5b4fc" : "#64748b",
-                  cursor: "pointer", fontSize: 14, fontWeight: 600, fontFamily: "inherit",
-                  display: "flex", alignItems: "center", gap: 6, transition: "all 0.15s",
-                }}>
-                  {n.icon} {n.label}
-                </button>
-              ))}
-            </nav>
-
-            <div style={{ fontSize: 13, color: "#475569" }}>
-              {store.transactions.length} txs
-            </div>
+          <div style={{ display: "flex", alignItems: "center", gap: 10, width: isMobile ? "100%" : "auto", justifyContent: isMobile ? "space-between" : "flex-start" }}>
+            <span style={{
+              fontSize: 20, color: "#7c9cff",
+              textShadow: "0 0 14px rgba(124,156,255,0.6)",
+            }}>◈</span>
+            <span style={{ fontWeight: 700, fontSize: 17, letterSpacing: "-0.02em" }}>FinTrack</span>
+            <span className="neon-text" style={{ fontSize: 11, fontWeight: 700, letterSpacing: "0.14em" }}>/ID</span>
           </div>
-        </header>
 
-        {/* Main */}
-        <main style={{ maxWidth: 1280, margin: "0 auto", padding: "28px 24px", width: "100%", flex: 1 }}>
-          {page === "dashboard" && (
-            <DashboardPage transactions={store.transactions} categories={store.categories} analytics={analytics} />
-          )}
-          {page === "transactions" && (
-            <TransactionsPage
-              transactions={store.transactions} categories={store.categories}
-              onAdd={store.addTransaction} onEdit={store.updateTransaction}
-              onDelete={store.deleteTransaction} onBulkDelete={store.bulkDelete}
-              toast={toast}
-            />
-          )}
-          {page === "import" && (
-            <ImportPage categories={store.categories} onImport={store.importTransactions} toast={toast} />
-          )}
-          {page === "categories" && (
-            <CategoriesPage categories={store.categories} onAdd={store.addCategory} toast={toast} />
-          )}
-        </main>
+          <nav style={{ display: "grid", gridTemplateColumns: isMobile ? "1fr 1fr" : "repeat(4, auto)", gap: 4, padding: 4, borderRadius: 12, border: "1px solid var(--border)", background: "rgba(255,255,255,0.03)", width: isMobile ? "100%" : "auto" }}>
+            {NAV.map(n => {
+              const active = page === n.id;
+              return (
+                <button
+                  key={n.id}
+                  onClick={() => setPage(n.id)}
+                  style={{
+                    display: "flex", alignItems: "center", justifyContent: "center", gap: isMobile ? 6 : 8,
+                    padding: isMobile ? "8px 6px" : "7px 14px", borderRadius: 9,
+                    border: "1px solid transparent",
+                    background: active
+                      ? "linear-gradient(135deg, rgba(124,156,255,0.22), rgba(168,85,247,0.18))"
+                      : "transparent",
+                    color: active ? "#e0e7ff" : "var(--text-mute)",
+                    borderColor: active ? "rgba(124,156,255,0.35)" : "transparent",
+                    fontSize: isMobile ? 12 : 13, fontWeight: 600, cursor: "pointer",
+                    transition: "all .18s ease",
+                    boxShadow: active ? "0 10px 28px -14px rgba(124,156,255,0.6)" : "none",
+                    minWidth: 0,
+                  }}
+                  onMouseEnter={e => { if (!active) e.currentTarget.style.color = "#cbd5e1"; }}
+                  onMouseLeave={e => { if (!active) e.currentTarget.style.color = "var(--text-mute)"; }}
+                >
+                  <span style={{ fontSize: 14 }}>{n.icon}</span> {n.label}
+                </button>
+              );
+            })}
+          </nav>
 
-        {/* Footer */}
-        <footer style={{ borderTop: "1px solid rgba(255,255,255,0.05)", padding: "16px 24px", textAlign: "center", fontSize: 12, color: "#334155" }}>
-          FinTrack ID — Personal Finance Dashboard · Data stored locally in your browser
-        </footer>
-      </div>
+          <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 10, fontSize: 12.5, color: "var(--text-mute)", width: isMobile ? "100%" : "auto" }}>
+            <span style={{
+              padding: "4px 10px", borderRadius: 99,
+              border: "1px solid var(--border)",
+              background: "rgba(34,197,94,0.08)",
+              color: "#86efac", fontWeight: 600, letterSpacing: "0.04em",
+            }}>● {store.transactions.length} txs</span>
+            <button onClick={onLogout} style={{
+              background: "transparent", border: "1px solid var(--border)",
+              color: "var(--text-dim)", borderRadius: 9, padding: "6px 12px",
+              fontSize: 12, cursor: "pointer", transition: "all .15s",
+            }}
+              onMouseEnter={e => { e.currentTarget.style.color = "#fecaca"; e.currentTarget.style.borderColor = "rgba(239,68,68,0.4)"; }}
+              onMouseLeave={e => { e.currentTarget.style.color = "var(--text-dim)"; e.currentTarget.style.borderColor = "var(--border)"; }}
+            >Logout</button>
+          </div>
+        </div>
+      </header>
+
+      <main style={{
+        width: "100%", padding: "clamp(16px, 2.4vw, 28px)", flex: 1,
+        animation: "fadeUp .28s ease",
+      }}>
+        {page === "dashboard" && (
+          <DashboardPage categories={store.categories} analytics={analytics} dateFilter={dateFilter} setDateFilter={setDateFilter} />
+        )}
+        {page === "transactions" && (
+          <TransactionsPage
+            transactions={store.transactions} categories={store.categories}
+            onAdd={store.addTransaction} onEdit={store.updateTransaction}
+            onDelete={store.deleteTransaction} onBulkDelete={store.bulkDelete}
+            toast={toast}
+          />
+        )}
+        {page === "import" && (
+          <ImportPage categories={store.categories} onImport={store.importTransactions} toast={toast} />
+        )}
+        {page === "categories" && (
+          <CategoriesPage categories={store.categories} onAdd={store.addCategory} toast={toast} />
+        )}
+      </main>
+
+      <footer style={{
+        borderTop: "1px solid var(--border)",
+        padding: "14px clamp(14px, 2.4vw, 32px)",
+        textAlign: "center", fontSize: 12, color: "var(--text-mute)",
+      }}>
+        FinTrack ID · Supabase persisted · v2026
+      </footer>
 
       <ToastContainer toasts={toasts} />
     </div>
