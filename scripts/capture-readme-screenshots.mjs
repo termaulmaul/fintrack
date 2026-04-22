@@ -16,10 +16,23 @@ async function capture(page, name) {
 
 async function dashboardHasData(page) {
   return page.evaluate(() => {
-    const txt = document.body?.innerText || ''
-    const m = txt.match(/·\s*(\d+)\s*transaction\(s\)/i)
-    if (!m) return false
-    return Number(m[1]) > 0
+    const txt = (document.body?.innerText || '').toLowerCase()
+    const mustHaveLabels = [
+      'total income',
+      'total expense',
+      'net cashflow',
+      'all time',
+      'financial freedom target',
+    ]
+    const labelsReady = mustHaveLabels.every((label) => txt.includes(label))
+    if (!labelsReady) return false
+
+    const txMatch = txt.match(/(\d+)\s+transaction\(s\)/i)
+    const txReady = txMatch ? Number(txMatch[1]) > 0 : false
+    if (!txReady) return false
+
+    const rupiahCount = (txt.match(/rp/g) || []).length
+    return rupiahCount >= 4
   })
 }
 
@@ -31,8 +44,8 @@ async function prepareDashboardScreenshot(page) {
   await page.selectOption('select', { value: 'all' })
   await waitStable(page)
 
-  // refresh until real data appears
-  for (let i = 0; i < 4; i += 1) {
+  // refresh until all cards/sections + values are loaded
+  for (let i = 0; i < 6; i += 1) {
     const ready = await dashboardHasData(page)
     if (ready) {
       await page.waitForTimeout(10000)
@@ -44,7 +57,7 @@ async function prepareDashboardScreenshot(page) {
     await waitStable(page)
   }
 
-  throw new Error('Dashboard data not loaded after refresh retries')
+  throw new Error('Dashboard cards/data not fully loaded after refresh retries')
 }
 
 async function run() {
