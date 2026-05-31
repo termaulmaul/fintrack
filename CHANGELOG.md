@@ -1,0 +1,16 @@
+# Changelog
+
+All notable changes to this project will be documented in this file.
+
+## [Unreleased]
+### Fixed
+- **Vercel MCP Auth**: Fixed invalid `bearer_token_env_var` format in `.codex/config.toml` that was causing MCP auth failures. Token is now correctly passed via `http_headers`.
+- **Category Dropdown Sync**: Fixed a UI bug in the `TransactionForm` where editing a transaction with a category source other than `"user"` (e.g. from the PDF parser) would cause the form to overwrite the user's category selection upon save.
+  - Implemented strict category source tracking: `categoryTouched` now correctly handles initial state, and changing category explicitly sets `categorySource = "user"`.
+  - Added safety check in `financeRepository.updateTransaction` to preserve user-selected categories from being overwritten by `enrichTransaction`.
+  - Allowed out-of-sync categories (i.e. `income` type with an `expense` category ID) to render gracefully in the dropdown menu with a ⚠️ warning instead of defaulting to the first option, ensuring visibility of corrupted data.
+- **Database Consistency**: Remapped 54 transactions via remote migration where `type` and `category` were out of sync due to prior parser misclassification (e.g. mapping income transfer fees to the expense Bank Fees category).
+- **Schema Cache**: Applied pending migration directly to the Supabase remote DB and forced a PostgREST schema cache reload to resolve missing columns (`counterparty`, `merchant_source`, etc.) after the local migration file mismatch.
+
+### Updated
+- **Screenshots**: Re-captured all `README.md` screenshots (`login.png`, `dashboard.png`, `transactions.png`, `import.png`, `categories.png`, `modal-add-transaction.png`) using the local Playwright CLI.

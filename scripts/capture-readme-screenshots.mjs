@@ -1,7 +1,7 @@
 import { mkdir } from 'node:fs/promises'
 import { chromium } from 'playwright'
 
-const BASE_URL = process.env.APP_URL || 'http://localhost:5174'
+const BASE_URL = process.env.APP_URL || 'http://localhost:5173'
 const OUT_DIR = 'images'
 
 async function waitStable(page) {
@@ -45,7 +45,7 @@ async function prepareDashboardScreenshot(page) {
   await waitStable(page)
 
   // refresh until all cards/sections + values are loaded
-  for (let i = 0; i < 6; i += 1) {
+  for (let i = 0; i < 15; i += 1) {
     const ready = await dashboardHasData(page)
     if (ready) {
       await page.waitForTimeout(10000)
