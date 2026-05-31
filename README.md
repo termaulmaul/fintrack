@@ -99,7 +99,6 @@ Kemampuan utama:
 - Isi `admin` / `admin`.
 - Klik `Launch Dashboard`.
 
-![Login](./images/login.png)
 
 ---
 
@@ -109,7 +108,6 @@ Kemampuan utama:
 - Gunakan filter range: `This Month`, `Last 30 Days`, `This Year`, `All Time`, `Custom Range`.
 - Review chart trend dan financial freedom card.
 
-![Dashboard](./images/dashboard.png)
 
 ---
 
@@ -119,11 +117,9 @@ Kemampuan utama:
 - Lakukan search/filter/sort.
 - Klik `+ Add` untuk tambah transaksi.
 
-![Transactions](./images/transactions.png)
 
 #### Modal Add Transaction
 
-![Add Transaction Modal](./images/modal-add-transaction.png)
 
 ---
 
@@ -133,7 +129,6 @@ Kemampuan utama:
 - Upload file PDF/TXT atau paste text statement.
 - Klik `Parse Statement`, review hasil, lalu `Import`.
 
-![Import](./images/import.png)
 
 ---
 
@@ -143,7 +138,6 @@ Kemampuan utama:
 - Review daftar kategori income/expense.
 - Tambah kategori baru lewat tombol `+ Add Category`.
 
-![Categories](./images/categories.png)
 
 ---
 
