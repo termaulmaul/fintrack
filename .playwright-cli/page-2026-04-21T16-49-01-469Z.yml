@@ -1,0 +1,3029 @@
+- generic [active] [ref=e1]:
+  - generic [ref=e13]:
+    - banner [ref=e14]:
+      - generic [ref=e15]:
+        - generic [ref=e16]:
+          - generic [ref=e17]: 💎
+          - generic [ref=e18]: FinTrack
+          - generic [ref=e19]: ID
+        - navigation [ref=e20]:
+          - button "📊 Dashboard" [ref=e21] [cursor=pointer]
+          - button "💳 Transactions" [ref=e22] [cursor=pointer]
+          - button "📥 Import PDF" [ref=e23] [cursor=pointer]
+          - button "🏷️ Categories" [ref=e24] [cursor=pointer]
+        - generic [ref=e25]:
+          - text: 96 txs ·
+          - button "Logout" [ref=e26] [cursor=pointer]
+    - main [ref=e27]:
+      - generic [ref=e192]:
+        - generic [ref=e193]:
+          - heading "Import Summary" [level=3] [ref=e1468]
+          - generic [ref=e1469]:
+            - generic [ref=e1470]:
+              - generic [ref=e1471]:
+                - generic [ref=e1472]: Transactions
+                - generic [ref=e1473]: 📋
+              - generic [ref=e1474]: "90"
+            - generic [ref=e1475]:
+              - generic [ref=e1476]:
+                - generic [ref=e1477]: Total Income
+                - generic [ref=e1478]: 💰
+              - generic [ref=e1479]: Rp 23.809.793
+            - generic [ref=e1480]:
+              - generic [ref=e1481]:
+                - generic [ref=e1482]: Total Expense
+                - generic [ref=e1483]: 💸
+              - generic [ref=e1484]: Rp 24.767.603
+            - generic [ref=e1485]:
+              - generic [ref=e1486]:
+                - generic [ref=e1487]: Low Confidence
+                - generic [ref=e1488]: ⚠️
+              - generic [ref=e1489]: "2"
+              - generic [ref=e1490]: Need review
+        - generic [ref=e1491]:
+          - generic [ref=e1492]: Review and edit before importing. Yellow rows = low confidence.
+          - table [ref=e1494]:
+            - rowgroup [ref=e1495]:
+              - row "Date Type Amount Category Description Confidence" [ref=e1496]:
+                - columnheader "Date" [ref=e1497]
+                - columnheader "Type" [ref=e1498]
+                - columnheader "Amount" [ref=e1499]
+                - columnheader "Category" [ref=e1500]
+                - columnheader "Description" [ref=e1501]
+                - columnheader "Confidence" [ref=e1502]
+            - rowgroup [ref=e1503]:
+              - row "2026-03-03 income Rp 9.000.000 ↙️ Transfer In Transfer dari BANK MANDIRI DANI NURDIN 1330013221148 proyek Jember 6 1server ✓ 85%" [ref=e1504]:
+                - cell "2026-03-03" [ref=e1505]:
+                  - textbox [ref=e1506]: 2026-03-03
+                - cell "income" [ref=e1507]:
+                  - combobox [ref=e1508]:
+                    - option "income" [selected]
+                    - option "expense"
+                - cell "Rp 9.000.000" [ref=e1509]
+                - cell "↙️ Transfer In" [ref=e1510]:
+                  - combobox [ref=e1511]:
+                    - option "💳 Bank Fees"
+                    - option "⚡ Bills & Utilities"
+                    - option "💵 Cash Withdrawal"
+                    - option "📚 Education"
+                    - option "🎮 Entertainment"
+                    - option "🍔 Food & Groceries"
+                    - option "💊 Health"
+                    - option "📦 Other"
+                    - option "🛍️ Shopping"
+                    - option "📱 Subscriptions"
+                    - option "↗️ Transfer Out"
+                    - option "🚗 Transport"
+                    - option "🎁 Bonus"
+                    - option "💰 Cashback"
+                    - option "💡 Other Income"
+                    - option "↩️ Refund"
+                    - option "💼 Salary"
+                    - option "🛒 Sales"
+                    - option "↙️ Transfer In" [selected]
+                - cell "Transfer dari BANK MANDIRI DANI NURDIN 1330013221148 proyek Jember 6 1server" [ref=e1512]:
+                  - textbox [ref=e1513]: Transfer dari BANK MANDIRI DANI NURDIN 1330013221148 proyek Jember 6 1server
+                - cell "✓ 85%" [ref=e1514]:
+                  - generic [ref=e1515]: ✓ 85%
+              - row "2026-03-03 income Rp 49.000 ⚡ Bills & Utilities Transfer antar Mandiri DARI DOMPET ANAK BANGSA GoPay Bank Transfer ID2606240098004AED Transfer Fee 6461434787222000 ✓ 85%" [ref=e1516]:
+                - cell "2026-03-03" [ref=e1517]:
+                  - textbox [ref=e1518]: 2026-03-03
+                - cell "income" [ref=e1519]:
+                  - combobox [ref=e1520]:
+                    - option "income" [selected]
+                    - option "expense"
+                - cell "Rp 49.000" [ref=e1521]
+                - cell "⚡ Bills & Utilities" [ref=e1522]:
+                  - combobox [ref=e1523]:
+                    - option "💳 Bank Fees"
+                    - option "⚡ Bills & Utilities" [selected]
+                    - option "💵 Cash Withdrawal"
+                    - option "📚 Education"
+                    - option "🎮 Entertainment"
+                    - option "🍔 Food & Groceries"
+                    - option "💊 Health"
+                    - option "📦 Other"
+                    - option "🛍️ Shopping"
+                    - option "📱 Subscriptions"
+                    - option "↗️ Transfer Out"
+                    - option "🚗 Transport"
+                    - option "🎁 Bonus"
+                    - option "💰 Cashback"
+                    - option "💡 Other Income"
+                    - option "↩️ Refund"
+                    - option "💼 Salary"
+                    - option "🛒 Sales"
+                    - option "↙️ Transfer In"
+                - cell "Transfer antar Mandiri DARI DOMPET ANAK BANGSA GoPay Bank Transfer ID2606240098004AED Transfer Fee 6461434787222000" [ref=e1524]:
+                  - textbox [ref=e1525]: Transfer antar Mandiri DARI DOMPET ANAK BANGSA GoPay Bank Transfer ID2606240098004AED Transfer Fee 6461434787222000
+                - cell "✓ 85%" [ref=e1526]:
+                  - generic [ref=e1527]: ✓ 85%
+              - row "2026-03-03 expense Rp 7.202.325 ↗️ Transfer Out Transfer ke BANK MANDIRI FLIPTECH LENTERA INS 1570006217393 16 pro ✓ 85%" [ref=e1528]:
+                - cell "2026-03-03" [ref=e1529]:
+                  - textbox [ref=e1530]: 2026-03-03
+                - cell "expense" [ref=e1531]:
+                  - combobox [ref=e1532]:
+                    - option "income"
+                    - option "expense" [selected]
+                - cell "Rp 7.202.325" [ref=e1533]
+                - cell "↗️ Transfer Out" [ref=e1534]:
+                  - combobox [ref=e1535]:
+                    - option "💳 Bank Fees"
+                    - option "⚡ Bills & Utilities"
+                    - option "💵 Cash Withdrawal"
+                    - option "📚 Education"
+                    - option "🎮 Entertainment"
+                    - option "🍔 Food & Groceries"
+                    - option "💊 Health"
+                    - option "📦 Other"
+                    - option "🛍️ Shopping"
+                    - option "📱 Subscriptions"
+                    - option "↗️ Transfer Out" [selected]
+                    - option "🚗 Transport"
+                    - option "🎁 Bonus"
+                    - option "💰 Cashback"
+                    - option "💡 Other Income"
+                    - option "↩️ Refund"
+                    - option "💼 Salary"
+                    - option "🛒 Sales"
+                    - option "↙️ Transfer In"
+                - cell "Transfer ke BANK MANDIRI FLIPTECH LENTERA INS 1570006217393 16 pro" [ref=e1536]:
+                  - textbox [ref=e1537]: Transfer ke BANK MANDIRI FLIPTECH LENTERA INS 1570006217393 16 pro
+                - cell "✓ 85%" [ref=e1538]:
+                  - generic [ref=e1539]: ✓ 85%
+              - row "2026-03-03 expense Rp 6.124 🛍️ Shopping Pembayaran QR ke FLIP 603433102469 ✓ 85%" [ref=e1540]:
+                - cell "2026-03-03" [ref=e1541]:
+                  - textbox [ref=e1542]: 2026-03-03
+                - cell "expense" [ref=e1543]:
+                  - combobox [ref=e1544]:
+                    - option "income"
+                    - option "expense" [selected]
+                - cell "Rp 6.124" [ref=e1545]
+                - cell "🛍️ Shopping" [ref=e1546]:
+                  - combobox [ref=e1547]:
+                    - option "💳 Bank Fees"
+                    - option "⚡ Bills & Utilities"
+                    - option "💵 Cash Withdrawal"
+                    - option "📚 Education"
+                    - option "🎮 Entertainment"
+                    - option "🍔 Food & Groceries"
+                    - option "💊 Health"
+                    - option "📦 Other"
+                    - option "🛍️ Shopping" [selected]
+                    - option "📱 Subscriptions"
+                    - option "↗️ Transfer Out"
+                    - option "🚗 Transport"
+                    - option "🎁 Bonus"
+                    - option "💰 Cashback"
+                    - option "💡 Other Income"
+                    - option "↩️ Refund"
+                    - option "💼 Salary"
+                    - option "🛒 Sales"
+                    - option "↙️ Transfer In"
+                - cell "Pembayaran QR ke FLIP 603433102469" [ref=e1548]:
+                  - textbox [ref=e1549]: Pembayaran QR ke FLIP 603433102469
+                - cell "✓ 85%" [ref=e1550]:
+                  - generic [ref=e1551]: ✓ 85%
+              - row "2026-03-04 expense Rp 51.196 🛍️ Shopping Pembayaran QR ke FLIP 603443687156 ✓ 85%" [ref=e1552]:
+                - cell "2026-03-04" [ref=e1553]:
+                  - textbox [ref=e1554]: 2026-03-04
+                - cell "expense" [ref=e1555]:
+                  - combobox [ref=e1556]:
+                    - option "income"
+                    - option "expense" [selected]
+                - cell "Rp 51.196" [ref=e1557]
+                - cell "🛍️ Shopping" [ref=e1558]:
+                  - combobox [ref=e1559]:
+                    - option "💳 Bank Fees"
+                    - option "⚡ Bills & Utilities"
+                    - option "💵 Cash Withdrawal"
+                    - option "📚 Education"
+                    - option "🎮 Entertainment"
+                    - option "🍔 Food & Groceries"
+                    - option "💊 Health"
+                    - option "📦 Other"
+                    - option "🛍️ Shopping" [selected]
+                    - option "📱 Subscriptions"
+                    - option "↗️ Transfer Out"
+                    - option "🚗 Transport"
+                    - option "🎁 Bonus"
+                    - option "💰 Cashback"
+                    - option "💡 Other Income"
+                    - option "↩️ Refund"
+                    - option "💼 Salary"
+                    - option "🛒 Sales"
+                    - option "↙️ Transfer In"
+                - cell "Pembayaran QR ke FLIP 603443687156" [ref=e1560]:
+                  - textbox [ref=e1561]: Pembayaran QR ke FLIP 603443687156
+                - cell "✓ 85%" [ref=e1562]:
+                  - generic [ref=e1563]: ✓ 85%
+              - row "2026-03-04 expense Rp 62.500 🛍️ Shopping Pembayaran QR ke PT Tokopedia 603447711237 ✓ 85%" [ref=e1564]:
+                - cell "2026-03-04" [ref=e1565]:
+                  - textbox [ref=e1566]: 2026-03-04
+                - cell "expense" [ref=e1567]:
+                  - combobox [ref=e1568]:
+                    - option "income"
+                    - option "expense" [selected]
+                - cell "Rp 62.500" [ref=e1569]
+                - cell "🛍️ Shopping" [ref=e1570]:
+                  - combobox [ref=e1571]:
+                    - option "💳 Bank Fees"
+                    - option "⚡ Bills & Utilities"
+                    - option "💵 Cash Withdrawal"
+                    - option "📚 Education"
+                    - option "🎮 Entertainment"
+                    - option "🍔 Food & Groceries"
+                    - option "💊 Health"
+                    - option "📦 Other"
+                    - option "🛍️ Shopping" [selected]
+                    - option "📱 Subscriptions"
+                    - option "↗️ Transfer Out"
+                    - option "🚗 Transport"
+                    - option "🎁 Bonus"
+                    - option "💰 Cashback"
+                    - option "💡 Other Income"
+                    - option "↩️ Refund"
+                    - option "💼 Salary"
+                    - option "🛒 Sales"
+                    - option "↙️ Transfer In"
+                - cell "Pembayaran QR ke PT Tokopedia 603447711237" [ref=e1572]:
+                  - textbox [ref=e1573]: Pembayaran QR ke PT Tokopedia 603447711237
+                - cell "✓ 85%" [ref=e1574]:
+                  - generic [ref=e1575]: ✓ 85%
+              - row "2026-03-04 expense Rp 77.700 🛍️ Shopping Pembayaran QR ke IOH 603440001169 ✓ 85%" [ref=e1576]:
+                - cell "2026-03-04" [ref=e1577]:
+                  - textbox [ref=e1578]: 2026-03-04
+                - cell "expense" [ref=e1579]:
+                  - combobox [ref=e1580]:
+                    - option "income"
+                    - option "expense" [selected]
+                - cell "Rp 77.700" [ref=e1581]
+                - cell "🛍️ Shopping" [ref=e1582]:
+                  - combobox [ref=e1583]:
+                    - option "💳 Bank Fees"
+                    - option "⚡ Bills & Utilities"
+                    - option "💵 Cash Withdrawal"
+                    - option "📚 Education"
+                    - option "🎮 Entertainment"
+                    - option "🍔 Food & Groceries"
+                    - option "💊 Health"
+                    - option "📦 Other"
+                    - option "🛍️ Shopping" [selected]
+                    - option "📱 Subscriptions"
+                    - option "↗️ Transfer Out"
+                    - option "🚗 Transport"
+                    - option "🎁 Bonus"
+                    - option "💰 Cashback"
+                    - option "💡 Other Income"
+                    - option "↩️ Refund"
+                    - option "💼 Salary"
+                    - option "🛒 Sales"
+                    - option "↙️ Transfer In"
+                - cell "Pembayaran QR ke IOH 603440001169" [ref=e1584]:
+                  - textbox [ref=e1585]: Pembayaran QR ke IOH 603440001169
+                - cell "✓ 85%" [ref=e1586]:
+                  - generic [ref=e1587]: ✓ 85%
+              - row "2026-03-04 expense Rp 315.000 🛍️ Shopping Pembayaran QR ke INDOSAT GSM BILL, BGR 603440104741 ✓ 85%" [ref=e1588]:
+                - cell "2026-03-04" [ref=e1589]:
+                  - textbox [ref=e1590]: 2026-03-04
+                - cell "expense" [ref=e1591]:
+                  - combobox [ref=e1592]:
+                    - option "income"
+                    - option "expense" [selected]
+                - cell "Rp 315.000" [ref=e1593]
+                - cell "🛍️ Shopping" [ref=e1594]:
+                  - combobox [ref=e1595]:
+                    - option "💳 Bank Fees"
+                    - option "⚡ Bills & Utilities"
+                    - option "💵 Cash Withdrawal"
+                    - option "📚 Education"
+                    - option "🎮 Entertainment"
+                    - option "🍔 Food & Groceries"
+                    - option "💊 Health"
+                    - option "📦 Other"
+                    - option "🛍️ Shopping" [selected]
+                    - option "📱 Subscriptions"
+                    - option "↗️ Transfer Out"
+                    - option "🚗 Transport"
+                    - option "🎁 Bonus"
+                    - option "💰 Cashback"
+                    - option "💡 Other Income"
+                    - option "↩️ Refund"
+                    - option "💼 Salary"
+                    - option "🛒 Sales"
+                    - option "↙️ Transfer In"
+                - cell "Pembayaran QR ke INDOSAT GSM BILL, BGR 603440104741" [ref=e1596]:
+                  - textbox [ref=e1597]: Pembayaran QR ke INDOSAT GSM BILL, BGR 603440104741
+                - cell "✓ 85%" [ref=e1598]:
+                  - generic [ref=e1599]: ✓ 85%
+              - row "2026-03-04 expense Rp 29.000 🍔 Food & Groceries Transaksi di EDC X266 ALFAMART VILLA BOGORBogor (Kota) ID ✓ 85%" [ref=e1600]:
+                - cell "2026-03-04" [ref=e1601]:
+                  - textbox [ref=e1602]: 2026-03-04
+                - cell "expense" [ref=e1603]:
+                  - combobox [ref=e1604]:
+                    - option "income"
+                    - option "expense" [selected]
+                - cell "Rp 29.000" [ref=e1605]
+                - cell "🍔 Food & Groceries" [ref=e1606]:
+                  - combobox [ref=e1607]:
+                    - option "💳 Bank Fees"
+                    - option "⚡ Bills & Utilities"
+                    - option "💵 Cash Withdrawal"
+                    - option "📚 Education"
+                    - option "🎮 Entertainment"
+                    - option "🍔 Food & Groceries" [selected]
+                    - option "💊 Health"
+                    - option "📦 Other"
+                    - option "🛍️ Shopping"
+                    - option "📱 Subscriptions"
+                    - option "↗️ Transfer Out"
+                    - option "🚗 Transport"
+                    - option "🎁 Bonus"
+                    - option "💰 Cashback"
+                    - option "💡 Other Income"
+                    - option "↩️ Refund"
+                    - option "💼 Salary"
+                    - option "🛒 Sales"
+                    - option "↙️ Transfer In"
+                - cell "Transaksi di EDC X266 ALFAMART VILLA BOGORBogor (Kota) ID" [ref=e1608]:
+                  - textbox [ref=e1609]: Transaksi di EDC X266 ALFAMART VILLA BOGORBogor (Kota) ID
+                - cell "✓ 85%" [ref=e1610]:
+                  - generic [ref=e1611]: ✓ 85%
+              - row "2026-03-04 expense Rp 61.477 🛍️ Shopping Pembayaran QR ke MATCHURO GLOBAL INDONESIA 603449518374 ✓ 85%" [ref=e1612]:
+                - cell "2026-03-04" [ref=e1613]:
+                  - textbox [ref=e1614]: 2026-03-04
+                - cell "expense" [ref=e1615]:
+                  - combobox [ref=e1616]:
+                    - option "income"
+                    - option "expense" [selected]
+                - cell "Rp 61.477" [ref=e1617]
+                - cell "🛍️ Shopping" [ref=e1618]:
+                  - combobox [ref=e1619]:
+                    - option "💳 Bank Fees"
+                    - option "⚡ Bills & Utilities"
+                    - option "💵 Cash Withdrawal"
+                    - option "📚 Education"
+                    - option "🎮 Entertainment"
+                    - option "🍔 Food & Groceries"
+                    - option "💊 Health"
+                    - option "📦 Other"
+                    - option "🛍️ Shopping" [selected]
+                    - option "📱 Subscriptions"
+                    - option "↗️ Transfer Out"
+                    - option "🚗 Transport"
+                    - option "🎁 Bonus"
+                    - option "💰 Cashback"
+                    - option "💡 Other Income"
+                    - option "↩️ Refund"
+                    - option "💼 Salary"
+                    - option "🛒 Sales"
+                    - option "↙️ Transfer In"
+                - cell "Pembayaran QR ke MATCHURO GLOBAL INDONESIA 603449518374" [ref=e1620]:
+                  - textbox [ref=e1621]: Pembayaran QR ke MATCHURO GLOBAL INDONESIA 603449518374
+                - cell "✓ 85%" [ref=e1622]:
+                  - generic [ref=e1623]: ✓ 85%
+              - 'row "2026-03-06 expense Rp 7.000 🛍️ Shopping PT Bank Mandiri (Persero) Tbk. berizin dan diawasi oleh Otoritas Jasa Keuangan (OJK) dan Bank Indonesia (BI), serta merupakan peserta penjamin Lembaga Penjamin Simpanan (LPS) Mandiri Call 14000 Menara Mandiri 1 Jalan Jenderal Sudirman Kav. 54-55, Jakarta 12190, Indonesia e-Statement Nama/ Name Cabang/ Branch : : Dicetak pada/ Issued on Periode/ Period : : MAULANA RAFI NURDIANSYAH KCP Cilacap Sampang 01 Mar 2026 - 31 Mar 2026 21 Apr 2026 2 of 9 9 2 dari No No Date Tanggal Saldo (IDR) Balance (IDR) Nominal (IDR) Amount (IDR) Keterangan Remarks Pembayaran QR ke Wr Nasi Umi Nyai 603460326311 ✓ 85%" [ref=e1624]':
+                - cell "2026-03-06" [ref=e1625]:
+                  - textbox [ref=e1626]: 2026-03-06
+                - cell "expense" [ref=e1627]:
+                  - combobox [ref=e1628]:
+                    - option "income"
+                    - option "expense" [selected]
+                - cell "Rp 7.000" [ref=e1629]
+                - cell "🛍️ Shopping" [ref=e1630]:
+                  - combobox [ref=e1631]:
+                    - option "💳 Bank Fees"
+                    - option "⚡ Bills & Utilities"
+                    - option "💵 Cash Withdrawal"
+                    - option "📚 Education"
+                    - option "🎮 Entertainment"
+                    - option "🍔 Food & Groceries"
+                    - option "💊 Health"
+                    - option "📦 Other"
+                    - option "🛍️ Shopping" [selected]
+                    - option "📱 Subscriptions"
+                    - option "↗️ Transfer Out"
+                    - option "🚗 Transport"
+                    - option "🎁 Bonus"
+                    - option "💰 Cashback"
+                    - option "💡 Other Income"
+                    - option "↩️ Refund"
+                    - option "💼 Salary"
+                    - option "🛒 Sales"
+                    - option "↙️ Transfer In"
+                - 'cell "PT Bank Mandiri (Persero) Tbk. berizin dan diawasi oleh Otoritas Jasa Keuangan (OJK) dan Bank Indonesia (BI), serta merupakan peserta penjamin Lembaga Penjamin Simpanan (LPS) Mandiri Call 14000 Menara Mandiri 1 Jalan Jenderal Sudirman Kav. 54-55, Jakarta 12190, Indonesia e-Statement Nama/ Name Cabang/ Branch : : Dicetak pada/ Issued on Periode/ Period : : MAULANA RAFI NURDIANSYAH KCP Cilacap Sampang 01 Mar 2026 - 31 Mar 2026 21 Apr 2026 2 of 9 9 2 dari No No Date Tanggal Saldo (IDR) Balance (IDR) Nominal (IDR) Amount (IDR) Keterangan Remarks Pembayaran QR ke Wr Nasi Umi Nyai 603460326311" [ref=e1632]':
+                  - textbox [ref=e1633]: "PT Bank Mandiri (Persero) Tbk. berizin dan diawasi oleh Otoritas Jasa Keuangan (OJK) dan Bank Indonesia (BI), serta merupakan peserta penjamin Lembaga Penjamin Simpanan (LPS) Mandiri Call 14000 Menara Mandiri 1 Jalan Jenderal Sudirman Kav. 54-55, Jakarta 12190, Indonesia e-Statement Nama/ Name Cabang/ Branch : : Dicetak pada/ Issued on Periode/ Period : : MAULANA RAFI NURDIANSYAH KCP Cilacap Sampang 01 Mar 2026 - 31 Mar 2026 21 Apr 2026 2 of 9 9 2 dari No No Date Tanggal Saldo (IDR) Balance (IDR) Nominal (IDR) Amount (IDR) Keterangan Remarks Pembayaran QR ke Wr Nasi Umi Nyai 603460326311"
+                - cell "✓ 85%" [ref=e1634]:
+                  - generic [ref=e1635]: ✓ 85%
+              - row "2026-03-06 income Rp 30.000 ↙️ Transfer In Transfer BI Fast Dari FERI YASIN 6281902194376 DANA20260306DANAIDJ1010O9909635918FERIYA ✓ 85%" [ref=e1636]:
+                - cell "2026-03-06" [ref=e1637]:
+                  - textbox [ref=e1638]: 2026-03-06
+                - cell "income" [ref=e1639]:
+                  - combobox [ref=e1640]:
+                    - option "income" [selected]
+                    - option "expense"
+                - cell "Rp 30.000" [ref=e1641]
+                - cell "↙️ Transfer In" [ref=e1642]:
+                  - combobox [ref=e1643]:
+                    - option "💳 Bank Fees"
+                    - option "⚡ Bills & Utilities"
+                    - option "💵 Cash Withdrawal"
+                    - option "📚 Education"
+                    - option "🎮 Entertainment"
+                    - option "🍔 Food & Groceries"
+                    - option "💊 Health"
+                    - option "📦 Other"
+                    - option "🛍️ Shopping"
+                    - option "📱 Subscriptions"
+                    - option "↗️ Transfer Out"
+                    - option "🚗 Transport"
+                    - option "🎁 Bonus"
+                    - option "💰 Cashback"
+                    - option "💡 Other Income"
+                    - option "↩️ Refund"
+                    - option "💼 Salary"
+                    - option "🛒 Sales"
+                    - option "↙️ Transfer In" [selected]
+                - cell "Transfer BI Fast Dari FERI YASIN 6281902194376 DANA20260306DANAIDJ1010O9909635918FERIYA" [ref=e1644]:
+                  - textbox [ref=e1645]: Transfer BI Fast Dari FERI YASIN 6281902194376 DANA20260306DANAIDJ1010O9909635918FERIYA
+                - cell "✓ 85%" [ref=e1646]:
+                  - generic [ref=e1647]: ✓ 85%
+              - row "2026-03-06 expense Rp 40.000 🛍️ Shopping Pembayaran QR ke AlwiMewing Store, Makanan 603460619722 ✓ 85%" [ref=e1648]:
+                - cell "2026-03-06" [ref=e1649]:
+                  - textbox [ref=e1650]: 2026-03-06
+                - cell "expense" [ref=e1651]:
+                  - combobox [ref=e1652]:
+                    - option "income"
+                    - option "expense" [selected]
+                - cell "Rp 40.000" [ref=e1653]
+                - cell "🛍️ Shopping" [ref=e1654]:
+                  - combobox [ref=e1655]:
+                    - option "💳 Bank Fees"
+                    - option "⚡ Bills & Utilities"
+                    - option "💵 Cash Withdrawal"
+                    - option "📚 Education"
+                    - option "🎮 Entertainment"
+                    - option "🍔 Food & Groceries"
+                    - option "💊 Health"
+                    - option "📦 Other"
+                    - option "🛍️ Shopping" [selected]
+                    - option "📱 Subscriptions"
+                    - option "↗️ Transfer Out"
+                    - option "🚗 Transport"
+                    - option "🎁 Bonus"
+                    - option "💰 Cashback"
+                    - option "💡 Other Income"
+                    - option "↩️ Refund"
+                    - option "💼 Salary"
+                    - option "🛒 Sales"
+                    - option "↙️ Transfer In"
+                - cell "Pembayaran QR ke AlwiMewing Store, Makanan 603460619722" [ref=e1656]:
+                  - textbox [ref=e1657]: Pembayaran QR ke AlwiMewing Store, Makanan 603460619722
+                - cell "✓ 85%" [ref=e1658]:
+                  - generic [ref=e1659]: ✓ 85%
+              - row "2026-03-07 expense Rp 10.346 ↗️ Transfer Out Transfer ke BANK MANDIRI FLIPTECH LENTERA INS 1570006217393 jj ✓ 85%" [ref=e1660]:
+                - cell "2026-03-07" [ref=e1661]:
+                  - textbox [ref=e1662]: 2026-03-07
+                - cell "expense" [ref=e1663]:
+                  - combobox [ref=e1664]:
+                    - option "income"
+                    - option "expense" [selected]
+                - cell "Rp 10.346" [ref=e1665]
+                - cell "↗️ Transfer Out" [ref=e1666]:
+                  - combobox [ref=e1667]:
+                    - option "💳 Bank Fees"
+                    - option "⚡ Bills & Utilities"
+                    - option "💵 Cash Withdrawal"
+                    - option "📚 Education"
+                    - option "🎮 Entertainment"
+                    - option "🍔 Food & Groceries"
+                    - option "💊 Health"
+                    - option "📦 Other"
+                    - option "🛍️ Shopping"
+                    - option "📱 Subscriptions"
+                    - option "↗️ Transfer Out" [selected]
+                    - option "🚗 Transport"
+                    - option "🎁 Bonus"
+                    - option "💰 Cashback"
+                    - option "💡 Other Income"
+                    - option "↩️ Refund"
+                    - option "💼 Salary"
+                    - option "🛒 Sales"
+                    - option "↙️ Transfer In"
+                - cell "Transfer ke BANK MANDIRI FLIPTECH LENTERA INS 1570006217393 jj" [ref=e1668]:
+                  - textbox [ref=e1669]: Transfer ke BANK MANDIRI FLIPTECH LENTERA INS 1570006217393 jj
+                - cell "✓ 85%" [ref=e1670]:
+                  - generic [ref=e1671]: ✓ 85%
+              - row "2026-03-07 expense Rp 1.500 ⚡ Bills & Utilities Biaya transaksi bank Pembayaran Doku Merchant 8902297404910096 ✓ 85%" [ref=e1672]:
+                - cell "2026-03-07" [ref=e1673]:
+                  - textbox [ref=e1674]: 2026-03-07
+                - cell "expense" [ref=e1675]:
+                  - combobox [ref=e1676]:
+                    - option "income"
+                    - option "expense" [selected]
+                - cell "Rp 1.500" [ref=e1677]
+                - cell "⚡ Bills & Utilities" [ref=e1678]:
+                  - combobox [ref=e1679]:
+                    - option "💳 Bank Fees"
+                    - option "⚡ Bills & Utilities" [selected]
+                    - option "💵 Cash Withdrawal"
+                    - option "📚 Education"
+                    - option "🎮 Entertainment"
+                    - option "🍔 Food & Groceries"
+                    - option "💊 Health"
+                    - option "📦 Other"
+                    - option "🛍️ Shopping"
+                    - option "📱 Subscriptions"
+                    - option "↗️ Transfer Out"
+                    - option "🚗 Transport"
+                    - option "🎁 Bonus"
+                    - option "💰 Cashback"
+                    - option "💡 Other Income"
+                    - option "↩️ Refund"
+                    - option "💼 Salary"
+                    - option "🛒 Sales"
+                    - option "↙️ Transfer In"
+                - cell "Biaya transaksi bank Pembayaran Doku Merchant 8902297404910096" [ref=e1680]:
+                  - textbox [ref=e1681]: Biaya transaksi bank Pembayaran Doku Merchant 8902297404910096
+                - cell "✓ 85%" [ref=e1682]:
+                  - generic [ref=e1683]: ✓ 85%
+              - row "2026-03-07 expense Rp 325.380 ⚡ Bills & Utilities Pembayaran Doku Merchant 8902297404910096 ✓ 85%" [ref=e1684]:
+                - cell "2026-03-07" [ref=e1685]:
+                  - textbox [ref=e1686]: 2026-03-07
+                - cell "expense" [ref=e1687]:
+                  - combobox [ref=e1688]:
+                    - option "income"
+                    - option "expense" [selected]
+                - cell "Rp 325.380" [ref=e1689]
+                - cell "⚡ Bills & Utilities" [ref=e1690]:
+                  - combobox [ref=e1691]:
+                    - option "💳 Bank Fees"
+                    - option "⚡ Bills & Utilities" [selected]
+                    - option "💵 Cash Withdrawal"
+                    - option "📚 Education"
+                    - option "🎮 Entertainment"
+                    - option "🍔 Food & Groceries"
+                    - option "💊 Health"
+                    - option "📦 Other"
+                    - option "🛍️ Shopping"
+                    - option "📱 Subscriptions"
+                    - option "↗️ Transfer Out"
+                    - option "🚗 Transport"
+                    - option "🎁 Bonus"
+                    - option "💰 Cashback"
+                    - option "💡 Other Income"
+                    - option "↩️ Refund"
+                    - option "💼 Salary"
+                    - option "🛒 Sales"
+                    - option "↙️ Transfer In"
+                - cell "Pembayaran Doku Merchant 8902297404910096" [ref=e1692]:
+                  - textbox [ref=e1693]: Pembayaran Doku Merchant 8902297404910096
+                - cell "✓ 85%" [ref=e1694]:
+                  - generic [ref=e1695]: ✓ 85%
+              - row "2026-03-07 expense Rp 77.000 📦 Other Transaksi di EDC RB 28 Sukabumi (KabID ⚠️ 30%" [ref=e1696]:
+                - cell "2026-03-07" [ref=e1697]:
+                  - textbox [ref=e1698]: 2026-03-07
+                - cell "expense" [ref=e1699]:
+                  - combobox [ref=e1700]:
+                    - option "income"
+                    - option "expense" [selected]
+                - cell "Rp 77.000" [ref=e1701]
+                - cell "📦 Other" [ref=e1702]:
+                  - combobox [ref=e1703]:
+                    - option "💳 Bank Fees"
+                    - option "⚡ Bills & Utilities"
+                    - option "💵 Cash Withdrawal"
+                    - option "📚 Education"
+                    - option "🎮 Entertainment"
+                    - option "🍔 Food & Groceries"
+                    - option "💊 Health"
+                    - option "📦 Other" [selected]
+                    - option "🛍️ Shopping"
+                    - option "📱 Subscriptions"
+                    - option "↗️ Transfer Out"
+                    - option "🚗 Transport"
+                    - option "🎁 Bonus"
+                    - option "💰 Cashback"
+                    - option "💡 Other Income"
+                    - option "↩️ Refund"
+                    - option "💼 Salary"
+                    - option "🛒 Sales"
+                    - option "↙️ Transfer In"
+                - cell "Transaksi di EDC RB 28 Sukabumi (KabID" [ref=e1704]:
+                  - textbox [ref=e1705]: Transaksi di EDC RB 28 Sukabumi (KabID
+                - cell "⚠️ 30%" [ref=e1706]:
+                  - generic [ref=e1707]: ⚠️ 30%
+              - row "2026-03-07 expense Rp 68.000 🛍️ Shopping Pembayaran QR ke POINT COFFEE INDOMARET 606618762529 ✓ 85%" [ref=e1708]:
+                - cell "2026-03-07" [ref=e1709]:
+                  - textbox [ref=e1710]: 2026-03-07
+                - cell "expense" [ref=e1711]:
+                  - combobox [ref=e1712]:
+                    - option "income"
+                    - option "expense" [selected]
+                - cell "Rp 68.000" [ref=e1713]
+                - cell "🛍️ Shopping" [ref=e1714]:
+                  - combobox [ref=e1715]:
+                    - option "💳 Bank Fees"
+                    - option "⚡ Bills & Utilities"
+                    - option "💵 Cash Withdrawal"
+                    - option "📚 Education"
+                    - option "🎮 Entertainment"
+                    - option "🍔 Food & Groceries"
+                    - option "💊 Health"
+                    - option "📦 Other"
+                    - option "🛍️ Shopping" [selected]
+                    - option "📱 Subscriptions"
+                    - option "↗️ Transfer Out"
+                    - option "🚗 Transport"
+                    - option "🎁 Bonus"
+                    - option "💰 Cashback"
+                    - option "💡 Other Income"
+                    - option "↩️ Refund"
+                    - option "💼 Salary"
+                    - option "🛒 Sales"
+                    - option "↙️ Transfer In"
+                - cell "Pembayaran QR ke POINT COFFEE INDOMARET 606618762529" [ref=e1716]:
+                  - textbox [ref=e1717]: Pembayaran QR ke POINT COFFEE INDOMARET 606618762529
+                - cell "✓ 85%" [ref=e1718]:
+                  - generic [ref=e1719]: ✓ 85%
+              - row "2026-03-08 expense Rp 500.000 💵 Cash Withdrawal Penarikan tunai di ATM Merah Putih T0200875 ✓ 85%" [ref=e1720]:
+                - cell "2026-03-08" [ref=e1721]:
+                  - textbox [ref=e1722]: 2026-03-08
+                - cell "expense" [ref=e1723]:
+                  - combobox [ref=e1724]:
+                    - option "income"
+                    - option "expense" [selected]
+                - cell "Rp 500.000" [ref=e1725]
+                - cell "💵 Cash Withdrawal" [ref=e1726]:
+                  - combobox [ref=e1727]:
+                    - option "💳 Bank Fees"
+                    - option "⚡ Bills & Utilities"
+                    - option "💵 Cash Withdrawal" [selected]
+                    - option "📚 Education"
+                    - option "🎮 Entertainment"
+                    - option "🍔 Food & Groceries"
+                    - option "💊 Health"
+                    - option "📦 Other"
+                    - option "🛍️ Shopping"
+                    - option "📱 Subscriptions"
+                    - option "↗️ Transfer Out"
+                    - option "🚗 Transport"
+                    - option "🎁 Bonus"
+                    - option "💰 Cashback"
+                    - option "💡 Other Income"
+                    - option "↩️ Refund"
+                    - option "💼 Salary"
+                    - option "🛒 Sales"
+                    - option "↙️ Transfer In"
+                - cell "Penarikan tunai di ATM Merah Putih T0200875" [ref=e1728]:
+                  - textbox [ref=e1729]: Penarikan tunai di ATM Merah Putih T0200875
+                - cell "✓ 85%" [ref=e1730]:
+                  - generic [ref=e1731]: ✓ 85%
+              - row "2026-03-08 expense Rp 35.000 🛍️ Shopping Pembayaran QR ke APOTEK CIBARAJA FARMA 603082553596 ✓ 85%" [ref=e1732]:
+                - cell "2026-03-08" [ref=e1733]:
+                  - textbox [ref=e1734]: 2026-03-08
+                - cell "expense" [ref=e1735]:
+                  - combobox [ref=e1736]:
+                    - option "income"
+                    - option "expense" [selected]
+                - cell "Rp 35.000" [ref=e1737]
+                - cell "🛍️ Shopping" [ref=e1738]:
+                  - combobox [ref=e1739]:
+                    - option "💳 Bank Fees"
+                    - option "⚡ Bills & Utilities"
+                    - option "💵 Cash Withdrawal"
+                    - option "📚 Education"
+                    - option "🎮 Entertainment"
+                    - option "🍔 Food & Groceries"
+                    - option "💊 Health"
+                    - option "📦 Other"
+                    - option "🛍️ Shopping" [selected]
+                    - option "📱 Subscriptions"
+                    - option "↗️ Transfer Out"
+                    - option "🚗 Transport"
+                    - option "🎁 Bonus"
+                    - option "💰 Cashback"
+                    - option "💡 Other Income"
+                    - option "↩️ Refund"
+                    - option "💼 Salary"
+                    - option "🛒 Sales"
+                    - option "↙️ Transfer In"
+                - cell "Pembayaran QR ke APOTEK CIBARAJA FARMA 603082553596" [ref=e1740]:
+                  - textbox [ref=e1741]: Pembayaran QR ke APOTEK CIBARAJA FARMA 603082553596
+                - cell "✓ 85%" [ref=e1742]:
+                  - generic [ref=e1743]: ✓ 85%
+              - row "2026-03-08 expense Rp 22.000 🛍️ Shopping Pembayaran QR ke IPAYMU 603486436136 ✓ 85%" [ref=e1744]:
+                - cell "2026-03-08" [ref=e1745]:
+                  - textbox [ref=e1746]: 2026-03-08
+                - cell "expense" [ref=e1747]:
+                  - combobox [ref=e1748]:
+                    - option "income"
+                    - option "expense" [selected]
+                - cell "Rp 22.000" [ref=e1749]
+                - cell "🛍️ Shopping" [ref=e1750]:
+                  - combobox [ref=e1751]:
+                    - option "💳 Bank Fees"
+                    - option "⚡ Bills & Utilities"
+                    - option "💵 Cash Withdrawal"
+                    - option "📚 Education"
+                    - option "🎮 Entertainment"
+                    - option "🍔 Food & Groceries"
+                    - option "💊 Health"
+                    - option "📦 Other"
+                    - option "🛍️ Shopping" [selected]
+                    - option "📱 Subscriptions"
+                    - option "↗️ Transfer Out"
+                    - option "🚗 Transport"
+                    - option "🎁 Bonus"
+                    - option "💰 Cashback"
+                    - option "💡 Other Income"
+                    - option "↩️ Refund"
+                    - option "💼 Salary"
+                    - option "🛒 Sales"
+                    - option "↙️ Transfer In"
+                - cell "Pembayaran QR ke IPAYMU 603486436136" [ref=e1752]:
+                  - textbox [ref=e1753]: Pembayaran QR ke IPAYMU 603486436136
+                - cell "✓ 85%" [ref=e1754]:
+                  - generic [ref=e1755]: ✓ 85%
+              - row "2026-03-08 expense Rp 7.500 💵 Cash Withdrawal Biaya penarikan tunai di ATM Link 1002534 ✓ 85%" [ref=e1756]:
+                - cell "2026-03-08" [ref=e1757]:
+                  - textbox [ref=e1758]: 2026-03-08
+                - cell "expense" [ref=e1759]:
+                  - combobox [ref=e1760]:
+                    - option "income"
+                    - option "expense" [selected]
+                - cell "Rp 7.500" [ref=e1761]
+                - cell "💵 Cash Withdrawal" [ref=e1762]:
+                  - combobox [ref=e1763]:
+                    - option "💳 Bank Fees"
+                    - option "⚡ Bills & Utilities"
+                    - option "💵 Cash Withdrawal" [selected]
+                    - option "📚 Education"
+                    - option "🎮 Entertainment"
+                    - option "🍔 Food & Groceries"
+                    - option "💊 Health"
+                    - option "📦 Other"
+                    - option "🛍️ Shopping"
+                    - option "📱 Subscriptions"
+                    - option "↗️ Transfer Out"
+                    - option "🚗 Transport"
+                    - option "🎁 Bonus"
+                    - option "💰 Cashback"
+                    - option "💡 Other Income"
+                    - option "↩️ Refund"
+                    - option "💼 Salary"
+                    - option "🛒 Sales"
+                    - option "↙️ Transfer In"
+                - cell "Biaya penarikan tunai di ATM Link 1002534" [ref=e1764]:
+                  - textbox [ref=e1765]: Biaya penarikan tunai di ATM Link 1002534
+                - cell "✓ 85%" [ref=e1766]:
+                  - generic [ref=e1767]: ✓ 85%
+              - 'row "2026-03-08 expense Rp 50.000 💵 Cash Withdrawal PT Bank Mandiri (Persero) Tbk. berizin dan diawasi oleh Otoritas Jasa Keuangan (OJK) dan Bank Indonesia (BI), serta merupakan peserta penjamin Lembaga Penjamin Simpanan (LPS) Mandiri Call 14000 Menara Mandiri 1 Jalan Jenderal Sudirman Kav. 54-55, Jakarta 12190, Indonesia e-Statement Nama/ Name Cabang/ Branch : : Dicetak pada/ Issued on Periode/ Period : : MAULANA RAFI NURDIANSYAH KCP Cilacap Sampang 01 Mar 2026 - 31 Mar 2026 21 Apr 2026 3 of 9 9 3 dari No No Date Tanggal Saldo (IDR) Balance (IDR) Nominal (IDR) Amount (IDR) Keterangan Remarks Penarikan tunai di ATM Link 1002534 ✓ 85%" [ref=e1768]':
+                - cell "2026-03-08" [ref=e1769]:
+                  - textbox [ref=e1770]: 2026-03-08
+                - cell "expense" [ref=e1771]:
+                  - combobox [ref=e1772]:
+                    - option "income"
+                    - option "expense" [selected]
+                - cell "Rp 50.000" [ref=e1773]
+                - cell "💵 Cash Withdrawal" [ref=e1774]:
+                  - combobox [ref=e1775]:
+                    - option "💳 Bank Fees"
+                    - option "⚡ Bills & Utilities"
+                    - option "💵 Cash Withdrawal" [selected]
+                    - option "📚 Education"
+                    - option "🎮 Entertainment"
+                    - option "🍔 Food & Groceries"
+                    - option "💊 Health"
+                    - option "📦 Other"
+                    - option "🛍️ Shopping"
+                    - option "📱 Subscriptions"
+                    - option "↗️ Transfer Out"
+                    - option "🚗 Transport"
+                    - option "🎁 Bonus"
+                    - option "💰 Cashback"
+                    - option "💡 Other Income"
+                    - option "↩️ Refund"
+                    - option "💼 Salary"
+                    - option "🛒 Sales"
+                    - option "↙️ Transfer In"
+                - 'cell "PT Bank Mandiri (Persero) Tbk. berizin dan diawasi oleh Otoritas Jasa Keuangan (OJK) dan Bank Indonesia (BI), serta merupakan peserta penjamin Lembaga Penjamin Simpanan (LPS) Mandiri Call 14000 Menara Mandiri 1 Jalan Jenderal Sudirman Kav. 54-55, Jakarta 12190, Indonesia e-Statement Nama/ Name Cabang/ Branch : : Dicetak pada/ Issued on Periode/ Period : : MAULANA RAFI NURDIANSYAH KCP Cilacap Sampang 01 Mar 2026 - 31 Mar 2026 21 Apr 2026 3 of 9 9 3 dari No No Date Tanggal Saldo (IDR) Balance (IDR) Nominal (IDR) Amount (IDR) Keterangan Remarks Penarikan tunai di ATM Link 1002534" [ref=e1776]':
+                  - textbox [ref=e1777]: "PT Bank Mandiri (Persero) Tbk. berizin dan diawasi oleh Otoritas Jasa Keuangan (OJK) dan Bank Indonesia (BI), serta merupakan peserta penjamin Lembaga Penjamin Simpanan (LPS) Mandiri Call 14000 Menara Mandiri 1 Jalan Jenderal Sudirman Kav. 54-55, Jakarta 12190, Indonesia e-Statement Nama/ Name Cabang/ Branch : : Dicetak pada/ Issued on Periode/ Period : : MAULANA RAFI NURDIANSYAH KCP Cilacap Sampang 01 Mar 2026 - 31 Mar 2026 21 Apr 2026 3 of 9 9 3 dari No No Date Tanggal Saldo (IDR) Balance (IDR) Nominal (IDR) Amount (IDR) Keterangan Remarks Penarikan tunai di ATM Link 1002534"
+                - cell "✓ 85%" [ref=e1778]:
+                  - generic [ref=e1779]: ✓ 85%
+              - row "2026-03-09 income Rp 30.000 💳 Bank Fees Transfer antar Mandiri DARI FLIPTECH LENTERA INS 1100753986-18000114 Transfer Fee 8411859143909761944 ✓ 85%" [ref=e1780]:
+                - cell "2026-03-09" [ref=e1781]:
+                  - textbox [ref=e1782]: 2026-03-09
+                - cell "income" [ref=e1783]:
+                  - combobox [ref=e1784]:
+                    - option "income" [selected]
+                    - option "expense"
+                - cell "Rp 30.000" [ref=e1785]
+                - cell "💳 Bank Fees" [ref=e1786]:
+                  - combobox [ref=e1787]:
+                    - option "💳 Bank Fees" [selected]
+                    - option "⚡ Bills & Utilities"
+                    - option "💵 Cash Withdrawal"
+                    - option "📚 Education"
+                    - option "🎮 Entertainment"
+                    - option "🍔 Food & Groceries"
+                    - option "💊 Health"
+                    - option "📦 Other"
+                    - option "🛍️ Shopping"
+                    - option "📱 Subscriptions"
+                    - option "↗️ Transfer Out"
+                    - option "🚗 Transport"
+                    - option "🎁 Bonus"
+                    - option "💰 Cashback"
+                    - option "💡 Other Income"
+                    - option "↩️ Refund"
+                    - option "💼 Salary"
+                    - option "🛒 Sales"
+                    - option "↙️ Transfer In"
+                - cell "Transfer antar Mandiri DARI FLIPTECH LENTERA INS 1100753986-18000114 Transfer Fee 8411859143909761944" [ref=e1788]:
+                  - textbox [ref=e1789]: Transfer antar Mandiri DARI FLIPTECH LENTERA INS 1100753986-18000114 Transfer Fee 8411859143909761944
+                - cell "✓ 85%" [ref=e1790]:
+                  - generic [ref=e1791]: ✓ 85%
+              - row "2026-03-09 income Rp 111.600 ↙️ Transfer In Transfer BI Fast Dari CITIBANK PTSHOPBACKMITRASEJAH 0109163007 69AD95F5F17B6D075CC0BF6C ✓ 85%" [ref=e1792]:
+                - cell "2026-03-09" [ref=e1793]:
+                  - textbox [ref=e1794]: 2026-03-09
+                - cell "income" [ref=e1795]:
+                  - combobox [ref=e1796]:
+                    - option "income" [selected]
+                    - option "expense"
+                - cell "Rp 111.600" [ref=e1797]
+                - cell "↙️ Transfer In" [ref=e1798]:
+                  - combobox [ref=e1799]:
+                    - option "💳 Bank Fees"
+                    - option "⚡ Bills & Utilities"
+                    - option "💵 Cash Withdrawal"
+                    - option "📚 Education"
+                    - option "🎮 Entertainment"
+                    - option "🍔 Food & Groceries"
+                    - option "💊 Health"
+                    - option "📦 Other"
+                    - option "🛍️ Shopping"
+                    - option "📱 Subscriptions"
+                    - option "↗️ Transfer Out"
+                    - option "🚗 Transport"
+                    - option "🎁 Bonus"
+                    - option "💰 Cashback"
+                    - option "💡 Other Income"
+                    - option "↩️ Refund"
+                    - option "💼 Salary"
+                    - option "🛒 Sales"
+                    - option "↙️ Transfer In" [selected]
+                - cell "Transfer BI Fast Dari CITIBANK PTSHOPBACKMITRASEJAH 0109163007 69AD95F5F17B6D075CC0BF6C" [ref=e1800]:
+                  - textbox [ref=e1801]: Transfer BI Fast Dari CITIBANK PTSHOPBACKMITRASEJAH 0109163007 69AD95F5F17B6D075CC0BF6C
+                - cell "✓ 85%" [ref=e1802]:
+                  - generic [ref=e1803]: ✓ 85%
+              - row "2026-03-09 expense Rp 20.000 🛍️ Shopping Pembayaran QR ke AlwiMewing Store, Makanan 603490756861 ✓ 85%" [ref=e1804]:
+                - cell "2026-03-09" [ref=e1805]:
+                  - textbox [ref=e1806]: 2026-03-09
+                - cell "expense" [ref=e1807]:
+                  - combobox [ref=e1808]:
+                    - option "income"
+                    - option "expense" [selected]
+                - cell "Rp 20.000" [ref=e1809]
+                - cell "🛍️ Shopping" [ref=e1810]:
+                  - combobox [ref=e1811]:
+                    - option "💳 Bank Fees"
+                    - option "⚡ Bills & Utilities"
+                    - option "💵 Cash Withdrawal"
+                    - option "📚 Education"
+                    - option "🎮 Entertainment"
+                    - option "🍔 Food & Groceries"
+                    - option "💊 Health"
+                    - option "📦 Other"
+                    - option "🛍️ Shopping" [selected]
+                    - option "📱 Subscriptions"
+                    - option "↗️ Transfer Out"
+                    - option "🚗 Transport"
+                    - option "🎁 Bonus"
+                    - option "💰 Cashback"
+                    - option "💡 Other Income"
+                    - option "↩️ Refund"
+                    - option "💼 Salary"
+                    - option "🛒 Sales"
+                    - option "↙️ Transfer In"
+                - cell "Pembayaran QR ke AlwiMewing Store, Makanan 603490756861" [ref=e1812]:
+                  - textbox [ref=e1813]: Pembayaran QR ke AlwiMewing Store, Makanan 603490756861
+                - cell "✓ 85%" [ref=e1814]:
+                  - generic [ref=e1815]: ✓ 85%
+              - row "2026-03-10 income Rp 300.000 ↙️ Transfer In Transfer BI Fast Dari BANK BNI MARGARETHA 1476300051 uang jajan minggu ini ✓ 85%" [ref=e1816]:
+                - cell "2026-03-10" [ref=e1817]:
+                  - textbox [ref=e1818]: 2026-03-10
+                - cell "income" [ref=e1819]:
+                  - combobox [ref=e1820]:
+                    - option "income" [selected]
+                    - option "expense"
+                - cell "Rp 300.000" [ref=e1821]
+                - cell "↙️ Transfer In" [ref=e1822]:
+                  - combobox [ref=e1823]:
+                    - option "💳 Bank Fees"
+                    - option "⚡ Bills & Utilities"
+                    - option "💵 Cash Withdrawal"
+                    - option "📚 Education"
+                    - option "🎮 Entertainment"
+                    - option "🍔 Food & Groceries"
+                    - option "💊 Health"
+                    - option "📦 Other"
+                    - option "🛍️ Shopping"
+                    - option "📱 Subscriptions"
+                    - option "↗️ Transfer Out"
+                    - option "🚗 Transport"
+                    - option "🎁 Bonus"
+                    - option "💰 Cashback"
+                    - option "💡 Other Income"
+                    - option "↩️ Refund"
+                    - option "💼 Salary"
+                    - option "🛒 Sales"
+                    - option "↙️ Transfer In" [selected]
+                - cell "Transfer BI Fast Dari BANK BNI MARGARETHA 1476300051 uang jajan minggu ini" [ref=e1824]:
+                  - textbox [ref=e1825]: Transfer BI Fast Dari BANK BNI MARGARETHA 1476300051 uang jajan minggu ini
+                - cell "✓ 85%" [ref=e1826]:
+                  - generic [ref=e1827]: ✓ 85%
+              - row "2026-03-10 expense Rp 70.000 🛍️ Shopping Pembayaran QR ke WARUNG HENDRA 603108012970 ✓ 85%" [ref=e1828]:
+                - cell "2026-03-10" [ref=e1829]:
+                  - textbox [ref=e1830]: 2026-03-10
+                - cell "expense" [ref=e1831]:
+                  - combobox [ref=e1832]:
+                    - option "income"
+                    - option "expense" [selected]
+                - cell "Rp 70.000" [ref=e1833]
+                - cell "🛍️ Shopping" [ref=e1834]:
+                  - combobox [ref=e1835]:
+                    - option "💳 Bank Fees"
+                    - option "⚡ Bills & Utilities"
+                    - option "💵 Cash Withdrawal"
+                    - option "📚 Education"
+                    - option "🎮 Entertainment"
+                    - option "🍔 Food & Groceries"
+                    - option "💊 Health"
+                    - option "📦 Other"
+                    - option "🛍️ Shopping" [selected]
+                    - option "📱 Subscriptions"
+                    - option "↗️ Transfer Out"
+                    - option "🚗 Transport"
+                    - option "🎁 Bonus"
+                    - option "💰 Cashback"
+                    - option "💡 Other Income"
+                    - option "↩️ Refund"
+                    - option "💼 Salary"
+                    - option "🛒 Sales"
+                    - option "↙️ Transfer In"
+                - cell "Pembayaran QR ke WARUNG HENDRA 603108012970" [ref=e1836]:
+                  - textbox [ref=e1837]: Pembayaran QR ke WARUNG HENDRA 603108012970
+                - cell "✓ 85%" [ref=e1838]:
+                  - generic [ref=e1839]: ✓ 85%
+              - row "2026-03-11 income Rp 4.800.000 ↙️ Transfer In Transfer dari BANK MANDIRI IZAZ RAKHA ANGGARA 1850007786624 buat cod an ✓ 85%" [ref=e1840]:
+                - cell "2026-03-11" [ref=e1841]:
+                  - textbox [ref=e1842]: 2026-03-11
+                - cell "income" [ref=e1843]:
+                  - combobox [ref=e1844]:
+                    - option "income" [selected]
+                    - option "expense"
+                - cell "Rp 4.800.000" [ref=e1845]
+                - cell "↙️ Transfer In" [ref=e1846]:
+                  - combobox [ref=e1847]:
+                    - option "💳 Bank Fees"
+                    - option "⚡ Bills & Utilities"
+                    - option "💵 Cash Withdrawal"
+                    - option "📚 Education"
+                    - option "🎮 Entertainment"
+                    - option "🍔 Food & Groceries"
+                    - option "💊 Health"
+                    - option "📦 Other"
+                    - option "🛍️ Shopping"
+                    - option "📱 Subscriptions"
+                    - option "↗️ Transfer Out"
+                    - option "🚗 Transport"
+                    - option "🎁 Bonus"
+                    - option "💰 Cashback"
+                    - option "💡 Other Income"
+                    - option "↩️ Refund"
+                    - option "💼 Salary"
+                    - option "🛒 Sales"
+                    - option "↙️ Transfer In" [selected]
+                - cell "Transfer dari BANK MANDIRI IZAZ RAKHA ANGGARA 1850007786624 buat cod an" [ref=e1848]:
+                  - textbox [ref=e1849]: Transfer dari BANK MANDIRI IZAZ RAKHA ANGGARA 1850007786624 buat cod an
+                - cell "✓ 85%" [ref=e1850]:
+                  - generic [ref=e1851]: ✓ 85%
+              - row "2026-03-11 expense Rp 7.000 🛍️ Shopping Pembayaran QR ke Wr Nasi Umi Nyai 603510829231 ✓ 85%" [ref=e1852]:
+                - cell "2026-03-11" [ref=e1853]:
+                  - textbox [ref=e1854]: 2026-03-11
+                - cell "expense" [ref=e1855]:
+                  - combobox [ref=e1856]:
+                    - option "income"
+                    - option "expense" [selected]
+                - cell "Rp 7.000" [ref=e1857]
+                - cell "🛍️ Shopping" [ref=e1858]:
+                  - combobox [ref=e1859]:
+                    - option "💳 Bank Fees"
+                    - option "⚡ Bills & Utilities"
+                    - option "💵 Cash Withdrawal"
+                    - option "📚 Education"
+                    - option "🎮 Entertainment"
+                    - option "🍔 Food & Groceries"
+                    - option "💊 Health"
+                    - option "📦 Other"
+                    - option "🛍️ Shopping" [selected]
+                    - option "📱 Subscriptions"
+                    - option "↗️ Transfer Out"
+                    - option "🚗 Transport"
+                    - option "🎁 Bonus"
+                    - option "💰 Cashback"
+                    - option "💡 Other Income"
+                    - option "↩️ Refund"
+                    - option "💼 Salary"
+                    - option "🛒 Sales"
+                    - option "↙️ Transfer In"
+                - cell "Pembayaran QR ke Wr Nasi Umi Nyai 603510829231" [ref=e1860]:
+                  - textbox [ref=e1861]: Pembayaran QR ke Wr Nasi Umi Nyai 603510829231
+                - cell "✓ 85%" [ref=e1862]:
+                  - generic [ref=e1863]: ✓ 85%
+              - row "2026-03-11 income Rp 500.000 ↙️ Transfer In Transfer BI Fast Dari BCA MUHAMAD HANIF RAFIQ 0463120941 - ✓ 85%" [ref=e1864]:
+                - cell "2026-03-11" [ref=e1865]:
+                  - textbox [ref=e1866]: 2026-03-11
+                - cell "income" [ref=e1867]:
+                  - combobox [ref=e1868]:
+                    - option "income" [selected]
+                    - option "expense"
+                - cell "Rp 500.000" [ref=e1869]
+                - cell "↙️ Transfer In" [ref=e1870]:
+                  - combobox [ref=e1871]:
+                    - option "💳 Bank Fees"
+                    - option "⚡ Bills & Utilities"
+                    - option "💵 Cash Withdrawal"
+                    - option "📚 Education"
+                    - option "🎮 Entertainment"
+                    - option "🍔 Food & Groceries"
+                    - option "💊 Health"
+                    - option "📦 Other"
+                    - option "🛍️ Shopping"
+                    - option "📱 Subscriptions"
+                    - option "↗️ Transfer Out"
+                    - option "🚗 Transport"
+                    - option "🎁 Bonus"
+                    - option "💰 Cashback"
+                    - option "💡 Other Income"
+                    - option "↩️ Refund"
+                    - option "💼 Salary"
+                    - option "🛒 Sales"
+                    - option "↙️ Transfer In" [selected]
+                - cell "Transfer BI Fast Dari BCA MUHAMAD HANIF RAFIQ 0463120941 -" [ref=e1872]:
+                  - textbox [ref=e1873]: Transfer BI Fast Dari BCA MUHAMAD HANIF RAFIQ 0463120941 -
+                - cell "✓ 85%" [ref=e1874]:
+                  - generic [ref=e1875]: ✓ 85%
+              - row "2026-03-11 income Rp 300.000 ↙️ Transfer In Transfer dari BANK MANDIRI IZAZ RAKHA ANGGARA 1850007786624 tambahan hp ✓ 85%" [ref=e1876]:
+                - cell "2026-03-11" [ref=e1877]:
+                  - textbox [ref=e1878]: 2026-03-11
+                - cell "income" [ref=e1879]:
+                  - combobox [ref=e1880]:
+                    - option "income" [selected]
+                    - option "expense"
+                - cell "Rp 300.000" [ref=e1881]
+                - cell "↙️ Transfer In" [ref=e1882]:
+                  - combobox [ref=e1883]:
+                    - option "💳 Bank Fees"
+                    - option "⚡ Bills & Utilities"
+                    - option "💵 Cash Withdrawal"
+                    - option "📚 Education"
+                    - option "🎮 Entertainment"
+                    - option "🍔 Food & Groceries"
+                    - option "💊 Health"
+                    - option "📦 Other"
+                    - option "🛍️ Shopping"
+                    - option "📱 Subscriptions"
+                    - option "↗️ Transfer Out"
+                    - option "🚗 Transport"
+                    - option "🎁 Bonus"
+                    - option "💰 Cashback"
+                    - option "💡 Other Income"
+                    - option "↩️ Refund"
+                    - option "💼 Salary"
+                    - option "🛒 Sales"
+                    - option "↙️ Transfer In" [selected]
+                - cell "Transfer dari BANK MANDIRI IZAZ RAKHA ANGGARA 1850007786624 tambahan hp" [ref=e1884]:
+                  - textbox [ref=e1885]: Transfer dari BANK MANDIRI IZAZ RAKHA ANGGARA 1850007786624 tambahan hp
+                - cell "✓ 85%" [ref=e1886]:
+                  - generic [ref=e1887]: ✓ 85%
+              - row "2026-03-11 expense Rp 5.000.431 ↗️ Transfer Out Transfer ke BANK MANDIRI FLIPTECH LENTERA INS 1570006217393 ip izaz 13 red bh80 ✓ 85%" [ref=e1888]:
+                - cell "2026-03-11" [ref=e1889]:
+                  - textbox [ref=e1890]: 2026-03-11
+                - cell "expense" [ref=e1891]:
+                  - combobox [ref=e1892]:
+                    - option "income"
+                    - option "expense" [selected]
+                - cell "Rp 5.000.431" [ref=e1893]
+                - cell "↗️ Transfer Out" [ref=e1894]:
+                  - combobox [ref=e1895]:
+                    - option "💳 Bank Fees"
+                    - option "⚡ Bills & Utilities"
+                    - option "💵 Cash Withdrawal"
+                    - option "📚 Education"
+                    - option "🎮 Entertainment"
+                    - option "🍔 Food & Groceries"
+                    - option "💊 Health"
+                    - option "📦 Other"
+                    - option "🛍️ Shopping"
+                    - option "📱 Subscriptions"
+                    - option "↗️ Transfer Out" [selected]
+                    - option "🚗 Transport"
+                    - option "🎁 Bonus"
+                    - option "💰 Cashback"
+                    - option "💡 Other Income"
+                    - option "↩️ Refund"
+                    - option "💼 Salary"
+                    - option "🛒 Sales"
+                    - option "↙️ Transfer In"
+                - cell "Transfer ke BANK MANDIRI FLIPTECH LENTERA INS 1570006217393 ip izaz 13 red bh80" [ref=e1896]:
+                  - textbox [ref=e1897]: Transfer ke BANK MANDIRI FLIPTECH LENTERA INS 1570006217393 ip izaz 13 red bh80
+                - cell "✓ 85%" [ref=e1898]:
+                  - generic [ref=e1899]: ✓ 85%
+              - row "2026-03-11 income Rp 100.000 ↙️ Transfer In Transfer BI Fast Dari BANK BNI SRI HANDAYANI 299723619 ✓ 85%" [ref=e1900]:
+                - cell "2026-03-11" [ref=e1901]:
+                  - textbox [ref=e1902]: 2026-03-11
+                - cell "income" [ref=e1903]:
+                  - combobox [ref=e1904]:
+                    - option "income" [selected]
+                    - option "expense"
+                - cell "Rp 100.000" [ref=e1905]
+                - cell "↙️ Transfer In" [ref=e1906]:
+                  - combobox [ref=e1907]:
+                    - option "💳 Bank Fees"
+                    - option "⚡ Bills & Utilities"
+                    - option "💵 Cash Withdrawal"
+                    - option "📚 Education"
+                    - option "🎮 Entertainment"
+                    - option "🍔 Food & Groceries"
+                    - option "💊 Health"
+                    - option "📦 Other"
+                    - option "🛍️ Shopping"
+                    - option "📱 Subscriptions"
+                    - option "↗️ Transfer Out"
+                    - option "🚗 Transport"
+                    - option "🎁 Bonus"
+                    - option "💰 Cashback"
+                    - option "💡 Other Income"
+                    - option "↩️ Refund"
+                    - option "💼 Salary"
+                    - option "🛒 Sales"
+                    - option "↙️ Transfer In" [selected]
+                - cell "Transfer BI Fast Dari BANK BNI SRI HANDAYANI 299723619" [ref=e1908]:
+                  - textbox [ref=e1909]: Transfer BI Fast Dari BANK BNI SRI HANDAYANI 299723619
+                - cell "✓ 85%" [ref=e1910]:
+                  - generic [ref=e1911]: ✓ 85%
+              - 'row "2026-03-11 expense Rp 100.000 ↗️ Transfer Out PT Bank Mandiri (Persero) Tbk. berizin dan diawasi oleh Otoritas Jasa Keuangan (OJK) dan Bank Indonesia (BI), serta merupakan peserta penjamin Lembaga Penjamin Simpanan (LPS) Mandiri Call 14000 Menara Mandiri 1 Jalan Jenderal Sudirman Kav. 54-55, Jakarta 12190, Indonesia e-Statement Nama/ Name Cabang/ Branch : : Dicetak pada/ Issued on Periode/ Period : : MAULANA RAFI NURDIANSYAH KCP Cilacap Sampang 01 Mar 2026 - 31 Mar 2026 21 Apr 2026 4 of 9 9 4 dari No No Date Tanggal Saldo (IDR) Balance (IDR) Nominal (IDR) Amount (IDR) Keterangan Remarks Transfer ke BANK MANDIRI DANI NURDIN 1330013221148 beli bukaan ✓ 85%" [ref=e1912]':
+                - cell "2026-03-11" [ref=e1913]:
+                  - textbox [ref=e1914]: 2026-03-11
+                - cell "expense" [ref=e1915]:
+                  - combobox [ref=e1916]:
+                    - option "income"
+                    - option "expense" [selected]
+                - cell "Rp 100.000" [ref=e1917]
+                - cell "↗️ Transfer Out" [ref=e1918]:
+                  - combobox [ref=e1919]:
+                    - option "💳 Bank Fees"
+                    - option "⚡ Bills & Utilities"
+                    - option "💵 Cash Withdrawal"
+                    - option "📚 Education"
+                    - option "🎮 Entertainment"
+                    - option "🍔 Food & Groceries"
+                    - option "💊 Health"
+                    - option "📦 Other"
+                    - option "🛍️ Shopping"
+                    - option "📱 Subscriptions"
+                    - option "↗️ Transfer Out" [selected]
+                    - option "🚗 Transport"
+                    - option "🎁 Bonus"
+                    - option "💰 Cashback"
+                    - option "💡 Other Income"
+                    - option "↩️ Refund"
+                    - option "💼 Salary"
+                    - option "🛒 Sales"
+                    - option "↙️ Transfer In"
+                - 'cell "PT Bank Mandiri (Persero) Tbk. berizin dan diawasi oleh Otoritas Jasa Keuangan (OJK) dan Bank Indonesia (BI), serta merupakan peserta penjamin Lembaga Penjamin Simpanan (LPS) Mandiri Call 14000 Menara Mandiri 1 Jalan Jenderal Sudirman Kav. 54-55, Jakarta 12190, Indonesia e-Statement Nama/ Name Cabang/ Branch : : Dicetak pada/ Issued on Periode/ Period : : MAULANA RAFI NURDIANSYAH KCP Cilacap Sampang 01 Mar 2026 - 31 Mar 2026 21 Apr 2026 4 of 9 9 4 dari No No Date Tanggal Saldo (IDR) Balance (IDR) Nominal (IDR) Amount (IDR) Keterangan Remarks Transfer ke BANK MANDIRI DANI NURDIN 1330013221148 beli bukaan" [ref=e1920]':
+                  - textbox [ref=e1921]: "PT Bank Mandiri (Persero) Tbk. berizin dan diawasi oleh Otoritas Jasa Keuangan (OJK) dan Bank Indonesia (BI), serta merupakan peserta penjamin Lembaga Penjamin Simpanan (LPS) Mandiri Call 14000 Menara Mandiri 1 Jalan Jenderal Sudirman Kav. 54-55, Jakarta 12190, Indonesia e-Statement Nama/ Name Cabang/ Branch : : Dicetak pada/ Issued on Periode/ Period : : MAULANA RAFI NURDIANSYAH KCP Cilacap Sampang 01 Mar 2026 - 31 Mar 2026 21 Apr 2026 4 of 9 9 4 dari No No Date Tanggal Saldo (IDR) Balance (IDR) Nominal (IDR) Amount (IDR) Keterangan Remarks Transfer ke BANK MANDIRI DANI NURDIN 1330013221148 beli bukaan"
+                - cell "✓ 85%" [ref=e1922]:
+                  - generic [ref=e1923]: ✓ 85%
+              - row "2026-03-12 expense Rp 14.000 🛍️ Shopping Pembayaran QR ke AlwiMewing Store, Makanan 603526731355 ✓ 85%" [ref=e1924]:
+                - cell "2026-03-12" [ref=e1925]:
+                  - textbox [ref=e1926]: 2026-03-12
+                - cell "expense" [ref=e1927]:
+                  - combobox [ref=e1928]:
+                    - option "income"
+                    - option "expense" [selected]
+                - cell "Rp 14.000" [ref=e1929]
+                - cell "🛍️ Shopping" [ref=e1930]:
+                  - combobox [ref=e1931]:
+                    - option "💳 Bank Fees"
+                    - option "⚡ Bills & Utilities"
+                    - option "💵 Cash Withdrawal"
+                    - option "📚 Education"
+                    - option "🎮 Entertainment"
+                    - option "🍔 Food & Groceries"
+                    - option "💊 Health"
+                    - option "📦 Other"
+                    - option "🛍️ Shopping" [selected]
+                    - option "📱 Subscriptions"
+                    - option "↗️ Transfer Out"
+                    - option "🚗 Transport"
+                    - option "🎁 Bonus"
+                    - option "💰 Cashback"
+                    - option "💡 Other Income"
+                    - option "↩️ Refund"
+                    - option "💼 Salary"
+                    - option "🛒 Sales"
+                    - option "↙️ Transfer In"
+                - cell "Pembayaran QR ke AlwiMewing Store, Makanan 603526731355" [ref=e1932]:
+                  - textbox [ref=e1933]: Pembayaran QR ke AlwiMewing Store, Makanan 603526731355
+                - cell "✓ 85%" [ref=e1934]:
+                  - generic [ref=e1935]: ✓ 85%
+              - row "2026-03-12 expense Rp 6.040 🛍️ Shopping Pembayaran QR ke itemku 603526889514 ✓ 85%" [ref=e1936]:
+                - cell "2026-03-12" [ref=e1937]:
+                  - textbox [ref=e1938]: 2026-03-12
+                - cell "expense" [ref=e1939]:
+                  - combobox [ref=e1940]:
+                    - option "income"
+                    - option "expense" [selected]
+                - cell "Rp 6.040" [ref=e1941]
+                - cell "🛍️ Shopping" [ref=e1942]:
+                  - combobox [ref=e1943]:
+                    - option "💳 Bank Fees"
+                    - option "⚡ Bills & Utilities"
+                    - option "💵 Cash Withdrawal"
+                    - option "📚 Education"
+                    - option "🎮 Entertainment"
+                    - option "🍔 Food & Groceries"
+                    - option "💊 Health"
+                    - option "📦 Other"
+                    - option "🛍️ Shopping" [selected]
+                    - option "📱 Subscriptions"
+                    - option "↗️ Transfer Out"
+                    - option "🚗 Transport"
+                    - option "🎁 Bonus"
+                    - option "💰 Cashback"
+                    - option "💡 Other Income"
+                    - option "↩️ Refund"
+                    - option "💼 Salary"
+                    - option "🛒 Sales"
+                    - option "↙️ Transfer In"
+                - cell "Pembayaran QR ke itemku 603526889514" [ref=e1944]:
+                  - textbox [ref=e1945]: Pembayaran QR ke itemku 603526889514
+                - cell "✓ 85%" [ref=e1946]:
+                  - generic [ref=e1947]: ✓ 85%
+              - row "2026-03-12 expense Rp 270.328 ↗️ Transfer Out Transfer ke BANK MANDIRI FLIPTECH LENTERA INS 1570006217393 ptpt ✓ 85%" [ref=e1948]:
+                - cell "2026-03-12" [ref=e1949]:
+                  - textbox [ref=e1950]: 2026-03-12
+                - cell "expense" [ref=e1951]:
+                  - combobox [ref=e1952]:
+                    - option "income"
+                    - option "expense" [selected]
+                - cell "Rp 270.328" [ref=e1953]
+                - cell "↗️ Transfer Out" [ref=e1954]:
+                  - combobox [ref=e1955]:
+                    - option "💳 Bank Fees"
+                    - option "⚡ Bills & Utilities"
+                    - option "💵 Cash Withdrawal"
+                    - option "📚 Education"
+                    - option "🎮 Entertainment"
+                    - option "🍔 Food & Groceries"
+                    - option "💊 Health"
+                    - option "📦 Other"
+                    - option "🛍️ Shopping"
+                    - option "📱 Subscriptions"
+                    - option "↗️ Transfer Out" [selected]
+                    - option "🚗 Transport"
+                    - option "🎁 Bonus"
+                    - option "💰 Cashback"
+                    - option "💡 Other Income"
+                    - option "↩️ Refund"
+                    - option "💼 Salary"
+                    - option "🛒 Sales"
+                    - option "↙️ Transfer In"
+                - cell "Transfer ke BANK MANDIRI FLIPTECH LENTERA INS 1570006217393 ptpt" [ref=e1956]:
+                  - textbox [ref=e1957]: Transfer ke BANK MANDIRI FLIPTECH LENTERA INS 1570006217393 ptpt
+                - cell "✓ 85%" [ref=e1958]:
+                  - generic [ref=e1959]: ✓ 85%
+              - row "2026-03-12 expense Rp 1.000 🛍️ Shopping Biaya transaksi bank Pembayaran Tokopedia 8870881297038440 ✓ 85%" [ref=e1960]:
+                - cell "2026-03-12" [ref=e1961]:
+                  - textbox [ref=e1962]: 2026-03-12
+                - cell "expense" [ref=e1963]:
+                  - combobox [ref=e1964]:
+                    - option "income"
+                    - option "expense" [selected]
+                - cell "Rp 1.000" [ref=e1965]
+                - cell "🛍️ Shopping" [ref=e1966]:
+                  - combobox [ref=e1967]:
+                    - option "💳 Bank Fees"
+                    - option "⚡ Bills & Utilities"
+                    - option "💵 Cash Withdrawal"
+                    - option "📚 Education"
+                    - option "🎮 Entertainment"
+                    - option "🍔 Food & Groceries"
+                    - option "💊 Health"
+                    - option "📦 Other"
+                    - option "🛍️ Shopping" [selected]
+                    - option "📱 Subscriptions"
+                    - option "↗️ Transfer Out"
+                    - option "🚗 Transport"
+                    - option "🎁 Bonus"
+                    - option "💰 Cashback"
+                    - option "💡 Other Income"
+                    - option "↩️ Refund"
+                    - option "💼 Salary"
+                    - option "🛒 Sales"
+                    - option "↙️ Transfer In"
+                - cell "Biaya transaksi bank Pembayaran Tokopedia 8870881297038440" [ref=e1968]:
+                  - textbox [ref=e1969]: Biaya transaksi bank Pembayaran Tokopedia 8870881297038440
+                - cell "✓ 85%" [ref=e1970]:
+                  - generic [ref=e1971]: ✓ 85%
+              - row "2026-03-12 expense Rp 289.221 🛍️ Shopping Pembayaran Tokopedia 8870881297038440 ✓ 85%" [ref=e1972]:
+                - cell "2026-03-12" [ref=e1973]:
+                  - textbox [ref=e1974]: 2026-03-12
+                - cell "expense" [ref=e1975]:
+                  - combobox [ref=e1976]:
+                    - option "income"
+                    - option "expense" [selected]
+                - cell "Rp 289.221" [ref=e1977]
+                - cell "🛍️ Shopping" [ref=e1978]:
+                  - combobox [ref=e1979]:
+                    - option "💳 Bank Fees"
+                    - option "⚡ Bills & Utilities"
+                    - option "💵 Cash Withdrawal"
+                    - option "📚 Education"
+                    - option "🎮 Entertainment"
+                    - option "🍔 Food & Groceries"
+                    - option "💊 Health"
+                    - option "📦 Other"
+                    - option "🛍️ Shopping" [selected]
+                    - option "📱 Subscriptions"
+                    - option "↗️ Transfer Out"
+                    - option "🚗 Transport"
+                    - option "🎁 Bonus"
+                    - option "💰 Cashback"
+                    - option "💡 Other Income"
+                    - option "↩️ Refund"
+                    - option "💼 Salary"
+                    - option "🛒 Sales"
+                    - option "↙️ Transfer In"
+                - cell "Pembayaran Tokopedia 8870881297038440" [ref=e1980]:
+                  - textbox [ref=e1981]: Pembayaran Tokopedia 8870881297038440
+                - cell "✓ 85%" [ref=e1982]:
+                  - generic [ref=e1983]: ✓ 85%
+              - row "2026-03-13 expense Rp 7.000 🛍️ Shopping Pembayaran QR ke Wr Nasi Umi Nyai 603532148053 ✓ 85%" [ref=e1984]:
+                - cell "2026-03-13" [ref=e1985]:
+                  - textbox [ref=e1986]: 2026-03-13
+                - cell "expense" [ref=e1987]:
+                  - combobox [ref=e1988]:
+                    - option "income"
+                    - option "expense" [selected]
+                - cell "Rp 7.000" [ref=e1989]
+                - cell "🛍️ Shopping" [ref=e1990]:
+                  - combobox [ref=e1991]:
+                    - option "💳 Bank Fees"
+                    - option "⚡ Bills & Utilities"
+                    - option "💵 Cash Withdrawal"
+                    - option "📚 Education"
+                    - option "🎮 Entertainment"
+                    - option "🍔 Food & Groceries"
+                    - option "💊 Health"
+                    - option "📦 Other"
+                    - option "🛍️ Shopping" [selected]
+                    - option "📱 Subscriptions"
+                    - option "↗️ Transfer Out"
+                    - option "🚗 Transport"
+                    - option "🎁 Bonus"
+                    - option "💰 Cashback"
+                    - option "💡 Other Income"
+                    - option "↩️ Refund"
+                    - option "💼 Salary"
+                    - option "🛒 Sales"
+                    - option "↙️ Transfer In"
+                - cell "Pembayaran QR ke Wr Nasi Umi Nyai 603532148053" [ref=e1992]:
+                  - textbox [ref=e1993]: Pembayaran QR ke Wr Nasi Umi Nyai 603532148053
+                - cell "✓ 85%" [ref=e1994]:
+                  - generic [ref=e1995]: ✓ 85%
+              - row "2026-03-13 expense Rp 118.500 📦 Other Transaksi di EDC MIDI SH78 BOGOR BARU Bogor (Kota) ID ⚠️ 30%" [ref=e1996]:
+                - cell "2026-03-13" [ref=e1997]:
+                  - textbox [ref=e1998]: 2026-03-13
+                - cell "expense" [ref=e1999]:
+                  - combobox [ref=e2000]:
+                    - option "income"
+                    - option "expense" [selected]
+                - cell "Rp 118.500" [ref=e2001]
+                - cell "📦 Other" [ref=e2002]:
+                  - combobox [ref=e2003]:
+                    - option "💳 Bank Fees"
+                    - option "⚡ Bills & Utilities"
+                    - option "💵 Cash Withdrawal"
+                    - option "📚 Education"
+                    - option "🎮 Entertainment"
+                    - option "🍔 Food & Groceries"
+                    - option "💊 Health"
+                    - option "📦 Other" [selected]
+                    - option "🛍️ Shopping"
+                    - option "📱 Subscriptions"
+                    - option "↗️ Transfer Out"
+                    - option "🚗 Transport"
+                    - option "🎁 Bonus"
+                    - option "💰 Cashback"
+                    - option "💡 Other Income"
+                    - option "↩️ Refund"
+                    - option "💼 Salary"
+                    - option "🛒 Sales"
+                    - option "↙️ Transfer In"
+                - cell "Transaksi di EDC MIDI SH78 BOGOR BARU Bogor (Kota) ID" [ref=e2004]:
+                  - textbox [ref=e2005]: Transaksi di EDC MIDI SH78 BOGOR BARU Bogor (Kota) ID
+                - cell "⚠️ 30%" [ref=e2006]:
+                  - generic [ref=e2007]: ⚠️ 30%
+              - row "2026-03-13 income Rp 6.774.444 🛍️ Shopping Transfer antar Mandiri DARI TOKOPEDIA WD406506713 TOKOPEDIA WITHDRAWAL Transfer Fee 406506713 ✓ 85%" [ref=e2008]:
+                - cell "2026-03-13" [ref=e2009]:
+                  - textbox [ref=e2010]: 2026-03-13
+                - cell "income" [ref=e2011]:
+                  - combobox [ref=e2012]:
+                    - option "income" [selected]
+                    - option "expense"
+                - cell "Rp 6.774.444" [ref=e2013]
+                - cell "🛍️ Shopping" [ref=e2014]:
+                  - combobox [ref=e2015]:
+                    - option "💳 Bank Fees"
+                    - option "⚡ Bills & Utilities"
+                    - option "💵 Cash Withdrawal"
+                    - option "📚 Education"
+                    - option "🎮 Entertainment"
+                    - option "🍔 Food & Groceries"
+                    - option "💊 Health"
+                    - option "📦 Other"
+                    - option "🛍️ Shopping" [selected]
+                    - option "📱 Subscriptions"
+                    - option "↗️ Transfer Out"
+                    - option "🚗 Transport"
+                    - option "🎁 Bonus"
+                    - option "💰 Cashback"
+                    - option "💡 Other Income"
+                    - option "↩️ Refund"
+                    - option "💼 Salary"
+                    - option "🛒 Sales"
+                    - option "↙️ Transfer In"
+                - cell "Transfer antar Mandiri DARI TOKOPEDIA WD406506713 TOKOPEDIA WITHDRAWAL Transfer Fee 406506713" [ref=e2016]:
+                  - textbox [ref=e2017]: Transfer antar Mandiri DARI TOKOPEDIA WD406506713 TOKOPEDIA WITHDRAWAL Transfer Fee 406506713
+                - cell "✓ 85%" [ref=e2018]:
+                  - generic [ref=e2019]: ✓ 85%
+              - row "2026-03-14 expense Rp 46.300 🍔 Food & Groceries Transaksi di EDC 2JC4 ALFAMART SUNSET 77 FSukabumi (KabID ✓ 85%" [ref=e2020]:
+                - cell "2026-03-14" [ref=e2021]:
+                  - textbox [ref=e2022]: 2026-03-14
+                - cell "expense" [ref=e2023]:
+                  - combobox [ref=e2024]:
+                    - option "income"
+                    - option "expense" [selected]
+                - cell "Rp 46.300" [ref=e2025]
+                - cell "🍔 Food & Groceries" [ref=e2026]:
+                  - combobox [ref=e2027]:
+                    - option "💳 Bank Fees"
+                    - option "⚡ Bills & Utilities"
+                    - option "💵 Cash Withdrawal"
+                    - option "📚 Education"
+                    - option "🎮 Entertainment"
+                    - option "🍔 Food & Groceries" [selected]
+                    - option "💊 Health"
+                    - option "📦 Other"
+                    - option "🛍️ Shopping"
+                    - option "📱 Subscriptions"
+                    - option "↗️ Transfer Out"
+                    - option "🚗 Transport"
+                    - option "🎁 Bonus"
+                    - option "💰 Cashback"
+                    - option "💡 Other Income"
+                    - option "↩️ Refund"
+                    - option "💼 Salary"
+                    - option "🛒 Sales"
+                    - option "↙️ Transfer In"
+                - cell "Transaksi di EDC 2JC4 ALFAMART SUNSET 77 FSukabumi (KabID" [ref=e2028]:
+                  - textbox [ref=e2029]: Transaksi di EDC 2JC4 ALFAMART SUNSET 77 FSukabumi (KabID
+                - cell "✓ 85%" [ref=e2030]:
+                  - generic [ref=e2031]: ✓ 85%
+              - row "2026-03-14 expense Rp 28.900 🍔 Food & Groceries Transaksi di EDC X012 ALFAMART CIMAJA SKBMSukabumi (KabID ✓ 85%" [ref=e2032]:
+                - cell "2026-03-14" [ref=e2033]:
+                  - textbox [ref=e2034]: 2026-03-14
+                - cell "expense" [ref=e2035]:
+                  - combobox [ref=e2036]:
+                    - option "income"
+                    - option "expense" [selected]
+                - cell "Rp 28.900" [ref=e2037]
+                - cell "🍔 Food & Groceries" [ref=e2038]:
+                  - combobox [ref=e2039]:
+                    - option "💳 Bank Fees"
+                    - option "⚡ Bills & Utilities"
+                    - option "💵 Cash Withdrawal"
+                    - option "📚 Education"
+                    - option "🎮 Entertainment"
+                    - option "🍔 Food & Groceries" [selected]
+                    - option "💊 Health"
+                    - option "📦 Other"
+                    - option "🛍️ Shopping"
+                    - option "📱 Subscriptions"
+                    - option "↗️ Transfer Out"
+                    - option "🚗 Transport"
+                    - option "🎁 Bonus"
+                    - option "💰 Cashback"
+                    - option "💡 Other Income"
+                    - option "↩️ Refund"
+                    - option "💼 Salary"
+                    - option "🛒 Sales"
+                    - option "↙️ Transfer In"
+                - cell "Transaksi di EDC X012 ALFAMART CIMAJA SKBMSukabumi (KabID" [ref=e2040]:
+                  - textbox [ref=e2041]: Transaksi di EDC X012 ALFAMART CIMAJA SKBMSukabumi (KabID
+                - cell "✓ 85%" [ref=e2042]:
+                  - generic [ref=e2043]: ✓ 85%
+              - row "2026-03-14 expense Rp 66.000 🛍️ Shopping Pembayaran QR ke IDM QRIS LIVIN 607316059991 ✓ 85%" [ref=e2044]:
+                - cell "2026-03-14" [ref=e2045]:
+                  - textbox [ref=e2046]: 2026-03-14
+                - cell "expense" [ref=e2047]:
+                  - combobox [ref=e2048]:
+                    - option "income"
+                    - option "expense" [selected]
+                - cell "Rp 66.000" [ref=e2049]
+                - cell "🛍️ Shopping" [ref=e2050]:
+                  - combobox [ref=e2051]:
+                    - option "💳 Bank Fees"
+                    - option "⚡ Bills & Utilities"
+                    - option "💵 Cash Withdrawal"
+                    - option "📚 Education"
+                    - option "🎮 Entertainment"
+                    - option "🍔 Food & Groceries"
+                    - option "💊 Health"
+                    - option "📦 Other"
+                    - option "🛍️ Shopping" [selected]
+                    - option "📱 Subscriptions"
+                    - option "↗️ Transfer Out"
+                    - option "🚗 Transport"
+                    - option "🎁 Bonus"
+                    - option "💰 Cashback"
+                    - option "💡 Other Income"
+                    - option "↩️ Refund"
+                    - option "💼 Salary"
+                    - option "🛒 Sales"
+                    - option "↙️ Transfer In"
+                - cell "Pembayaran QR ke IDM QRIS LIVIN 607316059991" [ref=e2052]:
+                  - textbox [ref=e2053]: Pembayaran QR ke IDM QRIS LIVIN 607316059991
+                - cell "✓ 85%" [ref=e2054]:
+                  - generic [ref=e2055]: ✓ 85%
+              - 'row "2026-03-14 expense Rp 6.771.700 ↗️ Transfer Out PT Bank Mandiri (Persero) Tbk. berizin dan diawasi oleh Otoritas Jasa Keuangan (OJK) dan Bank Indonesia (BI), serta merupakan peserta penjamin Lembaga Penjamin Simpanan (LPS) Mandiri Call 14000 Menara Mandiri 1 Jalan Jenderal Sudirman Kav. 54-55, Jakarta 12190, Indonesia e-Statement Nama/ Name Cabang/ Branch : : Dicetak pada/ Issued on Periode/ Period : : MAULANA RAFI NURDIANSYAH KCP Cilacap Sampang 01 Mar 2026 - 31 Mar 2026 21 Apr 2026 5 of 9 9 5 dari No No Date Tanggal Saldo (IDR) Balance (IDR) Nominal (IDR) Amount (IDR) Keterangan Remarks Transfer ke BANK MANDIRI DANI NURDIN 1330013221148 refund pipo tokped ✓ 85%" [ref=e2056]':
+                - cell "2026-03-14" [ref=e2057]:
+                  - textbox [ref=e2058]: 2026-03-14
+                - cell "expense" [ref=e2059]:
+                  - combobox [ref=e2060]:
+                    - option "income"
+                    - option "expense" [selected]
+                - cell "Rp 6.771.700" [ref=e2061]
+                - cell "↗️ Transfer Out" [ref=e2062]:
+                  - combobox [ref=e2063]:
+                    - option "💳 Bank Fees"
+                    - option "⚡ Bills & Utilities"
+                    - option "💵 Cash Withdrawal"
+                    - option "📚 Education"
+                    - option "🎮 Entertainment"
+                    - option "🍔 Food & Groceries"
+                    - option "💊 Health"
+                    - option "📦 Other"
+                    - option "🛍️ Shopping"
+                    - option "📱 Subscriptions"
+                    - option "↗️ Transfer Out" [selected]
+                    - option "🚗 Transport"
+                    - option "🎁 Bonus"
+                    - option "💰 Cashback"
+                    - option "💡 Other Income"
+                    - option "↩️ Refund"
+                    - option "💼 Salary"
+                    - option "🛒 Sales"
+                    - option "↙️ Transfer In"
+                - 'cell "PT Bank Mandiri (Persero) Tbk. berizin dan diawasi oleh Otoritas Jasa Keuangan (OJK) dan Bank Indonesia (BI), serta merupakan peserta penjamin Lembaga Penjamin Simpanan (LPS) Mandiri Call 14000 Menara Mandiri 1 Jalan Jenderal Sudirman Kav. 54-55, Jakarta 12190, Indonesia e-Statement Nama/ Name Cabang/ Branch : : Dicetak pada/ Issued on Periode/ Period : : MAULANA RAFI NURDIANSYAH KCP Cilacap Sampang 01 Mar 2026 - 31 Mar 2026 21 Apr 2026 5 of 9 9 5 dari No No Date Tanggal Saldo (IDR) Balance (IDR) Nominal (IDR) Amount (IDR) Keterangan Remarks Transfer ke BANK MANDIRI DANI NURDIN 1330013221148 refund pipo tokped" [ref=e2064]':
+                  - textbox [ref=e2065]: "PT Bank Mandiri (Persero) Tbk. berizin dan diawasi oleh Otoritas Jasa Keuangan (OJK) dan Bank Indonesia (BI), serta merupakan peserta penjamin Lembaga Penjamin Simpanan (LPS) Mandiri Call 14000 Menara Mandiri 1 Jalan Jenderal Sudirman Kav. 54-55, Jakarta 12190, Indonesia e-Statement Nama/ Name Cabang/ Branch : : Dicetak pada/ Issued on Periode/ Period : : MAULANA RAFI NURDIANSYAH KCP Cilacap Sampang 01 Mar 2026 - 31 Mar 2026 21 Apr 2026 5 of 9 9 5 dari No No Date Tanggal Saldo (IDR) Balance (IDR) Nominal (IDR) Amount (IDR) Keterangan Remarks Transfer ke BANK MANDIRI DANI NURDIN 1330013221148 refund pipo tokped"
+                - cell "✓ 85%" [ref=e2066]:
+                  - generic [ref=e2067]: ✓ 85%
+              - row "2026-03-14 expense Rp 18.327 ↗️ Transfer Out Transfer ke BANK MANDIRI FLIPTECH LENTERA INS 1570006217393 ✓ 85%" [ref=e2068]:
+                - cell "2026-03-14" [ref=e2069]:
+                  - textbox [ref=e2070]: 2026-03-14
+                - cell "expense" [ref=e2071]:
+                  - combobox [ref=e2072]:
+                    - option "income"
+                    - option "expense" [selected]
+                - cell "Rp 18.327" [ref=e2073]
+                - cell "↗️ Transfer Out" [ref=e2074]:
+                  - combobox [ref=e2075]:
+                    - option "💳 Bank Fees"
+                    - option "⚡ Bills & Utilities"
+                    - option "💵 Cash Withdrawal"
+                    - option "📚 Education"
+                    - option "🎮 Entertainment"
+                    - option "🍔 Food & Groceries"
+                    - option "💊 Health"
+                    - option "📦 Other"
+                    - option "🛍️ Shopping"
+                    - option "📱 Subscriptions"
+                    - option "↗️ Transfer Out" [selected]
+                    - option "🚗 Transport"
+                    - option "🎁 Bonus"
+                    - option "💰 Cashback"
+                    - option "💡 Other Income"
+                    - option "↩️ Refund"
+                    - option "💼 Salary"
+                    - option "🛒 Sales"
+                    - option "↙️ Transfer In"
+                - cell "Transfer ke BANK MANDIRI FLIPTECH LENTERA INS 1570006217393" [ref=e2076]:
+                  - textbox [ref=e2077]: Transfer ke BANK MANDIRI FLIPTECH LENTERA INS 1570006217393
+                - cell "✓ 85%" [ref=e2078]:
+                  - generic [ref=e2079]: ✓ 85%
+              - row "2026-03-15 expense Rp 31.000 🍔 Food & Groceries Transaksi di EDC 2JC4 ALFAMART SUNSET 77 FSukabumi (KabID ✓ 85%" [ref=e2080]:
+                - cell "2026-03-15" [ref=e2081]:
+                  - textbox [ref=e2082]: 2026-03-15
+                - cell "expense" [ref=e2083]:
+                  - combobox [ref=e2084]:
+                    - option "income"
+                    - option "expense" [selected]
+                - cell "Rp 31.000" [ref=e2085]
+                - cell "🍔 Food & Groceries" [ref=e2086]:
+                  - combobox [ref=e2087]:
+                    - option "💳 Bank Fees"
+                    - option "⚡ Bills & Utilities"
+                    - option "💵 Cash Withdrawal"
+                    - option "📚 Education"
+                    - option "🎮 Entertainment"
+                    - option "🍔 Food & Groceries" [selected]
+                    - option "💊 Health"
+                    - option "📦 Other"
+                    - option "🛍️ Shopping"
+                    - option "📱 Subscriptions"
+                    - option "↗️ Transfer Out"
+                    - option "🚗 Transport"
+                    - option "🎁 Bonus"
+                    - option "💰 Cashback"
+                    - option "💡 Other Income"
+                    - option "↩️ Refund"
+                    - option "💼 Salary"
+                    - option "🛒 Sales"
+                    - option "↙️ Transfer In"
+                - cell "Transaksi di EDC 2JC4 ALFAMART SUNSET 77 FSukabumi (KabID" [ref=e2088]:
+                  - textbox [ref=e2089]: Transaksi di EDC 2JC4 ALFAMART SUNSET 77 FSukabumi (KabID
+                - cell "✓ 85%" [ref=e2090]:
+                  - generic [ref=e2091]: ✓ 85%
+              - row "2026-03-15 expense Rp 9.700 🍔 Food & Groceries Transaksi di EDC 2JC4 ALFAMART SUNSET 77 FSukabumi (KabID ✓ 85%" [ref=e2092]:
+                - cell "2026-03-15" [ref=e2093]:
+                  - textbox [ref=e2094]: 2026-03-15
+                - cell "expense" [ref=e2095]:
+                  - combobox [ref=e2096]:
+                    - option "income"
+                    - option "expense" [selected]
+                - cell "Rp 9.700" [ref=e2097]
+                - cell "🍔 Food & Groceries" [ref=e2098]:
+                  - combobox [ref=e2099]:
+                    - option "💳 Bank Fees"
+                    - option "⚡ Bills & Utilities"
+                    - option "💵 Cash Withdrawal"
+                    - option "📚 Education"
+                    - option "🎮 Entertainment"
+                    - option "🍔 Food & Groceries" [selected]
+                    - option "💊 Health"
+                    - option "📦 Other"
+                    - option "🛍️ Shopping"
+                    - option "📱 Subscriptions"
+                    - option "↗️ Transfer Out"
+                    - option "🚗 Transport"
+                    - option "🎁 Bonus"
+                    - option "💰 Cashback"
+                    - option "💡 Other Income"
+                    - option "↩️ Refund"
+                    - option "💼 Salary"
+                    - option "🛒 Sales"
+                    - option "↙️ Transfer In"
+                - cell "Transaksi di EDC 2JC4 ALFAMART SUNSET 77 FSukabumi (KabID" [ref=e2100]:
+                  - textbox [ref=e2101]: Transaksi di EDC 2JC4 ALFAMART SUNSET 77 FSukabumi (KabID
+                - cell "✓ 85%" [ref=e2102]:
+                  - generic [ref=e2103]: ✓ 85%
+              - row "2026-03-15 expense Rp 49.000 🛍️ Shopping Pembayaran QR ke The Public Coffee 603554558324 ✓ 85%" [ref=e2104]:
+                - cell "2026-03-15" [ref=e2105]:
+                  - textbox [ref=e2106]: 2026-03-15
+                - cell "expense" [ref=e2107]:
+                  - combobox [ref=e2108]:
+                    - option "income"
+                    - option "expense" [selected]
+                - cell "Rp 49.000" [ref=e2109]
+                - cell "🛍️ Shopping" [ref=e2110]:
+                  - combobox [ref=e2111]:
+                    - option "💳 Bank Fees"
+                    - option "⚡ Bills & Utilities"
+                    - option "💵 Cash Withdrawal"
+                    - option "📚 Education"
+                    - option "🎮 Entertainment"
+                    - option "🍔 Food & Groceries"
+                    - option "💊 Health"
+                    - option "📦 Other"
+                    - option "🛍️ Shopping" [selected]
+                    - option "📱 Subscriptions"
+                    - option "↗️ Transfer Out"
+                    - option "🚗 Transport"
+                    - option "🎁 Bonus"
+                    - option "💰 Cashback"
+                    - option "💡 Other Income"
+                    - option "↩️ Refund"
+                    - option "💼 Salary"
+                    - option "🛒 Sales"
+                    - option "↙️ Transfer In"
+                - cell "Pembayaran QR ke The Public Coffee 603554558324" [ref=e2112]:
+                  - textbox [ref=e2113]: Pembayaran QR ke The Public Coffee 603554558324
+                - cell "✓ 85%" [ref=e2114]:
+                  - generic [ref=e2115]: ✓ 85%
+              - row "2026-03-15 expense Rp 50.000 💵 Cash Withdrawal Penarikan tunai di ATM BANK MANDIRI BGR PB PKPRI 34 16104 01 ✓ 85%" [ref=e2116]:
+                - cell "2026-03-15" [ref=e2117]:
+                  - textbox [ref=e2118]: 2026-03-15
+                - cell "expense" [ref=e2119]:
+                  - combobox [ref=e2120]:
+                    - option "income"
+                    - option "expense" [selected]
+                - cell "Rp 50.000" [ref=e2121]
+                - cell "💵 Cash Withdrawal" [ref=e2122]:
+                  - combobox [ref=e2123]:
+                    - option "💳 Bank Fees"
+                    - option "⚡ Bills & Utilities"
+                    - option "💵 Cash Withdrawal" [selected]
+                    - option "📚 Education"
+                    - option "🎮 Entertainment"
+                    - option "🍔 Food & Groceries"
+                    - option "💊 Health"
+                    - option "📦 Other"
+                    - option "🛍️ Shopping"
+                    - option "📱 Subscriptions"
+                    - option "↗️ Transfer Out"
+                    - option "🚗 Transport"
+                    - option "🎁 Bonus"
+                    - option "💰 Cashback"
+                    - option "💡 Other Income"
+                    - option "↩️ Refund"
+                    - option "💼 Salary"
+                    - option "🛒 Sales"
+                    - option "↙️ Transfer In"
+                - cell "Penarikan tunai di ATM BANK MANDIRI BGR PB PKPRI 34 16104 01" [ref=e2124]:
+                  - textbox [ref=e2125]: Penarikan tunai di ATM BANK MANDIRI BGR PB PKPRI 34 16104 01
+                - cell "✓ 85%" [ref=e2126]:
+                  - generic [ref=e2127]: ✓ 85%
+              - row "2026-03-15 expense Rp 9.000 💳 Bank Fees Biaya administrasi kartu debit ✓ 85%" [ref=e2128]:
+                - cell "2026-03-15" [ref=e2129]:
+                  - textbox [ref=e2130]: 2026-03-15
+                - cell "expense" [ref=e2131]:
+                  - combobox [ref=e2132]:
+                    - option "income"
+                    - option "expense" [selected]
+                - cell "Rp 9.000" [ref=e2133]
+                - cell "💳 Bank Fees" [ref=e2134]:
+                  - combobox [ref=e2135]:
+                    - option "💳 Bank Fees" [selected]
+                    - option "⚡ Bills & Utilities"
+                    - option "💵 Cash Withdrawal"
+                    - option "📚 Education"
+                    - option "🎮 Entertainment"
+                    - option "🍔 Food & Groceries"
+                    - option "💊 Health"
+                    - option "📦 Other"
+                    - option "🛍️ Shopping"
+                    - option "📱 Subscriptions"
+                    - option "↗️ Transfer Out"
+                    - option "🚗 Transport"
+                    - option "🎁 Bonus"
+                    - option "💰 Cashback"
+                    - option "💡 Other Income"
+                    - option "↩️ Refund"
+                    - option "💼 Salary"
+                    - option "🛒 Sales"
+                    - option "↙️ Transfer In"
+                - cell "Biaya administrasi kartu debit" [ref=e2136]:
+                  - textbox [ref=e2137]: Biaya administrasi kartu debit
+                - cell "✓ 85%" [ref=e2138]:
+                  - generic [ref=e2139]: ✓ 85%
+              - row "2026-03-16 expense Rp 1.000 🛍️ Shopping Biaya transaksi bank Pembayaran Shopee Indonesia 8960895355332726 ✓ 85%" [ref=e2140]:
+                - cell "2026-03-16" [ref=e2141]:
+                  - textbox [ref=e2142]: 2026-03-16
+                - cell "expense" [ref=e2143]:
+                  - combobox [ref=e2144]:
+                    - option "income"
+                    - option "expense" [selected]
+                - cell "Rp 1.000" [ref=e2145]
+                - cell "🛍️ Shopping" [ref=e2146]:
+                  - combobox [ref=e2147]:
+                    - option "💳 Bank Fees"
+                    - option "⚡ Bills & Utilities"
+                    - option "💵 Cash Withdrawal"
+                    - option "📚 Education"
+                    - option "🎮 Entertainment"
+                    - option "🍔 Food & Groceries"
+                    - option "💊 Health"
+                    - option "📦 Other"
+                    - option "🛍️ Shopping" [selected]
+                    - option "📱 Subscriptions"
+                    - option "↗️ Transfer Out"
+                    - option "🚗 Transport"
+                    - option "🎁 Bonus"
+                    - option "💰 Cashback"
+                    - option "💡 Other Income"
+                    - option "↩️ Refund"
+                    - option "💼 Salary"
+                    - option "🛒 Sales"
+                    - option "↙️ Transfer In"
+                - cell "Biaya transaksi bank Pembayaran Shopee Indonesia 8960895355332726" [ref=e2148]:
+                  - textbox [ref=e2149]: Biaya transaksi bank Pembayaran Shopee Indonesia 8960895355332726
+                - cell "✓ 85%" [ref=e2150]:
+                  - generic [ref=e2151]: ✓ 85%
+              - row "2026-03-16 expense Rp 80.625 🛍️ Shopping Pembayaran Shopee Indonesia 8960895355332726 ✓ 85%" [ref=e2152]:
+                - cell "2026-03-16" [ref=e2153]:
+                  - textbox [ref=e2154]: 2026-03-16
+                - cell "expense" [ref=e2155]:
+                  - combobox [ref=e2156]:
+                    - option "income"
+                    - option "expense" [selected]
+                - cell "Rp 80.625" [ref=e2157]
+                - cell "🛍️ Shopping" [ref=e2158]:
+                  - combobox [ref=e2159]:
+                    - option "💳 Bank Fees"
+                    - option "⚡ Bills & Utilities"
+                    - option "💵 Cash Withdrawal"
+                    - option "📚 Education"
+                    - option "🎮 Entertainment"
+                    - option "🍔 Food & Groceries"
+                    - option "💊 Health"
+                    - option "📦 Other"
+                    - option "🛍️ Shopping" [selected]
+                    - option "📱 Subscriptions"
+                    - option "↗️ Transfer Out"
+                    - option "🚗 Transport"
+                    - option "🎁 Bonus"
+                    - option "💰 Cashback"
+                    - option "💡 Other Income"
+                    - option "↩️ Refund"
+                    - option "💼 Salary"
+                    - option "🛒 Sales"
+                    - option "↙️ Transfer In"
+                - cell "Pembayaran Shopee Indonesia 8960895355332726" [ref=e2160]:
+                  - textbox [ref=e2161]: Pembayaran Shopee Indonesia 8960895355332726
+                - cell "✓ 85%" [ref=e2162]:
+                  - generic [ref=e2163]: ✓ 85%
+              - row "2026-03-16 expense Rp 50.000 ↗️ Transfer Out Transfer ke BANK MANDIRI IZAZ RAKHA ANGGARA 1850007786624 makasi jas ✓ 85%" [ref=e2164]:
+                - cell "2026-03-16" [ref=e2165]:
+                  - textbox [ref=e2166]: 2026-03-16
+                - cell "expense" [ref=e2167]:
+                  - combobox [ref=e2168]:
+                    - option "income"
+                    - option "expense" [selected]
+                - cell "Rp 50.000" [ref=e2169]
+                - cell "↗️ Transfer Out" [ref=e2170]:
+                  - combobox [ref=e2171]:
+                    - option "💳 Bank Fees"
+                    - option "⚡ Bills & Utilities"
+                    - option "💵 Cash Withdrawal"
+                    - option "📚 Education"
+                    - option "🎮 Entertainment"
+                    - option "🍔 Food & Groceries"
+                    - option "💊 Health"
+                    - option "📦 Other"
+                    - option "🛍️ Shopping"
+                    - option "📱 Subscriptions"
+                    - option "↗️ Transfer Out" [selected]
+                    - option "🚗 Transport"
+                    - option "🎁 Bonus"
+                    - option "💰 Cashback"
+                    - option "💡 Other Income"
+                    - option "↩️ Refund"
+                    - option "💼 Salary"
+                    - option "🛒 Sales"
+                    - option "↙️ Transfer In"
+                - cell "Transfer ke BANK MANDIRI IZAZ RAKHA ANGGARA 1850007786624 makasi jas" [ref=e2172]:
+                  - textbox [ref=e2173]: Transfer ke BANK MANDIRI IZAZ RAKHA ANGGARA 1850007786624 makasi jas
+                - cell "✓ 85%" [ref=e2174]:
+                  - generic [ref=e2175]: ✓ 85%
+              - row "2026-03-16 expense Rp 7.000 🛍️ Shopping Pembayaran QR ke Wr Nasi Umi Nyai 603566844214 ✓ 85%" [ref=e2176]:
+                - cell "2026-03-16" [ref=e2177]:
+                  - textbox [ref=e2178]: 2026-03-16
+                - cell "expense" [ref=e2179]:
+                  - combobox [ref=e2180]:
+                    - option "income"
+                    - option "expense" [selected]
+                - cell "Rp 7.000" [ref=e2181]
+                - cell "🛍️ Shopping" [ref=e2182]:
+                  - combobox [ref=e2183]:
+                    - option "💳 Bank Fees"
+                    - option "⚡ Bills & Utilities"
+                    - option "💵 Cash Withdrawal"
+                    - option "📚 Education"
+                    - option "🎮 Entertainment"
+                    - option "🍔 Food & Groceries"
+                    - option "💊 Health"
+                    - option "📦 Other"
+                    - option "🛍️ Shopping" [selected]
+                    - option "📱 Subscriptions"
+                    - option "↗️ Transfer Out"
+                    - option "🚗 Transport"
+                    - option "🎁 Bonus"
+                    - option "💰 Cashback"
+                    - option "💡 Other Income"
+                    - option "↩️ Refund"
+                    - option "💼 Salary"
+                    - option "🛒 Sales"
+                    - option "↙️ Transfer In"
+                - cell "Pembayaran QR ke Wr Nasi Umi Nyai 603566844214" [ref=e2184]:
+                  - textbox [ref=e2185]: Pembayaran QR ke Wr Nasi Umi Nyai 603566844214
+                - cell "✓ 85%" [ref=e2186]:
+                  - generic [ref=e2187]: ✓ 85%
+              - row "2026-03-16 expense Rp 50.000 💵 Cash Withdrawal Penarikan tunai di ATM BANK MANDIRI BGR PB PKPRI 34 16104 01 ✓ 85%" [ref=e2188]:
+                - cell "2026-03-16" [ref=e2189]:
+                  - textbox [ref=e2190]: 2026-03-16
+                - cell "expense" [ref=e2191]:
+                  - combobox [ref=e2192]:
+                    - option "income"
+                    - option "expense" [selected]
+                - cell "Rp 50.000" [ref=e2193]
+                - cell "💵 Cash Withdrawal" [ref=e2194]:
+                  - combobox [ref=e2195]:
+                    - option "💳 Bank Fees"
+                    - option "⚡ Bills & Utilities"
+                    - option "💵 Cash Withdrawal" [selected]
+                    - option "📚 Education"
+                    - option "🎮 Entertainment"
+                    - option "🍔 Food & Groceries"
+                    - option "💊 Health"
+                    - option "📦 Other"
+                    - option "🛍️ Shopping"
+                    - option "📱 Subscriptions"
+                    - option "↗️ Transfer Out"
+                    - option "🚗 Transport"
+                    - option "🎁 Bonus"
+                    - option "💰 Cashback"
+                    - option "💡 Other Income"
+                    - option "↩️ Refund"
+                    - option "💼 Salary"
+                    - option "🛒 Sales"
+                    - option "↙️ Transfer In"
+                - cell "Penarikan tunai di ATM BANK MANDIRI BGR PB PKPRI 34 16104 01" [ref=e2196]:
+                  - textbox [ref=e2197]: Penarikan tunai di ATM BANK MANDIRI BGR PB PKPRI 34 16104 01
+                - cell "✓ 85%" [ref=e2198]:
+                  - generic [ref=e2199]: ✓ 85%
+              - 'row "2026-03-16 income Rp 30.000 💳 Bank Fees PT Bank Mandiri (Persero) Tbk. berizin dan diawasi oleh Otoritas Jasa Keuangan (OJK) dan Bank Indonesia (BI), serta merupakan peserta penjamin Lembaga Penjamin Simpanan (LPS) Mandiri Call 14000 Menara Mandiri 1 Jalan Jenderal Sudirman Kav. 54-55, Jakarta 12190, Indonesia e-Statement Nama/ Name Cabang/ Branch : : Dicetak pada/ Issued on Periode/ Period : : MAULANA RAFI NURDIANSYAH KCP Cilacap Sampang 01 Mar 2026 - 31 Mar 2026 21 Apr 2026 6 of 9 9 6 dari No No Date Tanggal Saldo (IDR) Balance (IDR) Nominal (IDR) Amount (IDR) Keterangan Remarks Transfer antar Mandiri DARI FLIPTECH LENTERA INS 1109571501-18000114 chatgpt caca Transfer Fee 1271859822352881804 ✓ 85%" [ref=e2200]':
+                - cell "2026-03-16" [ref=e2201]:
+                  - textbox [ref=e2202]: 2026-03-16
+                - cell "income" [ref=e2203]:
+                  - combobox [ref=e2204]:
+                    - option "income" [selected]
+                    - option "expense"
+                - cell "Rp 30.000" [ref=e2205]
+                - cell "💳 Bank Fees" [ref=e2206]:
+                  - combobox [ref=e2207]:
+                    - option "💳 Bank Fees" [selected]
+                    - option "⚡ Bills & Utilities"
+                    - option "💵 Cash Withdrawal"
+                    - option "📚 Education"
+                    - option "🎮 Entertainment"
+                    - option "🍔 Food & Groceries"
+                    - option "💊 Health"
+                    - option "📦 Other"
+                    - option "🛍️ Shopping"
+                    - option "📱 Subscriptions"
+                    - option "↗️ Transfer Out"
+                    - option "🚗 Transport"
+                    - option "🎁 Bonus"
+                    - option "💰 Cashback"
+                    - option "💡 Other Income"
+                    - option "↩️ Refund"
+                    - option "💼 Salary"
+                    - option "🛒 Sales"
+                    - option "↙️ Transfer In"
+                - 'cell "PT Bank Mandiri (Persero) Tbk. berizin dan diawasi oleh Otoritas Jasa Keuangan (OJK) dan Bank Indonesia (BI), serta merupakan peserta penjamin Lembaga Penjamin Simpanan (LPS) Mandiri Call 14000 Menara Mandiri 1 Jalan Jenderal Sudirman Kav. 54-55, Jakarta 12190, Indonesia e-Statement Nama/ Name Cabang/ Branch : : Dicetak pada/ Issued on Periode/ Period : : MAULANA RAFI NURDIANSYAH KCP Cilacap Sampang 01 Mar 2026 - 31 Mar 2026 21 Apr 2026 6 of 9 9 6 dari No No Date Tanggal Saldo (IDR) Balance (IDR) Nominal (IDR) Amount (IDR) Keterangan Remarks Transfer antar Mandiri DARI FLIPTECH LENTERA INS 1109571501-18000114 chatgpt caca Transfer Fee 1271859822352881804" [ref=e2208]':
+                  - textbox [ref=e2209]: "PT Bank Mandiri (Persero) Tbk. berizin dan diawasi oleh Otoritas Jasa Keuangan (OJK) dan Bank Indonesia (BI), serta merupakan peserta penjamin Lembaga Penjamin Simpanan (LPS) Mandiri Call 14000 Menara Mandiri 1 Jalan Jenderal Sudirman Kav. 54-55, Jakarta 12190, Indonesia e-Statement Nama/ Name Cabang/ Branch : : Dicetak pada/ Issued on Periode/ Period : : MAULANA RAFI NURDIANSYAH KCP Cilacap Sampang 01 Mar 2026 - 31 Mar 2026 21 Apr 2026 6 of 9 9 6 dari No No Date Tanggal Saldo (IDR) Balance (IDR) Nominal (IDR) Amount (IDR) Keterangan Remarks Transfer antar Mandiri DARI FLIPTECH LENTERA INS 1109571501-18000114 chatgpt caca Transfer Fee 1271859822352881804"
+                - cell "✓ 85%" [ref=e2210]:
+                  - generic [ref=e2211]: ✓ 85%
+              - row "2026-03-16 expense Rp 14.000 🛍️ Shopping Pembayaran QR ke AlwiMewing Store, Makanan 603567370901 ✓ 85%" [ref=e2212]:
+                - cell "2026-03-16" [ref=e2213]:
+                  - textbox [ref=e2214]: 2026-03-16
+                - cell "expense" [ref=e2215]:
+                  - combobox [ref=e2216]:
+                    - option "income"
+                    - option "expense" [selected]
+                - cell "Rp 14.000" [ref=e2217]
+                - cell "🛍️ Shopping" [ref=e2218]:
+                  - combobox [ref=e2219]:
+                    - option "💳 Bank Fees"
+                    - option "⚡ Bills & Utilities"
+                    - option "💵 Cash Withdrawal"
+                    - option "📚 Education"
+                    - option "🎮 Entertainment"
+                    - option "🍔 Food & Groceries"
+                    - option "💊 Health"
+                    - option "📦 Other"
+                    - option "🛍️ Shopping" [selected]
+                    - option "📱 Subscriptions"
+                    - option "↗️ Transfer Out"
+                    - option "🚗 Transport"
+                    - option "🎁 Bonus"
+                    - option "💰 Cashback"
+                    - option "💡 Other Income"
+                    - option "↩️ Refund"
+                    - option "💼 Salary"
+                    - option "🛒 Sales"
+                    - option "↙️ Transfer In"
+                - cell "Pembayaran QR ke AlwiMewing Store, Makanan 603567370901" [ref=e2220]:
+                  - textbox [ref=e2221]: Pembayaran QR ke AlwiMewing Store, Makanan 603567370901
+                - cell "✓ 85%" [ref=e2222]:
+                  - generic [ref=e2223]: ✓ 85%
+              - row "2026-03-16 income Rp 30.000 ↙️ Transfer In Transfer BI Fast Dari BANK BNI RIZALDI IKHLASUL AKM 1855467373 ✓ 85%" [ref=e2224]:
+                - cell "2026-03-16" [ref=e2225]:
+                  - textbox [ref=e2226]: 2026-03-16
+                - cell "income" [ref=e2227]:
+                  - combobox [ref=e2228]:
+                    - option "income" [selected]
+                    - option "expense"
+                - cell "Rp 30.000" [ref=e2229]
+                - cell "↙️ Transfer In" [ref=e2230]:
+                  - combobox [ref=e2231]:
+                    - option "💳 Bank Fees"
+                    - option "⚡ Bills & Utilities"
+                    - option "💵 Cash Withdrawal"
+                    - option "📚 Education"
+                    - option "🎮 Entertainment"
+                    - option "🍔 Food & Groceries"
+                    - option "💊 Health"
+                    - option "📦 Other"
+                    - option "🛍️ Shopping"
+                    - option "📱 Subscriptions"
+                    - option "↗️ Transfer Out"
+                    - option "🚗 Transport"
+                    - option "🎁 Bonus"
+                    - option "💰 Cashback"
+                    - option "💡 Other Income"
+                    - option "↩️ Refund"
+                    - option "💼 Salary"
+                    - option "🛒 Sales"
+                    - option "↙️ Transfer In" [selected]
+                - cell "Transfer BI Fast Dari BANK BNI RIZALDI IKHLASUL AKM 1855467373" [ref=e2232]:
+                  - textbox [ref=e2233]: Transfer BI Fast Dari BANK BNI RIZALDI IKHLASUL AKM 1855467373
+                - cell "✓ 85%" [ref=e2234]:
+                  - generic [ref=e2235]: ✓ 85%
+              - row "2026-03-16 expense Rp 14.000 🛍️ Shopping Pembayaran QR ke AlwiMewing Store, Makanan 603567710461 ✓ 85%" [ref=e2236]:
+                - cell "2026-03-16" [ref=e2237]:
+                  - textbox [ref=e2238]: 2026-03-16
+                - cell "expense" [ref=e2239]:
+                  - combobox [ref=e2240]:
+                    - option "income"
+                    - option "expense" [selected]
+                - cell "Rp 14.000" [ref=e2241]
+                - cell "🛍️ Shopping" [ref=e2242]:
+                  - combobox [ref=e2243]:
+                    - option "💳 Bank Fees"
+                    - option "⚡ Bills & Utilities"
+                    - option "💵 Cash Withdrawal"
+                    - option "📚 Education"
+                    - option "🎮 Entertainment"
+                    - option "🍔 Food & Groceries"
+                    - option "💊 Health"
+                    - option "📦 Other"
+                    - option "🛍️ Shopping" [selected]
+                    - option "📱 Subscriptions"
+                    - option "↗️ Transfer Out"
+                    - option "🚗 Transport"
+                    - option "🎁 Bonus"
+                    - option "💰 Cashback"
+                    - option "💡 Other Income"
+                    - option "↩️ Refund"
+                    - option "💼 Salary"
+                    - option "🛒 Sales"
+                    - option "↙️ Transfer In"
+                - cell "Pembayaran QR ke AlwiMewing Store, Makanan 603567710461" [ref=e2244]:
+                  - textbox [ref=e2245]: Pembayaran QR ke AlwiMewing Store, Makanan 603567710461
+                - cell "✓ 85%" [ref=e2246]:
+                  - generic [ref=e2247]: ✓ 85%
+              - row "2026-03-17 expense Rp 7.000 🛍️ Shopping Pembayaran QR ke Wr Nasi Umi Nyai 603571156682 ✓ 85%" [ref=e2248]:
+                - cell "2026-03-17" [ref=e2249]:
+                  - textbox [ref=e2250]: 2026-03-17
+                - cell "expense" [ref=e2251]:
+                  - combobox [ref=e2252]:
+                    - option "income"
+                    - option "expense" [selected]
+                - cell "Rp 7.000" [ref=e2253]
+                - cell "🛍️ Shopping" [ref=e2254]:
+                  - combobox [ref=e2255]:
+                    - option "💳 Bank Fees"
+                    - option "⚡ Bills & Utilities"
+                    - option "💵 Cash Withdrawal"
+                    - option "📚 Education"
+                    - option "🎮 Entertainment"
+                    - option "🍔 Food & Groceries"
+                    - option "💊 Health"
+                    - option "📦 Other"
+                    - option "🛍️ Shopping" [selected]
+                    - option "📱 Subscriptions"
+                    - option "↗️ Transfer Out"
+                    - option "🚗 Transport"
+                    - option "🎁 Bonus"
+                    - option "💰 Cashback"
+                    - option "💡 Other Income"
+                    - option "↩️ Refund"
+                    - option "💼 Salary"
+                    - option "🛒 Sales"
+                    - option "↙️ Transfer In"
+                - cell "Pembayaran QR ke Wr Nasi Umi Nyai 603571156682" [ref=e2256]:
+                  - textbox [ref=e2257]: Pembayaran QR ke Wr Nasi Umi Nyai 603571156682
+                - cell "✓ 85%" [ref=e2258]:
+                  - generic [ref=e2259]: ✓ 85%
+              - row "2026-03-18 expense Rp 7.000 🛍️ Shopping Pembayaran QR ke Wr Nasi Umi Nyai 603583857238 ✓ 85%" [ref=e2260]:
+                - cell "2026-03-18" [ref=e2261]:
+                  - textbox [ref=e2262]: 2026-03-18
+                - cell "expense" [ref=e2263]:
+                  - combobox [ref=e2264]:
+                    - option "income"
+                    - option "expense" [selected]
+                - cell "Rp 7.000" [ref=e2265]
+                - cell "🛍️ Shopping" [ref=e2266]:
+                  - combobox [ref=e2267]:
+                    - option "💳 Bank Fees"
+                    - option "⚡ Bills & Utilities"
+                    - option "💵 Cash Withdrawal"
+                    - option "📚 Education"
+                    - option "🎮 Entertainment"
+                    - option "🍔 Food & Groceries"
+                    - option "💊 Health"
+                    - option "📦 Other"
+                    - option "🛍️ Shopping" [selected]
+                    - option "📱 Subscriptions"
+                    - option "↗️ Transfer Out"
+                    - option "🚗 Transport"
+                    - option "🎁 Bonus"
+                    - option "💰 Cashback"
+                    - option "💡 Other Income"
+                    - option "↩️ Refund"
+                    - option "💼 Salary"
+                    - option "🛒 Sales"
+                    - option "↙️ Transfer In"
+                - cell "Pembayaran QR ke Wr Nasi Umi Nyai 603583857238" [ref=e2268]:
+                  - textbox [ref=e2269]: Pembayaran QR ke Wr Nasi Umi Nyai 603583857238
+                - cell "✓ 85%" [ref=e2270]:
+                  - generic [ref=e2271]: ✓ 85%
+              - row "2026-03-18 expense Rp 13.000 🍔 Food & Groceries Transaksi di EDC INDOMARET FAFO PARUNG KUDSukabumi (KabID ✓ 85%" [ref=e2272]:
+                - cell "2026-03-18" [ref=e2273]:
+                  - textbox [ref=e2274]: 2026-03-18
+                - cell "expense" [ref=e2275]:
+                  - combobox [ref=e2276]:
+                    - option "income"
+                    - option "expense" [selected]
+                - cell "Rp 13.000" [ref=e2277]
+                - cell "🍔 Food & Groceries" [ref=e2278]:
+                  - combobox [ref=e2279]:
+                    - option "💳 Bank Fees"
+                    - option "⚡ Bills & Utilities"
+                    - option "💵 Cash Withdrawal"
+                    - option "📚 Education"
+                    - option "🎮 Entertainment"
+                    - option "🍔 Food & Groceries" [selected]
+                    - option "💊 Health"
+                    - option "📦 Other"
+                    - option "🛍️ Shopping"
+                    - option "📱 Subscriptions"
+                    - option "↗️ Transfer Out"
+                    - option "🚗 Transport"
+                    - option "🎁 Bonus"
+                    - option "💰 Cashback"
+                    - option "💡 Other Income"
+                    - option "↩️ Refund"
+                    - option "💼 Salary"
+                    - option "🛒 Sales"
+                    - option "↙️ Transfer In"
+                - cell "Transaksi di EDC INDOMARET FAFO PARUNG KUDSukabumi (KabID" [ref=e2280]:
+                  - textbox [ref=e2281]: Transaksi di EDC INDOMARET FAFO PARUNG KUDSukabumi (KabID
+                - cell "✓ 85%" [ref=e2282]:
+                  - generic [ref=e2283]: ✓ 85%
+              - row "2026-03-18 expense Rp 6.000 ↗️ Transfer Out Transfer ke BANK MANDIRI SERLI SYAM FAJRI 1320018008061 ✓ 85%" [ref=e2284]:
+                - cell "2026-03-18" [ref=e2285]:
+                  - textbox [ref=e2286]: 2026-03-18
+                - cell "expense" [ref=e2287]:
+                  - combobox [ref=e2288]:
+                    - option "income"
+                    - option "expense" [selected]
+                - cell "Rp 6.000" [ref=e2289]
+                - cell "↗️ Transfer Out" [ref=e2290]:
+                  - combobox [ref=e2291]:
+                    - option "💳 Bank Fees"
+                    - option "⚡ Bills & Utilities"
+                    - option "💵 Cash Withdrawal"
+                    - option "📚 Education"
+                    - option "🎮 Entertainment"
+                    - option "🍔 Food & Groceries"
+                    - option "💊 Health"
+                    - option "📦 Other"
+                    - option "🛍️ Shopping"
+                    - option "📱 Subscriptions"
+                    - option "↗️ Transfer Out" [selected]
+                    - option "🚗 Transport"
+                    - option "🎁 Bonus"
+                    - option "💰 Cashback"
+                    - option "💡 Other Income"
+                    - option "↩️ Refund"
+                    - option "💼 Salary"
+                    - option "🛒 Sales"
+                    - option "↙️ Transfer In"
+                - cell "Transfer ke BANK MANDIRI SERLI SYAM FAJRI 1320018008061" [ref=e2292]:
+                  - textbox [ref=e2293]: Transfer ke BANK MANDIRI SERLI SYAM FAJRI 1320018008061
+                - cell "✓ 85%" [ref=e2294]:
+                  - generic [ref=e2295]: ✓ 85%
+              - row "2026-03-18 expense Rp 30.000 🛍️ Shopping Pembayaran QR ke BATAGOR BANDUNG ANUGERAH 603188651219 ✓ 85%" [ref=e2296]:
+                - cell "2026-03-18" [ref=e2297]:
+                  - textbox [ref=e2298]: 2026-03-18
+                - cell "expense" [ref=e2299]:
+                  - combobox [ref=e2300]:
+                    - option "income"
+                    - option "expense" [selected]
+                - cell "Rp 30.000" [ref=e2301]
+                - cell "🛍️ Shopping" [ref=e2302]:
+                  - combobox [ref=e2303]:
+                    - option "💳 Bank Fees"
+                    - option "⚡ Bills & Utilities"
+                    - option "💵 Cash Withdrawal"
+                    - option "📚 Education"
+                    - option "🎮 Entertainment"
+                    - option "🍔 Food & Groceries"
+                    - option "💊 Health"
+                    - option "📦 Other"
+                    - option "🛍️ Shopping" [selected]
+                    - option "📱 Subscriptions"
+                    - option "↗️ Transfer Out"
+                    - option "🚗 Transport"
+                    - option "🎁 Bonus"
+                    - option "💰 Cashback"
+                    - option "💡 Other Income"
+                    - option "↩️ Refund"
+                    - option "💼 Salary"
+                    - option "🛒 Sales"
+                    - option "↙️ Transfer In"
+                - cell "Pembayaran QR ke BATAGOR BANDUNG ANUGERAH 603188651219" [ref=e2304]:
+                  - textbox [ref=e2305]: Pembayaran QR ke BATAGOR BANDUNG ANUGERAH 603188651219
+                - cell "✓ 85%" [ref=e2306]:
+                  - generic [ref=e2307]: ✓ 85%
+              - row "2026-03-18 expense Rp 50.000 💵 Cash Withdrawal Penarikan tunai di ATM BANK MANDIRI BGR IM PANDURAYA 01 ✓ 85%" [ref=e2308]:
+                - cell "2026-03-18" [ref=e2309]:
+                  - textbox [ref=e2310]: 2026-03-18
+                - cell "expense" [ref=e2311]:
+                  - combobox [ref=e2312]:
+                    - option "income"
+                    - option "expense" [selected]
+                - cell "Rp 50.000" [ref=e2313]
+                - cell "💵 Cash Withdrawal" [ref=e2314]:
+                  - combobox [ref=e2315]:
+                    - option "💳 Bank Fees"
+                    - option "⚡ Bills & Utilities"
+                    - option "💵 Cash Withdrawal" [selected]
+                    - option "📚 Education"
+                    - option "🎮 Entertainment"
+                    - option "🍔 Food & Groceries"
+                    - option "💊 Health"
+                    - option "📦 Other"
+                    - option "🛍️ Shopping"
+                    - option "📱 Subscriptions"
+                    - option "↗️ Transfer Out"
+                    - option "🚗 Transport"
+                    - option "🎁 Bonus"
+                    - option "💰 Cashback"
+                    - option "💡 Other Income"
+                    - option "↩️ Refund"
+                    - option "💼 Salary"
+                    - option "🛒 Sales"
+                    - option "↙️ Transfer In"
+                - cell "Penarikan tunai di ATM BANK MANDIRI BGR IM PANDURAYA 01" [ref=e2316]:
+                  - textbox [ref=e2317]: Penarikan tunai di ATM BANK MANDIRI BGR IM PANDURAYA 01
+                - cell "✓ 85%" [ref=e2318]:
+                  - generic [ref=e2319]: ✓ 85%
+              - row "2026-03-19 income Rp 1.600.000 ↙️ Transfer In Transfer dari BANK MANDIRI DANI NURDIN 1330013221148 bj ✓ 85%" [ref=e2320]:
+                - cell "2026-03-19" [ref=e2321]:
+                  - textbox [ref=e2322]: 2026-03-19
+                - cell "income" [ref=e2323]:
+                  - combobox [ref=e2324]:
+                    - option "income" [selected]
+                    - option "expense"
+                - cell "Rp 1.600.000" [ref=e2325]
+                - cell "↙️ Transfer In" [ref=e2326]:
+                  - combobox [ref=e2327]:
+                    - option "💳 Bank Fees"
+                    - option "⚡ Bills & Utilities"
+                    - option "💵 Cash Withdrawal"
+                    - option "📚 Education"
+                    - option "🎮 Entertainment"
+                    - option "🍔 Food & Groceries"
+                    - option "💊 Health"
+                    - option "📦 Other"
+                    - option "🛍️ Shopping"
+                    - option "📱 Subscriptions"
+                    - option "↗️ Transfer Out"
+                    - option "🚗 Transport"
+                    - option "🎁 Bonus"
+                    - option "💰 Cashback"
+                    - option "💡 Other Income"
+                    - option "↩️ Refund"
+                    - option "💼 Salary"
+                    - option "🛒 Sales"
+                    - option "↙️ Transfer In" [selected]
+                - cell "Transfer dari BANK MANDIRI DANI NURDIN 1330013221148 bj" [ref=e2328]:
+                  - textbox [ref=e2329]: Transfer dari BANK MANDIRI DANI NURDIN 1330013221148 bj
+                - cell "✓ 85%" [ref=e2330]:
+                  - generic [ref=e2331]: ✓ 85%
+              - row "2026-03-19 expense Rp 1.497.000 🛍️ Shopping Pembayaran QR ke UNIQLO BOTANI SQUARE 603592125927 ✓ 85%" [ref=e2332]:
+                - cell "2026-03-19" [ref=e2333]:
+                  - textbox [ref=e2334]: 2026-03-19
+                - cell "expense" [ref=e2335]:
+                  - combobox [ref=e2336]:
+                    - option "income"
+                    - option "expense" [selected]
+                - cell "Rp 1.497.000" [ref=e2337]
+                - cell "🛍️ Shopping" [ref=e2338]:
+                  - combobox [ref=e2339]:
+                    - option "💳 Bank Fees"
+                    - option "⚡ Bills & Utilities"
+                    - option "💵 Cash Withdrawal"
+                    - option "📚 Education"
+                    - option "🎮 Entertainment"
+                    - option "🍔 Food & Groceries"
+                    - option "💊 Health"
+                    - option "📦 Other"
+                    - option "🛍️ Shopping" [selected]
+                    - option "📱 Subscriptions"
+                    - option "↗️ Transfer Out"
+                    - option "🚗 Transport"
+                    - option "🎁 Bonus"
+                    - option "💰 Cashback"
+                    - option "💡 Other Income"
+                    - option "↩️ Refund"
+                    - option "💼 Salary"
+                    - option "🛒 Sales"
+                    - option "↙️ Transfer In"
+                - cell "Pembayaran QR ke UNIQLO BOTANI SQUARE 603592125927" [ref=e2340]:
+                  - textbox [ref=e2341]: Pembayaran QR ke UNIQLO BOTANI SQUARE 603592125927
+                - cell "✓ 85%" [ref=e2342]:
+                  - generic [ref=e2343]: ✓ 85%
+              - 'row "2026-03-19 expense Rp 159.000 🛍️ Shopping PT Bank Mandiri (Persero) Tbk. berizin dan diawasi oleh Otoritas Jasa Keuangan (OJK) dan Bank Indonesia (BI), serta merupakan peserta penjamin Lembaga Penjamin Simpanan (LPS) Mandiri Call 14000 Menara Mandiri 1 Jalan Jenderal Sudirman Kav. 54-55, Jakarta 12190, Indonesia e-Statement Nama/ Name Cabang/ Branch : : Dicetak pada/ Issued on Periode/ Period : : MAULANA RAFI NURDIANSYAH KCP Cilacap Sampang 01 Mar 2026 - 31 Mar 2026 21 Apr 2026 7 of 9 9 7 dari No No Date Tanggal Saldo (IDR) Balance (IDR) Nominal (IDR) Amount (IDR) Keterangan Remarks Pembayaran QR ke BOTANI SQUARE MALL BOGOR 603192172659 ✓ 85%" [ref=e2344]':
+                - cell "2026-03-19" [ref=e2345]:
+                  - textbox [ref=e2346]: 2026-03-19
+                - cell "expense" [ref=e2347]:
+                  - combobox [ref=e2348]:
+                    - option "income"
+                    - option "expense" [selected]
+                - cell "Rp 159.000" [ref=e2349]
+                - cell "🛍️ Shopping" [ref=e2350]:
+                  - combobox [ref=e2351]:
+                    - option "💳 Bank Fees"
+                    - option "⚡ Bills & Utilities"
+                    - option "💵 Cash Withdrawal"
+                    - option "📚 Education"
+                    - option "🎮 Entertainment"
+                    - option "🍔 Food & Groceries"
+                    - option "💊 Health"
+                    - option "📦 Other"
+                    - option "🛍️ Shopping" [selected]
+                    - option "📱 Subscriptions"
+                    - option "↗️ Transfer Out"
+                    - option "🚗 Transport"
+                    - option "🎁 Bonus"
+                    - option "💰 Cashback"
+                    - option "💡 Other Income"
+                    - option "↩️ Refund"
+                    - option "💼 Salary"
+                    - option "🛒 Sales"
+                    - option "↙️ Transfer In"
+                - 'cell "PT Bank Mandiri (Persero) Tbk. berizin dan diawasi oleh Otoritas Jasa Keuangan (OJK) dan Bank Indonesia (BI), serta merupakan peserta penjamin Lembaga Penjamin Simpanan (LPS) Mandiri Call 14000 Menara Mandiri 1 Jalan Jenderal Sudirman Kav. 54-55, Jakarta 12190, Indonesia e-Statement Nama/ Name Cabang/ Branch : : Dicetak pada/ Issued on Periode/ Period : : MAULANA RAFI NURDIANSYAH KCP Cilacap Sampang 01 Mar 2026 - 31 Mar 2026 21 Apr 2026 7 of 9 9 7 dari No No Date Tanggal Saldo (IDR) Balance (IDR) Nominal (IDR) Amount (IDR) Keterangan Remarks Pembayaran QR ke BOTANI SQUARE MALL BOGOR 603192172659" [ref=e2352]':
+                  - textbox [ref=e2353]: "PT Bank Mandiri (Persero) Tbk. berizin dan diawasi oleh Otoritas Jasa Keuangan (OJK) dan Bank Indonesia (BI), serta merupakan peserta penjamin Lembaga Penjamin Simpanan (LPS) Mandiri Call 14000 Menara Mandiri 1 Jalan Jenderal Sudirman Kav. 54-55, Jakarta 12190, Indonesia e-Statement Nama/ Name Cabang/ Branch : : Dicetak pada/ Issued on Periode/ Period : : MAULANA RAFI NURDIANSYAH KCP Cilacap Sampang 01 Mar 2026 - 31 Mar 2026 21 Apr 2026 7 of 9 9 7 dari No No Date Tanggal Saldo (IDR) Balance (IDR) Nominal (IDR) Amount (IDR) Keterangan Remarks Pembayaran QR ke BOTANI SQUARE MALL BOGOR 603192172659"
+                - cell "✓ 85%" [ref=e2354]:
+                  - generic [ref=e2355]: ✓ 85%
+              - row "2026-03-19 expense Rp 106.000 🛍️ Shopping Pembayaran QR ke Gudang Agem Dum Pu Na 603193043214 ✓ 85%" [ref=e2356]:
+                - cell "2026-03-19" [ref=e2357]:
+                  - textbox [ref=e2358]: 2026-03-19
+                - cell "expense" [ref=e2359]:
+                  - combobox [ref=e2360]:
+                    - option "income"
+                    - option "expense" [selected]
+                - cell "Rp 106.000" [ref=e2361]
+                - cell "🛍️ Shopping" [ref=e2362]:
+                  - combobox [ref=e2363]:
+                    - option "💳 Bank Fees"
+                    - option "⚡ Bills & Utilities"
+                    - option "💵 Cash Withdrawal"
+                    - option "📚 Education"
+                    - option "🎮 Entertainment"
+                    - option "🍔 Food & Groceries"
+                    - option "💊 Health"
+                    - option "📦 Other"
+                    - option "🛍️ Shopping" [selected]
+                    - option "📱 Subscriptions"
+                    - option "↗️ Transfer Out"
+                    - option "🚗 Transport"
+                    - option "🎁 Bonus"
+                    - option "💰 Cashback"
+                    - option "💡 Other Income"
+                    - option "↩️ Refund"
+                    - option "💼 Salary"
+                    - option "🛒 Sales"
+                    - option "↙️ Transfer In"
+                - cell "Pembayaran QR ke Gudang Agem Dum Pu Na 603193043214" [ref=e2364]:
+                  - textbox [ref=e2365]: Pembayaran QR ke Gudang Agem Dum Pu Na 603193043214
+                - cell "✓ 85%" [ref=e2366]:
+                  - generic [ref=e2367]: ✓ 85%
+              - row "2026-03-21 expense Rp 238.122 ↗️ Transfer Out Transfer ke BANK MANDIRI FLIPTECH LENTERA INS 1570006217393 thr nadia ✓ 85%" [ref=e2368]:
+                - cell "2026-03-21" [ref=e2369]:
+                  - textbox [ref=e2370]: 2026-03-21
+                - cell "expense" [ref=e2371]:
+                  - combobox [ref=e2372]:
+                    - option "income"
+                    - option "expense" [selected]
+                - cell "Rp 238.122" [ref=e2373]
+                - cell "↗️ Transfer Out" [ref=e2374]:
+                  - combobox [ref=e2375]:
+                    - option "💳 Bank Fees"
+                    - option "⚡ Bills & Utilities"
+                    - option "💵 Cash Withdrawal"
+                    - option "📚 Education"
+                    - option "🎮 Entertainment"
+                    - option "🍔 Food & Groceries"
+                    - option "💊 Health"
+                    - option "📦 Other"
+                    - option "🛍️ Shopping"
+                    - option "📱 Subscriptions"
+                    - option "↗️ Transfer Out" [selected]
+                    - option "🚗 Transport"
+                    - option "🎁 Bonus"
+                    - option "💰 Cashback"
+                    - option "💡 Other Income"
+                    - option "↩️ Refund"
+                    - option "💼 Salary"
+                    - option "🛒 Sales"
+                    - option "↙️ Transfer In"
+                - cell "Transfer ke BANK MANDIRI FLIPTECH LENTERA INS 1570006217393 thr nadia" [ref=e2376]:
+                  - textbox [ref=e2377]: Transfer ke BANK MANDIRI FLIPTECH LENTERA INS 1570006217393 thr nadia
+                - cell "✓ 85%" [ref=e2378]:
+                  - generic [ref=e2379]: ✓ 85%
+              - row "2026-03-21 expense Rp 100.000 💵 Cash Withdrawal Penarikan tunai di ATM BANK MANDIRI BGR PB PKPRI 34 16104 01 ✓ 85%" [ref=e2380]:
+                - cell "2026-03-21" [ref=e2381]:
+                  - textbox [ref=e2382]: 2026-03-21
+                - cell "expense" [ref=e2383]:
+                  - combobox [ref=e2384]:
+                    - option "income"
+                    - option "expense" [selected]
+                - cell "Rp 100.000" [ref=e2385]
+                - cell "💵 Cash Withdrawal" [ref=e2386]:
+                  - combobox [ref=e2387]:
+                    - option "💳 Bank Fees"
+                    - option "⚡ Bills & Utilities"
+                    - option "💵 Cash Withdrawal" [selected]
+                    - option "📚 Education"
+                    - option "🎮 Entertainment"
+                    - option "🍔 Food & Groceries"
+                    - option "💊 Health"
+                    - option "📦 Other"
+                    - option "🛍️ Shopping"
+                    - option "📱 Subscriptions"
+                    - option "↗️ Transfer Out"
+                    - option "🚗 Transport"
+                    - option "🎁 Bonus"
+                    - option "💰 Cashback"
+                    - option "💡 Other Income"
+                    - option "↩️ Refund"
+                    - option "💼 Salary"
+                    - option "🛒 Sales"
+                    - option "↙️ Transfer In"
+                - cell "Penarikan tunai di ATM BANK MANDIRI BGR PB PKPRI 34 16104 01" [ref=e2388]:
+                  - textbox [ref=e2389]: Penarikan tunai di ATM BANK MANDIRI BGR PB PKPRI 34 16104 01
+                - cell "✓ 85%" [ref=e2390]:
+                  - generic [ref=e2391]: ✓ 85%
+              - row "2026-03-21 expense Rp 58.000 🛍️ Shopping Pembayaran QR ke Kantong Jus, Botani Squar 603612683353 ✓ 85%" [ref=e2392]:
+                - cell "2026-03-21" [ref=e2393]:
+                  - textbox [ref=e2394]: 2026-03-21
+                - cell "expense" [ref=e2395]:
+                  - combobox [ref=e2396]:
+                    - option "income"
+                    - option "expense" [selected]
+                - cell "Rp 58.000" [ref=e2397]
+                - cell "🛍️ Shopping" [ref=e2398]:
+                  - combobox [ref=e2399]:
+                    - option "💳 Bank Fees"
+                    - option "⚡ Bills & Utilities"
+                    - option "💵 Cash Withdrawal"
+                    - option "📚 Education"
+                    - option "🎮 Entertainment"
+                    - option "🍔 Food & Groceries"
+                    - option "💊 Health"
+                    - option "📦 Other"
+                    - option "🛍️ Shopping" [selected]
+                    - option "📱 Subscriptions"
+                    - option "↗️ Transfer Out"
+                    - option "🚗 Transport"
+                    - option "🎁 Bonus"
+                    - option "💰 Cashback"
+                    - option "💡 Other Income"
+                    - option "↩️ Refund"
+                    - option "💼 Salary"
+                    - option "🛒 Sales"
+                    - option "↙️ Transfer In"
+                - cell "Pembayaran QR ke Kantong Jus, Botani Squar 603612683353" [ref=e2400]:
+                  - textbox [ref=e2401]: Pembayaran QR ke Kantong Jus, Botani Squar 603612683353
+                - cell "✓ 85%" [ref=e2402]:
+                  - generic [ref=e2403]: ✓ 85%
+              - row "2026-03-21 expense Rp 47.800 🍔 Food & Groceries Transaksi di EDC X259 ALFAMART PANDAWA Bogor (Kota) ID ✓ 85%" [ref=e2404]:
+                - cell "2026-03-21" [ref=e2405]:
+                  - textbox [ref=e2406]: 2026-03-21
+                - cell "expense" [ref=e2407]:
+                  - combobox [ref=e2408]:
+                    - option "income"
+                    - option "expense" [selected]
+                - cell "Rp 47.800" [ref=e2409]
+                - cell "🍔 Food & Groceries" [ref=e2410]:
+                  - combobox [ref=e2411]:
+                    - option "💳 Bank Fees"
+                    - option "⚡ Bills & Utilities"
+                    - option "💵 Cash Withdrawal"
+                    - option "📚 Education"
+                    - option "🎮 Entertainment"
+                    - option "🍔 Food & Groceries" [selected]
+                    - option "💊 Health"
+                    - option "📦 Other"
+                    - option "🛍️ Shopping"
+                    - option "📱 Subscriptions"
+                    - option "↗️ Transfer Out"
+                    - option "🚗 Transport"
+                    - option "🎁 Bonus"
+                    - option "💰 Cashback"
+                    - option "💡 Other Income"
+                    - option "↩️ Refund"
+                    - option "💼 Salary"
+                    - option "🛒 Sales"
+                    - option "↙️ Transfer In"
+                - cell "Transaksi di EDC X259 ALFAMART PANDAWA Bogor (Kota) ID" [ref=e2412]:
+                  - textbox [ref=e2413]: Transaksi di EDC X259 ALFAMART PANDAWA Bogor (Kota) ID
+                - cell "✓ 85%" [ref=e2414]:
+                  - generic [ref=e2415]: ✓ 85%
+              - row "2026-03-22 expense Rp 68.300 🛍️ Shopping Pembayaran QR ke FMI QR PANDU RAYA 603624833942 ✓ 85%" [ref=e2416]:
+                - cell "2026-03-22" [ref=e2417]:
+                  - textbox [ref=e2418]: 2026-03-22
+                - cell "expense" [ref=e2419]:
+                  - combobox [ref=e2420]:
+                    - option "income"
+                    - option "expense" [selected]
+                - cell "Rp 68.300" [ref=e2421]
+                - cell "🛍️ Shopping" [ref=e2422]:
+                  - combobox [ref=e2423]:
+                    - option "💳 Bank Fees"
+                    - option "⚡ Bills & Utilities"
+                    - option "💵 Cash Withdrawal"
+                    - option "📚 Education"
+                    - option "🎮 Entertainment"
+                    - option "🍔 Food & Groceries"
+                    - option "💊 Health"
+                    - option "📦 Other"
+                    - option "🛍️ Shopping" [selected]
+                    - option "📱 Subscriptions"
+                    - option "↗️ Transfer Out"
+                    - option "🚗 Transport"
+                    - option "🎁 Bonus"
+                    - option "💰 Cashback"
+                    - option "💡 Other Income"
+                    - option "↩️ Refund"
+                    - option "💼 Salary"
+                    - option "🛒 Sales"
+                    - option "↙️ Transfer In"
+                - cell "Pembayaran QR ke FMI QR PANDU RAYA 603624833942" [ref=e2424]:
+                  - textbox [ref=e2425]: Pembayaran QR ke FMI QR PANDU RAYA 603624833942
+                - cell "✓ 85%" [ref=e2426]:
+                  - generic [ref=e2427]: ✓ 85%
+              - row "2026-03-22 income Rp 45.300 ↙️ Transfer In Transfer dari BANK MANDIRI RAIHAN SAYYID FAQIH 1800013185808 ✓ 85%" [ref=e2428]:
+                - cell "2026-03-22" [ref=e2429]:
+                  - textbox [ref=e2430]: 2026-03-22
+                - cell "income" [ref=e2431]:
+                  - combobox [ref=e2432]:
+                    - option "income" [selected]
+                    - option "expense"
+                - cell "Rp 45.300" [ref=e2433]
+                - cell "↙️ Transfer In" [ref=e2434]:
+                  - combobox [ref=e2435]:
+                    - option "💳 Bank Fees"
+                    - option "⚡ Bills & Utilities"
+                    - option "💵 Cash Withdrawal"
+                    - option "📚 Education"
+                    - option "🎮 Entertainment"
+                    - option "🍔 Food & Groceries"
+                    - option "💊 Health"
+                    - option "📦 Other"
+                    - option "🛍️ Shopping"
+                    - option "📱 Subscriptions"
+                    - option "↗️ Transfer Out"
+                    - option "🚗 Transport"
+                    - option "🎁 Bonus"
+                    - option "💰 Cashback"
+                    - option "💡 Other Income"
+                    - option "↩️ Refund"
+                    - option "💼 Salary"
+                    - option "🛒 Sales"
+                    - option "↙️ Transfer In" [selected]
+                - cell "Transfer dari BANK MANDIRI RAIHAN SAYYID FAQIH 1800013185808" [ref=e2436]:
+                  - textbox [ref=e2437]: Transfer dari BANK MANDIRI RAIHAN SAYYID FAQIH 1800013185808
+                - cell "✓ 85%" [ref=e2438]:
+                  - generic [ref=e2439]: ✓ 85%
+              - row "2026-03-22 income Rp 35.000 ↙️ Transfer In Transfer BI Fast Dari LUQMANUL HAKIM 6287817516187 DANA20260322DANAIDJ1010O9964570466LUQMA ✓ 85%" [ref=e2440]:
+                - cell "2026-03-22" [ref=e2441]:
+                  - textbox [ref=e2442]: 2026-03-22
+                - cell "income" [ref=e2443]:
+                  - combobox [ref=e2444]:
+                    - option "income" [selected]
+                    - option "expense"
+                - cell "Rp 35.000" [ref=e2445]
+                - cell "↙️ Transfer In" [ref=e2446]:
+                  - combobox [ref=e2447]:
+                    - option "💳 Bank Fees"
+                    - option "⚡ Bills & Utilities"
+                    - option "💵 Cash Withdrawal"
+                    - option "📚 Education"
+                    - option "🎮 Entertainment"
+                    - option "🍔 Food & Groceries"
+                    - option "💊 Health"
+                    - option "📦 Other"
+                    - option "🛍️ Shopping"
+                    - option "📱 Subscriptions"
+                    - option "↗️ Transfer Out"
+                    - option "🚗 Transport"
+                    - option "🎁 Bonus"
+                    - option "💰 Cashback"
+                    - option "💡 Other Income"
+                    - option "↩️ Refund"
+                    - option "💼 Salary"
+                    - option "🛒 Sales"
+                    - option "↙️ Transfer In" [selected]
+                - cell "Transfer BI Fast Dari LUQMANUL HAKIM 6287817516187 DANA20260322DANAIDJ1010O9964570466LUQMA" [ref=e2448]:
+                  - textbox [ref=e2449]: Transfer BI Fast Dari LUQMANUL HAKIM 6287817516187 DANA20260322DANAIDJ1010O9964570466LUQMA
+                - cell "✓ 85%" [ref=e2450]:
+                  - generic [ref=e2451]: ✓ 85%
+              - row "2026-03-22 expense Rp 14.000 🛍️ Shopping Pembayaran QR ke AlwiMewing Store, Makanan 603620911491 ✓ 85%" [ref=e2452]:
+                - cell "2026-03-22" [ref=e2453]:
+                  - textbox [ref=e2454]: 2026-03-22
+                - cell "expense" [ref=e2455]:
+                  - combobox [ref=e2456]:
+                    - option "income"
+                    - option "expense" [selected]
+                - cell "Rp 14.000" [ref=e2457]
+                - cell "🛍️ Shopping" [ref=e2458]:
+                  - combobox [ref=e2459]:
+                    - option "💳 Bank Fees"
+                    - option "⚡ Bills & Utilities"
+                    - option "💵 Cash Withdrawal"
+                    - option "📚 Education"
+                    - option "🎮 Entertainment"
+                    - option "🍔 Food & Groceries"
+                    - option "💊 Health"
+                    - option "📦 Other"
+                    - option "🛍️ Shopping" [selected]
+                    - option "📱 Subscriptions"
+                    - option "↗️ Transfer Out"
+                    - option "🚗 Transport"
+                    - option "🎁 Bonus"
+                    - option "💰 Cashback"
+                    - option "💡 Other Income"
+                    - option "↩️ Refund"
+                    - option "💼 Salary"
+                    - option "🛒 Sales"
+                    - option "↙️ Transfer In"
+                - cell "Pembayaran QR ke AlwiMewing Store, Makanan 603620911491" [ref=e2460]:
+                  - textbox [ref=e2461]: Pembayaran QR ke AlwiMewing Store, Makanan 603620911491
+                - cell "✓ 85%" [ref=e2462]:
+                  - generic [ref=e2463]: ✓ 85%
+              - row "2026-03-25 expense Rp 51.700 🛍️ Shopping Pembayaran QR ke ALGO BOGOR - QRIS 608323197409 ✓ 85%" [ref=e2464]:
+                - cell "2026-03-25" [ref=e2465]:
+                  - textbox [ref=e2466]: 2026-03-25
+                - cell "expense" [ref=e2467]:
+                  - combobox [ref=e2468]:
+                    - option "income"
+                    - option "expense" [selected]
+                - cell "Rp 51.700" [ref=e2469]
+                - cell "🛍️ Shopping" [ref=e2470]:
+                  - combobox [ref=e2471]:
+                    - option "💳 Bank Fees"
+                    - option "⚡ Bills & Utilities"
+                    - option "💵 Cash Withdrawal"
+                    - option "📚 Education"
+                    - option "🎮 Entertainment"
+                    - option "🍔 Food & Groceries"
+                    - option "💊 Health"
+                    - option "📦 Other"
+                    - option "🛍️ Shopping" [selected]
+                    - option "📱 Subscriptions"
+                    - option "↗️ Transfer Out"
+                    - option "🚗 Transport"
+                    - option "🎁 Bonus"
+                    - option "💰 Cashback"
+                    - option "💡 Other Income"
+                    - option "↩️ Refund"
+                    - option "💼 Salary"
+                    - option "🛒 Sales"
+                    - option "↙️ Transfer In"
+                - cell "Pembayaran QR ke ALGO BOGOR - QRIS 608323197409" [ref=e2472]:
+                  - textbox [ref=e2473]: Pembayaran QR ke ALGO BOGOR - QRIS 608323197409
+                - cell "✓ 85%" [ref=e2474]:
+                  - generic [ref=e2475]: ✓ 85%
+              - row "2026-03-25 expense Rp 9.061 🛍️ Shopping Pembayaran QR ke itemku 603656277145 ✓ 85%" [ref=e2476]:
+                - cell "2026-03-25" [ref=e2477]:
+                  - textbox [ref=e2478]: 2026-03-25
+                - cell "expense" [ref=e2479]:
+                  - combobox [ref=e2480]:
+                    - option "income"
+                    - option "expense" [selected]
+                - cell "Rp 9.061" [ref=e2481]
+                - cell "🛍️ Shopping" [ref=e2482]:
+                  - combobox [ref=e2483]:
+                    - option "💳 Bank Fees"
+                    - option "⚡ Bills & Utilities"
+                    - option "💵 Cash Withdrawal"
+                    - option "📚 Education"
+                    - option "🎮 Entertainment"
+                    - option "🍔 Food & Groceries"
+                    - option "💊 Health"
+                    - option "📦 Other"
+                    - option "🛍️ Shopping" [selected]
+                    - option "📱 Subscriptions"
+                    - option "↗️ Transfer Out"
+                    - option "🚗 Transport"
+                    - option "🎁 Bonus"
+                    - option "💰 Cashback"
+                    - option "💡 Other Income"
+                    - option "↩️ Refund"
+                    - option "💼 Salary"
+                    - option "🛒 Sales"
+                    - option "↙️ Transfer In"
+                - cell "Pembayaran QR ke itemku 603656277145" [ref=e2484]:
+                  - textbox [ref=e2485]: Pembayaran QR ke itemku 603656277145
+                - cell "✓ 85%" [ref=e2486]:
+                  - generic [ref=e2487]: ✓ 85%
+              - 'row "2026-03-25 income Rp 50.000 ⚡ Bills & Utilities PT Bank Mandiri (Persero) Tbk. berizin dan diawasi oleh Otoritas Jasa Keuangan (OJK) dan Bank Indonesia (BI), serta merupakan peserta penjamin Lembaga Penjamin Simpanan (LPS) Mandiri Call 14000 Menara Mandiri 1 Jalan Jenderal Sudirman Kav. 54-55, Jakarta 12190, Indonesia e-Statement Nama/ Name Cabang/ Branch : : Dicetak pada/ Issued on Periode/ Period : : MAULANA RAFI NURDIANSYAH KCP Cilacap Sampang 01 Mar 2026 - 31 Mar 2026 21 Apr 2026 8 of 9 9 8 dari No No Date Tanggal Saldo (IDR) Balance (IDR) Nominal (IDR) Amount (IDR) Keterangan Remarks Transfer antar Mandiri DARI DOMPET ANAK BANGSA GoPay Bank Transfer ID2608438353498YE7 Transfer Fee 0472867341593201 ✓ 85%" [ref=e2488]':
+                - cell "2026-03-25" [ref=e2489]:
+                  - textbox [ref=e2490]: 2026-03-25
+                - cell "income" [ref=e2491]:
+                  - combobox [ref=e2492]:
+                    - option "income" [selected]
+                    - option "expense"
+                - cell "Rp 50.000" [ref=e2493]
+                - cell "⚡ Bills & Utilities" [ref=e2494]:
+                  - combobox [ref=e2495]:
+                    - option "💳 Bank Fees"
+                    - option "⚡ Bills & Utilities" [selected]
+                    - option "💵 Cash Withdrawal"
+                    - option "📚 Education"
+                    - option "🎮 Entertainment"
+                    - option "🍔 Food & Groceries"
+                    - option "💊 Health"
+                    - option "📦 Other"
+                    - option "🛍️ Shopping"
+                    - option "📱 Subscriptions"
+                    - option "↗️ Transfer Out"
+                    - option "🚗 Transport"
+                    - option "🎁 Bonus"
+                    - option "💰 Cashback"
+                    - option "💡 Other Income"
+                    - option "↩️ Refund"
+                    - option "💼 Salary"
+                    - option "🛒 Sales"
+                    - option "↙️ Transfer In"
+                - 'cell "PT Bank Mandiri (Persero) Tbk. berizin dan diawasi oleh Otoritas Jasa Keuangan (OJK) dan Bank Indonesia (BI), serta merupakan peserta penjamin Lembaga Penjamin Simpanan (LPS) Mandiri Call 14000 Menara Mandiri 1 Jalan Jenderal Sudirman Kav. 54-55, Jakarta 12190, Indonesia e-Statement Nama/ Name Cabang/ Branch : : Dicetak pada/ Issued on Periode/ Period : : MAULANA RAFI NURDIANSYAH KCP Cilacap Sampang 01 Mar 2026 - 31 Mar 2026 21 Apr 2026 8 of 9 9 8 dari No No Date Tanggal Saldo (IDR) Balance (IDR) Nominal (IDR) Amount (IDR) Keterangan Remarks Transfer antar Mandiri DARI DOMPET ANAK BANGSA GoPay Bank Transfer ID2608438353498YE7 Transfer Fee 0472867341593201" [ref=e2496]':
+                  - textbox [ref=e2497]: "PT Bank Mandiri (Persero) Tbk. berizin dan diawasi oleh Otoritas Jasa Keuangan (OJK) dan Bank Indonesia (BI), serta merupakan peserta penjamin Lembaga Penjamin Simpanan (LPS) Mandiri Call 14000 Menara Mandiri 1 Jalan Jenderal Sudirman Kav. 54-55, Jakarta 12190, Indonesia e-Statement Nama/ Name Cabang/ Branch : : Dicetak pada/ Issued on Periode/ Period : : MAULANA RAFI NURDIANSYAH KCP Cilacap Sampang 01 Mar 2026 - 31 Mar 2026 21 Apr 2026 8 of 9 9 8 dari No No Date Tanggal Saldo (IDR) Balance (IDR) Nominal (IDR) Amount (IDR) Keterangan Remarks Transfer antar Mandiri DARI DOMPET ANAK BANGSA GoPay Bank Transfer ID2608438353498YE7 Transfer Fee 0472867341593201"
+                - cell "✓ 85%" [ref=e2498]:
+                  - generic [ref=e2499]: ✓ 85%
+              - row "2026-03-26 expense Rp 7.000 🛍️ Shopping Pembayaran QR ke Wr Nasi Umi Nyai 603660000265 ✓ 85%" [ref=e2500]:
+                - cell "2026-03-26" [ref=e2501]:
+                  - textbox [ref=e2502]: 2026-03-26
+                - cell "expense" [ref=e2503]:
+                  - combobox [ref=e2504]:
+                    - option "income"
+                    - option "expense" [selected]
+                - cell "Rp 7.000" [ref=e2505]
+                - cell "🛍️ Shopping" [ref=e2506]:
+                  - combobox [ref=e2507]:
+                    - option "💳 Bank Fees"
+                    - option "⚡ Bills & Utilities"
+                    - option "💵 Cash Withdrawal"
+                    - option "📚 Education"
+                    - option "🎮 Entertainment"
+                    - option "🍔 Food & Groceries"
+                    - option "💊 Health"
+                    - option "📦 Other"
+                    - option "🛍️ Shopping" [selected]
+                    - option "📱 Subscriptions"
+                    - option "↗️ Transfer Out"
+                    - option "🚗 Transport"
+                    - option "🎁 Bonus"
+                    - option "💰 Cashback"
+                    - option "💡 Other Income"
+                    - option "↩️ Refund"
+                    - option "💼 Salary"
+                    - option "🛒 Sales"
+                    - option "↙️ Transfer In"
+                - cell "Pembayaran QR ke Wr Nasi Umi Nyai 603660000265" [ref=e2508]:
+                  - textbox [ref=e2509]: Pembayaran QR ke Wr Nasi Umi Nyai 603660000265
+                - cell "✓ 85%" [ref=e2510]:
+                  - generic [ref=e2511]: ✓ 85%
+              - row "2026-03-28 expense Rp 29.000 🛍️ Shopping Pembayaran QR ke ALGO BOGOR - QRIS 608712369621 ✓ 85%" [ref=e2512]:
+                - cell "2026-03-28" [ref=e2513]:
+                  - textbox [ref=e2514]: 2026-03-28
+                - cell "expense" [ref=e2515]:
+                  - combobox [ref=e2516]:
+                    - option "income"
+                    - option "expense" [selected]
+                - cell "Rp 29.000" [ref=e2517]
+                - cell "🛍️ Shopping" [ref=e2518]:
+                  - combobox [ref=e2519]:
+                    - option "💳 Bank Fees"
+                    - option "⚡ Bills & Utilities"
+                    - option "💵 Cash Withdrawal"
+                    - option "📚 Education"
+                    - option "🎮 Entertainment"
+                    - option "🍔 Food & Groceries"
+                    - option "💊 Health"
+                    - option "📦 Other"
+                    - option "🛍️ Shopping" [selected]
+                    - option "📱 Subscriptions"
+                    - option "↗️ Transfer Out"
+                    - option "🚗 Transport"
+                    - option "🎁 Bonus"
+                    - option "💰 Cashback"
+                    - option "💡 Other Income"
+                    - option "↩️ Refund"
+                    - option "💼 Salary"
+                    - option "🛒 Sales"
+                    - option "↙️ Transfer In"
+                - cell "Pembayaran QR ke ALGO BOGOR - QRIS 608712369621" [ref=e2520]:
+                  - textbox [ref=e2521]: Pembayaran QR ke ALGO BOGOR - QRIS 608712369621
+                - cell "✓ 85%" [ref=e2522]:
+                  - generic [ref=e2523]: ✓ 85%
+              - row "2026-03-28 expense Rp 13.500 🛍️ Shopping Pembayaran QR ke ALGO BOGOR - QRIS 608712401849 ✓ 85%" [ref=e2524]:
+                - cell "2026-03-28" [ref=e2525]:
+                  - textbox [ref=e2526]: 2026-03-28
+                - cell "expense" [ref=e2527]:
+                  - combobox [ref=e2528]:
+                    - option "income"
+                    - option "expense" [selected]
+                - cell "Rp 13.500" [ref=e2529]
+                - cell "🛍️ Shopping" [ref=e2530]:
+                  - combobox [ref=e2531]:
+                    - option "💳 Bank Fees"
+                    - option "⚡ Bills & Utilities"
+                    - option "💵 Cash Withdrawal"
+                    - option "📚 Education"
+                    - option "🎮 Entertainment"
+                    - option "🍔 Food & Groceries"
+                    - option "💊 Health"
+                    - option "📦 Other"
+                    - option "🛍️ Shopping" [selected]
+                    - option "📱 Subscriptions"
+                    - option "↗️ Transfer Out"
+                    - option "🚗 Transport"
+                    - option "🎁 Bonus"
+                    - option "💰 Cashback"
+                    - option "💡 Other Income"
+                    - option "↩️ Refund"
+                    - option "💼 Salary"
+                    - option "🛒 Sales"
+                    - option "↙️ Transfer In"
+                - cell "Pembayaran QR ke ALGO BOGOR - QRIS 608712401849" [ref=e2532]:
+                  - textbox [ref=e2533]: Pembayaran QR ke ALGO BOGOR - QRIS 608712401849
+                - cell "✓ 85%" [ref=e2534]:
+                  - generic [ref=e2535]: ✓ 85%
+              - row "2026-03-28 expense Rp 5.000 🛍️ Shopping Pembayaran QR ke CIMOL & STIK KENTANG 603680866565 ✓ 85%" [ref=e2536]:
+                - cell "2026-03-28" [ref=e2537]:
+                  - textbox [ref=e2538]: 2026-03-28
+                - cell "expense" [ref=e2539]:
+                  - combobox [ref=e2540]:
+                    - option "income"
+                    - option "expense" [selected]
+                - cell "Rp 5.000" [ref=e2541]
+                - cell "🛍️ Shopping" [ref=e2542]:
+                  - combobox [ref=e2543]:
+                    - option "💳 Bank Fees"
+                    - option "⚡ Bills & Utilities"
+                    - option "💵 Cash Withdrawal"
+                    - option "📚 Education"
+                    - option "🎮 Entertainment"
+                    - option "🍔 Food & Groceries"
+                    - option "💊 Health"
+                    - option "📦 Other"
+                    - option "🛍️ Shopping" [selected]
+                    - option "📱 Subscriptions"
+                    - option "↗️ Transfer Out"
+                    - option "🚗 Transport"
+                    - option "🎁 Bonus"
+                    - option "💰 Cashback"
+                    - option "💡 Other Income"
+                    - option "↩️ Refund"
+                    - option "💼 Salary"
+                    - option "🛒 Sales"
+                    - option "↙️ Transfer In"
+                - cell "Pembayaran QR ke CIMOL & STIK KENTANG 603680866565" [ref=e2544]:
+                  - textbox [ref=e2545]: Pembayaran QR ke CIMOL & STIK KENTANG 603680866565
+                - cell "✓ 85%" [ref=e2546]:
+                  - generic [ref=e2547]: ✓ 85%
+              - row "2026-03-29 expense Rp 74.000 ↗️ Transfer Out Transfer ke BANK MANDIRI IZAZ RAKHA ANGGARA 1850007786624 jajan ✓ 85%" [ref=e2548]:
+                - cell "2026-03-29" [ref=e2549]:
+                  - textbox [ref=e2550]: 2026-03-29
+                - cell "expense" [ref=e2551]:
+                  - combobox [ref=e2552]:
+                    - option "income"
+                    - option "expense" [selected]
+                - cell "Rp 74.000" [ref=e2553]
+                - cell "↗️ Transfer Out" [ref=e2554]:
+                  - combobox [ref=e2555]:
+                    - option "💳 Bank Fees"
+                    - option "⚡ Bills & Utilities"
+                    - option "💵 Cash Withdrawal"
+                    - option "📚 Education"
+                    - option "🎮 Entertainment"
+                    - option "🍔 Food & Groceries"
+                    - option "💊 Health"
+                    - option "📦 Other"
+                    - option "🛍️ Shopping"
+                    - option "📱 Subscriptions"
+                    - option "↗️ Transfer Out" [selected]
+                    - option "🚗 Transport"
+                    - option "🎁 Bonus"
+                    - option "💰 Cashback"
+                    - option "💡 Other Income"
+                    - option "↩️ Refund"
+                    - option "💼 Salary"
+                    - option "🛒 Sales"
+                    - option "↙️ Transfer In"
+                - cell "Transfer ke BANK MANDIRI IZAZ RAKHA ANGGARA 1850007786624 jajan" [ref=e2556]:
+                  - textbox [ref=e2557]: Transfer ke BANK MANDIRI IZAZ RAKHA ANGGARA 1850007786624 jajan
+                - cell "✓ 85%" [ref=e2558]:
+                  - generic [ref=e2559]: ✓ 85%
+              - row "2026-03-30 income Rp 24.449 ↙️ Transfer In Transfer dari BANK MANDIRI ANDI 1820015036825 ✓ 85%" [ref=e2560]:
+                - cell "2026-03-30" [ref=e2561]:
+                  - textbox [ref=e2562]: 2026-03-30
+                - cell "income" [ref=e2563]:
+                  - combobox [ref=e2564]:
+                    - option "income" [selected]
+                    - option "expense"
+                - cell "Rp 24.449" [ref=e2565]
+                - cell "↙️ Transfer In" [ref=e2566]:
+                  - combobox [ref=e2567]:
+                    - option "💳 Bank Fees"
+                    - option "⚡ Bills & Utilities"
+                    - option "💵 Cash Withdrawal"
+                    - option "📚 Education"
+                    - option "🎮 Entertainment"
+                    - option "🍔 Food & Groceries"
+                    - option "💊 Health"
+                    - option "📦 Other"
+                    - option "🛍️ Shopping"
+                    - option "📱 Subscriptions"
+                    - option "↗️ Transfer Out"
+                    - option "🚗 Transport"
+                    - option "🎁 Bonus"
+                    - option "💰 Cashback"
+                    - option "💡 Other Income"
+                    - option "↩️ Refund"
+                    - option "💼 Salary"
+                    - option "🛒 Sales"
+                    - option "↙️ Transfer In" [selected]
+                - cell "Transfer dari BANK MANDIRI ANDI 1820015036825" [ref=e2568]:
+                  - textbox [ref=e2569]: Transfer dari BANK MANDIRI ANDI 1820015036825
+                - cell "✓ 85%" [ref=e2570]:
+                  - generic [ref=e2571]: ✓ 85%
+              - row "2026-03-30 expense Rp 28.000 🛍️ Shopping Pembayaran QR ke TOKO ALBAROQI JAYA 603709027930 ✓ 85%" [ref=e2572]:
+                - cell "2026-03-30" [ref=e2573]:
+                  - textbox [ref=e2574]: 2026-03-30
+                - cell "expense" [ref=e2575]:
+                  - combobox [ref=e2576]:
+                    - option "income"
+                    - option "expense" [selected]
+                - cell "Rp 28.000" [ref=e2577]
+                - cell "🛍️ Shopping" [ref=e2578]:
+                  - combobox [ref=e2579]:
+                    - option "💳 Bank Fees"
+                    - option "⚡ Bills & Utilities"
+                    - option "💵 Cash Withdrawal"
+                    - option "📚 Education"
+                    - option "🎮 Entertainment"
+                    - option "🍔 Food & Groceries"
+                    - option "💊 Health"
+                    - option "📦 Other"
+                    - option "🛍️ Shopping" [selected]
+                    - option "📱 Subscriptions"
+                    - option "↗️ Transfer Out"
+                    - option "🚗 Transport"
+                    - option "🎁 Bonus"
+                    - option "💰 Cashback"
+                    - option "💡 Other Income"
+                    - option "↩️ Refund"
+                    - option "💼 Salary"
+                    - option "🛒 Sales"
+                    - option "↙️ Transfer In"
+                - cell "Pembayaran QR ke TOKO ALBAROQI JAYA 603709027930" [ref=e2580]:
+                  - textbox [ref=e2581]: Pembayaran QR ke TOKO ALBAROQI JAYA 603709027930
+                - cell "✓ 85%" [ref=e2582]:
+                  - generic [ref=e2583]: ✓ 85%
+        - generic [ref=e2584]:
+          - button "← Back" [ref=e2585] [cursor=pointer]
+          - button "✓ Import 90 Transactions" [ref=e2586] [cursor=pointer]
+    - contentinfo [ref=e188]: FinTrack ID — Personal Finance Dashboard · Data stored locally in your browser
+  - generic [ref=e191]: 0.0M

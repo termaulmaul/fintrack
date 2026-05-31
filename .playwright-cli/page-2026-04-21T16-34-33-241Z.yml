@@ -1,0 +1,30 @@
+- generic [ref=e1]:
+  - generic [ref=e4]:
+    - banner [ref=e5]:
+      - generic [ref=e6]:
+        - generic [ref=e7]:
+          - generic [ref=e8]: 💎
+          - generic [ref=e9]: FinTrack
+          - generic [ref=e10]: ID
+        - navigation [ref=e11]:
+          - button "📊 Dashboard" [ref=e12] [cursor=pointer]
+          - button "💳 Transactions" [ref=e13] [cursor=pointer]
+          - button "📥 Import PDF" [active] [ref=e14] [cursor=pointer]
+          - button "🏷️ Categories" [ref=e15] [cursor=pointer]
+        - generic [ref=e16]: 62 txs
+    - main [ref=e17]:
+      - generic [ref=e283]:
+        - generic [ref=e284]:
+          - text: 💡
+          - strong [ref=e285]: "How it works:"
+          - text: Copy-paste your bank statement text (from PDF viewer or e-banking export), and the parser will extract all transactions automatically.
+        - generic [ref=e286] [cursor=pointer]:
+          - generic [ref=e287]: 📄
+          - generic [ref=e288]: Drop PDF here (requires browser PDF.js support)
+          - generic [ref=e289]: or use text paste below
+        - generic [ref=e292]: OR paste text
+        - 'textbox "Paste your bank statement text here... Example: 01/01/2024 +8.500.000,00 9.000.000,00 GAJI BULANAN PT ANUGERAH 02/01/2024 -150.000,00 8.850.000,00 Alfamart sembako 03/01/2024 -75.000,00 8.775.000,00 INDOSAT IOH..." [ref=e294]':
+          - /placeholder: "Paste your bank statement text here...\n\nExample:\n01/01/2024  +8.500.000,00  9.000.000,00  GAJI BULANAN PT ANUGERAH\n02/01/2024  -150.000,00  8.850.000,00  Alfamart sembako\n03/01/2024  -75.000,00  8.775.000,00  INDOSAT IOH..."
+        - button "⚙️ Parse Statement" [ref=e295] [cursor=pointer]
+    - contentinfo [ref=e69]: FinTrack ID — Personal Finance Dashboard · Data stored locally in your browser
+  - generic [ref=e282]: 0.0M

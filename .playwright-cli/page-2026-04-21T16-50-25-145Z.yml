@@ -1,0 +1,33 @@
+- generic [ref=e3]:
+  - generic [ref=e13]:
+    - banner [ref=e14]:
+      - generic [ref=e15]:
+        - generic [ref=e16]:
+          - generic [ref=e17]: 💎
+          - generic [ref=e18]: FinTrack
+          - generic [ref=e19]: ID
+        - navigation [ref=e20]:
+          - button "📊 Dashboard" [ref=e21] [cursor=pointer]
+          - button "💳 Transactions" [ref=e22] [cursor=pointer]
+          - button "📥 Import PDF" [ref=e23] [cursor=pointer]
+          - button "🏷️ Categories" [ref=e24] [cursor=pointer]
+        - generic [ref=e25]:
+          - text: 186 txs ·
+          - button "Logout" [ref=e26] [cursor=pointer]
+    - main [ref=e27]:
+      - generic [ref=e82]:
+        - generic [ref=e83]:
+          - text: 💡
+          - strong [ref=e2481]: "How it works:"
+          - text: Copy-paste your bank statement text (from PDF viewer or e-banking export), and the parser will extract all transactions automatically.
+        - generic [ref=e2482] [cursor=pointer]:
+          - generic [ref=e2483]: 📄
+          - generic [ref=e2484]: Drop PDF here (requires browser PDF.js support)
+          - generic [ref=e2485]: or use text paste below
+        - generic [ref=e2488]: OR paste text
+        - 'textbox "Paste your bank statement text here... Example: 01/01/2024 +8.500.000,00 9.000.000,00 GAJI BULANAN PT ANUGERAH 02/01/2024 -150.000,00 8.850.000,00 Alfamart sembako 03/01/2024 -75.000,00 8.775.000,00 INDOSAT IOH..." [ref=e2490]':
+          - /placeholder: "Paste your bank statement text here...\n\nExample:\n01/01/2024  +8.500.000,00  9.000.000,00  GAJI BULANAN PT ANUGERAH\n02/01/2024  -150.000,00  8.850.000,00  Alfamart sembako\n03/01/2024  -75.000,00  8.775.000,00  INDOSAT IOH..."
+          - text: "Menara Mandiri 1 Jalan Jenderal Sudirman Kav. 54-55, Jakarta 12190, Indonesia e-Statement Nama/ Name Cabang/ Branch : : Dicetak pada/ Issued on Periode/ Period : : Nomor Rekening/ Account Number Mata Uang/ Currency : Saldo Awal/ Initial Balance Dana Masuk/ Incoming Transactions : Dana Keluar/ Outgoing Transactions : Saldo Akhir/ Closing Balance : MAULANA RAFI NURDIANSYAH KCP Cilacap Sampang 01 Apr 2026 - 20 Apr 2026 21 Apr 2026 1800011493386 : : IDR 1 of 3 31.895,00 + 420.480,00 - 423.673,00 28.702,00 Tabungan NOW IDR 3 1 dari No No Date Tanggal Saldo (IDR) Balance (IDR) Nominal (IDR) Amount (IDR) Keterangan Remarks Transfer BI Fast Dari BANK PERMATA FLIPTECH LENTERA INS 7027730927 FL1126393581 192.375,00 1 +160.480,00 02:10:55 WIB 03 Apr 2026 Transfer ke BANK MANDIRI FLIPTECH LENTERA INS 1570006217393 madang bios 158.046,00 2 -34.329,00 13:05:33 WIB 04 Apr 2026 Pembayaran QR ke CIRCLE K - JAK0944 - QRIS 604046032872 141.046,00 3 -17.000,00 13:46:24 WIB 04 Apr 2026 Transfer BI Fast Dari BANK BNI SRI HANDAYANI 299723619 191.046,00 4 +50.000,00 15:27:38 WIB 04 Apr 2026 Pembayaran QR ke MBL-WARUNG RACHMAT 604058297154 163.046,00 5 -28.000,00 08:05:50 WIB 05 Apr 2026 Pembayaran QR ke IPAYMU 604468395880 151.046,00 6 -12.000,00 21:26:09 WIB 06 Apr 2026 Pembayaran QR ke TOKO ALZAM 604074882108 123.046,00 7 -28.000,00 02:25:39 WIB 07 Apr 2026 Pembayaran QR ke TOKO ALZAM 604084535709 95.046,00 8 -28.000,00 16:32:04 WIB 08 Apr 2026 Pembayaran QR ke IPAYMU 604484545225 83.046,00 9 -12.000,00 16:35:37 WIB 08 Apr 2026 Pembayaran QR ke TOKO SEMBAKO ALZAM 2 604107783581 55.046,00 10 -28.000,00 02:11:46 WIB 10 Apr 2026 PT Bank Mandiri (Persero) Tbk. berizin dan diawasi oleh Otoritas Jasa Keuangan (OJK) dan Bank Indonesia (BI), serta merupakan peserta penjamin Lembaga Penjamin Simpanan (LPS) Mandiri Call 14000 Menara Mandiri 1 Jalan Jenderal Sudirman Kav. 54-55, Jakarta 12190, Indonesia e-Statement Nama/ Name Cabang/ Branch : : Dicetak pada/ Issued on Periode/ Period : : MAULANA RAFI NURDIANSYAH KCP Cilacap Sampang 01 Apr 2026 - 20 Apr 2026 21 Apr 2026 2 of 3 3 2 dari No No Date Tanggal Saldo (IDR) Balance (IDR) Nominal (IDR) Amount (IDR) Keterangan Remarks Pembayaran QR ke TOKO SEMBAKO ALZAM 2 604103846975 51.046,00 11 -4.000,00 02:12:55 WIB 10 Apr 2026 Transfer BI Fast Dari KROM BANK INDONESIA YUWAN CORNELIUS 770010640000 81.046,00 12 +30.000,00 19:50:43 WIB 10 Apr 2026 Pembayaran QR ke IPAYMU 604517285100 59.046,00 13 -22.000,00 14:16:23 WIB 11 Apr 2026 Transfer dari BANK MANDIRI DANI NURDIN 1330013221148 andr 209.046,00 14 +150.000,00 14:58:46 WIB 11 Apr 2026 Transfer ke BANK MANDIRI FLIPTECH LENTERA INS 1570006217393 service andro 58.702,00 15 -150.344,00 15:23:18 WIB 11 Apr 2026 Pembayaran QR ke MBL-WARUNG RACHMAT 604134648271 44.702,00 16 -14.000,00 15:10:01 WIB 13 Apr 2026 Pembayaran QR ke IPAYMU 604134662898 32.702,00 17 -12.000,00 15:15:32 WIB 13 Apr 2026 Transfer BI Fast Dari FERI YASIN 6281902194376 DANA20260417DANAIDJ1010O9908548318FERIYA 62.702,00 18 +30.000,00 18:02:43 WIB 17 Apr 2026 Pembayaran QR ke IPAYMU 604172439000 50.702,00 19 -12.000,00 19:15:19 WIB 17 Apr 2026 Biaya administrasi kartu debit 41.702,00 20 -9.000,00 23:59:59 WIB 17 Apr 2026 Pembayaran QR ke TOKO SEMBAKO ALZAM 2 604186834127 28.702,00 21 -13.000,00 02:46:19 WIB 18 Apr 2026 PT Bank Mandiri (Persero) Tbk. berizin dan diawasi oleh Otoritas Jasa Keuangan (OJK) dan Bank Indonesia (BI), serta merupakan peserta penjamin Lembaga Penjamin Simpanan (LPS) Mandiri Call 14000 ini adalah batas akhir transaksi anda 4. Disclaimer 3. Nasabah tunduk dan terikat pada Syarat dan Ketentuan Livin' yang dapat diakses melalui laman resmi Bank Mandiri./ Customers are subject to and bound by the Livin' Term and Conditions which can be accessed via the offical Bank Mandiri website. e-Statement ini merupakan dokumen elektronik bersifat utuh yang dihasilkan oleh sistem Bank Mandiri dan sah digunakan tanpa tanda tangan dari pejabat Bank Mandri./ This e-Statement is an electronic document issued by Bank Mandiri system and is valid for use without an official signature from Bank Mandiri. Segala bentuk penggunaan e-Statement ini menjadi tanggung jawab Nasabah sepenuhnya./ All forms of usage of this e-Statement are the Customer's role responsibility. 2. Nasabah dapat mengajukan keberatan atas ketidaksesuaian informasi di e-Statement dalam batas waktu 14 hari kalender. / Customers can submit objections regarding information discrepancies in the e-Statement within 14 calendar days. 1."
+        - button "⚙️ Parse Statement" [ref=e2491] [cursor=pointer]
+    - contentinfo [ref=e79]: FinTrack ID — Personal Finance Dashboard · Data stored locally in your browser
+  - generic [ref=e2492]: "PDF loaded: april.pdf"

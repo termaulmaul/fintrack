@@ -18,6 +18,16 @@ function rowToTransaction(row: any): Transaction {
     subcategory: row.subcategory ?? undefined,
     description: String(row.description),
     merchant: row.merchant ?? undefined,
+    merchantNormalized: row.merchant_normalized ?? undefined,
+    paymentMethod: row.payment_method ?? undefined,
+    paymentChannel: row.payment_channel ?? undefined,
+    institution: row.institution ?? undefined,
+    counterparty: row.counterparty ?? undefined,
+    parserConfidence: row.parser_confidence ?? undefined,
+    parserEvidence: row.parser_evidence ?? undefined,
+    parserVersion: row.parser_version ?? undefined,
+    merchantSource: row.merchant_source ?? undefined,
+    paymentMethodSource: row.payment_method_source ?? undefined,
     rawRemarks: row.raw_remarks ?? undefined,
     source: row.source,
     importSessionId: row.import_session_id ?? undefined,
@@ -61,7 +71,7 @@ function toCategoryRow(category: Category) {
 }
 
 function toTransactionRow(tx: Transaction) {
-  return {
+  const row: Record<string, any> = {
     id: tx.id,
     owner: tx.userId,
     date: tx.date,
@@ -82,6 +92,27 @@ function toTransactionRow(tx: Transaction) {
     created_at: tx.createdAt,
     updated_at: tx.updatedAt,
   }
+
+  // Safely include enrichment fields only if they are defined (to avoid sending undefined to supabase)
+  if (tx.merchantNormalized !== undefined) row.merchant_normalized = tx.merchantNormalized ?? null;
+  if (tx.paymentMethod !== undefined) row.payment_method = tx.paymentMethod ?? null;
+  if (tx.paymentChannel !== undefined) row.payment_channel = tx.paymentChannel ?? null;
+  if (tx.institution !== undefined) row.institution = tx.institution ?? null;
+  if (tx.counterparty !== undefined) row.counterparty = tx.counterparty ?? null;
+  if (tx.parserConfidence !== undefined) row.parser_confidence = tx.parserConfidence ?? null;
+  if (tx.parserEvidence !== undefined) row.parser_evidence = tx.parserEvidence ?? null;
+  if (tx.parserVersion !== undefined) row.parser_version = tx.parserVersion ?? null;
+  if (tx.merchantSource !== undefined) row.merchant_source = tx.merchantSource ?? null;
+  if (tx.paymentMethodSource !== undefined) row.payment_method_source = tx.paymentMethodSource ?? null;
+
+  return row;
+}
+
+function formatError(error: any) {
+  if (error?.code === 'PGRST204') {
+    return new Error(`Schema cache stale. Please reload Supabase Schema Cache. DB Column missing: ${error.message}`);
+  }
+  return error;
 }
 
 export const financeRepository = {
@@ -93,8 +124,8 @@ export const financeRepository = {
         supabase.from('transactions').select('*', { count: 'exact', head: true }).eq('owner', owner),
       ])
 
-    if (catCountError) throw catCountError
-    if (txCountError) throw txCountError
+    if (catCountError) throw formatError(catCountError)
+    if (txCountError) throw formatError(txCountError)
 
     if ((catCount ?? 0) === 0) {
       const { error } = await supabase
@@ -102,7 +133,7 @@ export const financeRepository = {
         .upsert(seedCategories.map((x) => toCategoryRow({ ...x, userId: owner })), {
           onConflict: 'id,owner',
         })
-      if (error) throw error
+      if (error) throw formatError(error)
     }
     if ((txCount ?? 0) === 0) {
       const { error } = await supabase
@@ -110,7 +141,7 @@ export const financeRepository = {
         .upsert(seedTransactions.map((x) => toTransactionRow({ ...x, userId: owner })), {
           onConflict: 'id,owner',
         })
-      if (error) throw error
+      if (error) throw formatError(error)
     }
   },
 
@@ -122,7 +153,7 @@ export const financeRepository = {
       .eq('owner', owner)
       .order('date', { ascending: false })
       .order('created_at', { ascending: false })
-    if (error) throw error
+    if (error) throw formatError(error)
     return (data ?? []).map(rowToTransaction)
   },
 
@@ -134,7 +165,7 @@ export const financeRepository = {
       .eq('owner', owner)
       .order('type', { ascending: true })
       .order('name', { ascending: true })
-    if (error) throw error
+    if (error) throw formatError(error)
     return (data ?? []).map(rowToCategory)
   },
 
@@ -143,7 +174,7 @@ export const financeRepository = {
     const { error } = await supabase
       .from('transactions')
       .upsert(toTransactionRow({ ...tx, userId: owner }), { onConflict: 'id,owner' })
-    if (error) throw error
+    if (error) throw formatError(error)
   },
 
   async updateTransaction(id: string, updates: Partial<Transaction>, owner: string) {
@@ -156,6 +187,16 @@ export const financeRepository = {
     if ('subcategory' in updates) payload.subcategory = updates.subcategory ?? null
     if ('description' in updates) payload.description = updates.description
     if ('merchant' in updates) payload.merchant = updates.merchant ?? null
+    if ('merchantNormalized' in updates) payload.merchant_normalized = updates.merchantNormalized ?? null
+    if ('paymentMethod' in updates) payload.payment_method = updates.paymentMethod ?? null
+    if ('paymentChannel' in updates) payload.payment_channel = updates.paymentChannel ?? null
+    if ('institution' in updates) payload.institution = updates.institution ?? null
+    if ('counterparty' in updates) payload.counterparty = updates.counterparty ?? null
+    if ('parserConfidence' in updates) payload.parser_confidence = updates.parserConfidence ?? null
+    if ('parserEvidence' in updates) payload.parser_evidence = updates.parserEvidence ?? null
+    if ('parserVersion' in updates) payload.parser_version = updates.parserVersion ?? null
+    if ('merchantSource' in updates) payload.merchant_source = updates.merchantSource ?? null
+    if ('paymentMethodSource' in updates) payload.payment_method_source = updates.paymentMethodSource ?? null
     if ('rawRemarks' in updates) payload.raw_remarks = updates.rawRemarks ?? null
     if ('source' in updates) payload.source = updates.source
     if ('importSessionId' in updates) payload.import_session_id = updates.importSessionId ?? null
@@ -172,7 +213,7 @@ export const financeRepository = {
       .update(payload)
       .eq('id', id)
       .eq('owner', owner)
-    if (error) throw error
+    if (error) throw formatError(error)
   },
 
   async deleteTransaction(id: string, owner: string) {
@@ -182,7 +223,7 @@ export const financeRepository = {
       .delete()
       .eq('id', id)
       .eq('owner', owner)
-    if (error) throw error
+    if (error) throw formatError(error)
   },
 
   async bulkDeleteTransactions(ids: string[], owner: string) {
@@ -193,7 +234,7 @@ export const financeRepository = {
       .delete()
       .eq('owner', owner)
       .in('id', ids)
-    if (error) throw error
+    if (error) throw formatError(error)
   },
 
   async importTransactions(items: Transaction[], owner: string) {
@@ -204,7 +245,7 @@ export const financeRepository = {
       .upsert(items.map((x) => toTransactionRow({ ...x, userId: owner })), {
         onConflict: 'id,owner',
       })
-    if (error) throw error
+    if (error) throw formatError(error)
   },
 
   async addCategory(category: Category, owner: string) {
@@ -212,6 +253,24 @@ export const financeRepository = {
     const { error } = await supabase
       .from('categories')
       .upsert(toCategoryRow({ ...category, userId: owner }), { onConflict: 'id,owner' })
-    if (error) throw error
+    if (error) throw formatError(error)
+  },
+
+  async updateCategory(id: string, updates: Partial<Category>, owner: string) {
+    ensureConfigured()
+    const payload: Record<string, unknown> = {}
+    if ('name' in updates) payload.name = updates.name
+    if ('type' in updates) payload.type = updates.type
+    if ('color' in updates) payload.color = updates.color
+    if ('icon' in updates) payload.icon = updates.icon
+    if (!Object.keys(payload).length) return
+    payload.updated_at = new Date().toISOString()
+
+    const { error } = await supabase
+      .from('categories')
+      .update(payload)
+      .eq('id', id)
+      .eq('owner', owner)
+    if (error) throw formatError(error)
   },
 }

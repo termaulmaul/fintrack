@@ -1,0 +1,14 @@
+- generic [ref=e3]:
+  - generic [ref=e4]: "[plugin:vite:import-analysis] Failed to resolve import \"pdfjs-dist\" from \"finance-dashboard.jsx\". Does the file exist?"
+  - generic [ref=e5]: /Users/maul/github/fintrack/finance-dashboard.jsx:355:29
+  - generic [ref=e6]: "684 | } 685 | async function extractTextFromPDF(file) { 686 | const pdfjs = await import(\"pdfjs-dist\"); | ^ 687 | const worker = await import(\"pdfjs-dist/build/pdf.worker.min.mjs?url\"); 688 | pdfjs.GlobalWorkerOptions.workerSrc = worker.default;"
+  - generic [ref=e7]: at TransformPluginContext._formatLog (file:///Users/maul/github/fintrack/node_modules/vite/dist/node/chunks/node.js:30352:39) at TransformPluginContext.error (file:///Users/maul/github/fintrack/node_modules/vite/dist/node/chunks/node.js:30349:14) at normalizeUrl (file:///Users/maul/github/fintrack/node_modules/vite/dist/node/chunks/node.js:27631:18) at async file:///Users/maul/github/fintrack/node_modules/vite/dist/node/chunks/node.js:27694:30 at async Promise.all (index 4) at async TransformPluginContext.transform (file:///Users/maul/github/fintrack/node_modules/vite/dist/node/chunks/node.js:27662:4) at async EnvironmentPluginContainer.transform (file:///Users/maul/github/fintrack/node_modules/vite/dist/node/chunks/node.js:30141:14) at async loadAndTransform (file:///Users/maul/github/fintrack/node_modules/vite/dist/node/chunks/node.js:24489:26) at async viteTransformMiddleware (file:///Users/maul/github/fintrack/node_modules/vite/dist/node/chunks/node.js:24283:20)
+  - generic [ref=e8]:
+    - text: Click outside, press Esc key, or fix the code to dismiss.
+    - text: You can also disable this overlay by setting
+    - code [ref=e9]: server.hmr.overlay
+    - text: to
+    - code [ref=e10]: "false"
+    - text: in
+    - code [ref=e11]: vite.config.js
+    - text: .

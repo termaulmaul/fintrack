@@ -1,0 +1,66 @@
+- generic [ref=e13]:
+  - banner [ref=e14]:
+    - generic [ref=e15]:
+      - generic [ref=e16]:
+        - generic [ref=e17]: 💎
+        - generic [ref=e18]: FinTrack
+        - generic [ref=e19]: ID
+      - navigation [ref=e20]:
+        - button "📊 Dashboard" [ref=e21] [cursor=pointer]
+        - button "💳 Transactions" [active] [ref=e22] [cursor=pointer]
+        - button "📥 Import PDF" [ref=e23] [cursor=pointer]
+        - button "🏷️ Categories" [ref=e24] [cursor=pointer]
+      - generic [ref=e25]:
+        - text: 0 txs ·
+        - button "Logout" [ref=e26] [cursor=pointer]
+  - main [ref=e27]:
+    - generic [ref=e82]:
+      - generic [ref=e83]:
+        - textbox "🔍 Search description, merchant..." [ref=e86]:
+          - /placeholder: 🔍  Search description, merchant...
+        - combobox [ref=e87]:
+          - option "All Types" [selected]
+          - option "Income"
+          - option "Expense"
+        - combobox [ref=e88]:
+          - option "All Categories" [selected]
+          - option "💳 Bank Fees"
+          - option "⚡ Bills & Utilities"
+          - option "💵 Cash Withdrawal"
+          - option "📚 Education"
+          - option "🎮 Entertainment"
+          - option "🍔 Food & Groceries"
+          - option "💊 Health"
+          - option "📦 Other"
+          - option "🛍️ Shopping"
+          - option "📱 Subscriptions"
+          - option "↗️ Transfer Out"
+          - option "🚗 Transport"
+          - option "🎁 Bonus"
+          - option "💰 Cashback"
+          - option "💡 Other Income"
+          - option "↩️ Refund"
+          - option "💼 Salary"
+          - option "🛒 Sales"
+          - option "↙️ Transfer In"
+        - textbox [ref=e90]
+        - textbox [ref=e92]
+        - button "⬇ CSV" [ref=e93] [cursor=pointer]
+        - button "+ Add" [ref=e94] [cursor=pointer]
+      - table [ref=e97]:
+        - rowgroup [ref=e98]:
+          - row "Date▼ Type⬍ Amount⬍ Category⬍ Description⬍ Merchant⬍ Source⬍ Actions" [ref=e99]:
+            - columnheader [ref=e100] [cursor=pointer]:
+              - checkbox [ref=e101]
+            - columnheader "Date▼" [ref=e102] [cursor=pointer]
+            - columnheader "Type⬍" [ref=e103] [cursor=pointer]
+            - columnheader "Amount⬍" [ref=e104] [cursor=pointer]
+            - columnheader "Category⬍" [ref=e105] [cursor=pointer]
+            - columnheader "Description⬍" [ref=e106] [cursor=pointer]
+            - columnheader "Merchant⬍" [ref=e107] [cursor=pointer]
+            - columnheader "Source⬍" [ref=e108] [cursor=pointer]
+            - columnheader "Actions" [ref=e109] [cursor=pointer]
+        - rowgroup [ref=e110]:
+          - row "No transactions found. Try adjusting filters." [ref=e111]:
+            - cell "No transactions found. Try adjusting filters." [ref=e112]
+  - contentinfo [ref=e79]: FinTrack ID — Personal Finance Dashboard · Data stored locally in your browser

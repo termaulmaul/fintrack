@@ -1,0 +1,57 @@
+- generic [active] [ref=e1]:
+  - generic [ref=e4]:
+    - banner [ref=e5]:
+      - generic [ref=e6]:
+        - generic [ref=e7]:
+          - generic [ref=e8]: 💎
+          - generic [ref=e9]: FinTrack
+          - generic [ref=e10]: ID
+        - navigation [ref=e11]:
+          - button "📊 Dashboard" [ref=e12] [cursor=pointer]
+          - button "💳 Transactions" [ref=e13] [cursor=pointer]
+          - button "📥 Import PDF" [ref=e14] [cursor=pointer]
+          - button "🏷️ Categories" [ref=e15] [cursor=pointer]
+        - generic [ref=e16]: 75 txs
+    - main [ref=e17]:
+      - generic [ref=e271]:
+        - generic [ref=e272]:
+          - heading "Import Summary" [level=3] [ref=e284]
+          - generic [ref=e285]:
+            - generic [ref=e286]:
+              - generic [ref=e287]:
+                - generic [ref=e288]: Transactions
+                - generic [ref=e289]: 📋
+              - generic [ref=e290]: "0"
+            - generic [ref=e291]:
+              - generic [ref=e292]:
+                - generic [ref=e293]: Total Income
+                - generic [ref=e294]: 💰
+              - generic [ref=e295]: Rp 0
+            - generic [ref=e296]:
+              - generic [ref=e297]:
+                - generic [ref=e298]: Total Expense
+                - generic [ref=e299]: 💸
+              - generic [ref=e300]: Rp 0
+            - generic [ref=e301]:
+              - generic [ref=e302]:
+                - generic [ref=e303]: Low Confidence
+                - generic [ref=e304]: ⚠️
+              - generic [ref=e305]: "0"
+              - generic [ref=e306]: Need review
+        - generic [ref=e307]:
+          - generic [ref=e308]: Review and edit before importing. Yellow rows = low confidence.
+          - table [ref=e310]:
+            - rowgroup [ref=e311]:
+              - row "Date Type Amount Category Description Confidence" [ref=e312]:
+                - columnheader "Date" [ref=e313]
+                - columnheader "Type" [ref=e314]
+                - columnheader "Amount" [ref=e315]
+                - columnheader "Category" [ref=e316]
+                - columnheader "Description" [ref=e317]
+                - columnheader "Confidence" [ref=e318]
+            - rowgroup
+        - generic [ref=e319]:
+          - button "← Back" [ref=e320] [cursor=pointer]
+          - button "✓ Import 0 Transactions" [ref=e321] [cursor=pointer]
+    - contentinfo [ref=e69]: FinTrack ID — Personal Finance Dashboard · Data stored locally in your browser
+  - generic [ref=e270]: 0.0M

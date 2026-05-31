@@ -1,0 +1,24 @@
+- generic [active] [ref=e1]:
+  - generic [ref=e3]:
+    - generic [ref=e4]:
+      - banner [ref=e5]:
+        - generic [ref=e6]:
+          - generic [ref=e7]:
+            - generic [ref=e8]: 💎
+            - generic [ref=e9]: FinTrack
+            - generic [ref=e10]: ID
+          - navigation [ref=e11]:
+            - button "📊 Dashboard" [ref=e12] [cursor=pointer]
+            - button "💳 Transactions" [ref=e13] [cursor=pointer]
+            - button "📥 Import PDF" [ref=e14] [cursor=pointer]
+            - button "🏷️ Categories" [ref=e15] [cursor=pointer]
+          - generic [ref=e16]: 163 txs
+      - main [ref=e17]:
+        - generic [ref=e283]:
+          - generic [ref=e284]: ✅
+          - heading "Import Complete!" [level=2] [ref=e1544]
+          - paragraph [ref=e1545]: All transactions saved.
+          - button "Import Another" [ref=e1546] [cursor=pointer]
+      - contentinfo [ref=e145]: FinTrack ID — Personal Finance Dashboard · Data stored locally in your browser
+    - generic [ref=e1547]: Imported 33 transactions!
+  - generic [ref=e282]: 0.0M

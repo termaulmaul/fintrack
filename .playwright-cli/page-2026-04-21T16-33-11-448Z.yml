@@ -1,0 +1,49 @@
+- generic [ref=e4]:
+  - banner [ref=e5]:
+    - generic [ref=e6]:
+      - generic [ref=e7]:
+        - generic [ref=e8]: 💎
+        - generic [ref=e9]: FinTrack
+        - generic [ref=e10]: ID
+      - navigation [ref=e11]:
+        - button "📊 Dashboard" [ref=e12] [cursor=pointer]
+        - button "💳 Transactions" [ref=e13] [cursor=pointer]
+        - button "📥 Import PDF" [ref=e14] [cursor=pointer]
+        - button "🏷️ Categories" [ref=e15] [cursor=pointer]
+      - generic [ref=e16]: 0 txs
+  - main [ref=e17]:
+    - generic [ref=e18]:
+      - generic [ref=e19]:
+        - generic [ref=e20]:
+          - generic [ref=e21]:
+            - generic [ref=e22]: Total Income
+            - generic [ref=e23]: 💰
+          - generic [ref=e24]: Rp 0
+        - generic [ref=e25]:
+          - generic [ref=e26]:
+            - generic [ref=e27]: Total Expense
+            - generic [ref=e28]: 💸
+          - generic [ref=e29]: Rp 0
+        - generic [ref=e30]:
+          - generic [ref=e31]:
+            - generic [ref=e32]: Net Cashflow
+            - generic [ref=e33]: 📊
+          - generic [ref=e34]: Rp 0
+        - generic [ref=e35]:
+          - generic [ref=e36]:
+            - generic [ref=e37]: This Month
+            - generic [ref=e38]: 📅
+          - generic [ref=e39]: Rp 0
+          - generic [ref=e40]: "In: Rp 0 | Out: Rp 0"
+      - generic [ref=e41]:
+        - generic [ref=e42]:
+          - heading "Monthly Income vs Expense" [level=3] [ref=e43]
+          - application [ref=e46]
+        - generic [ref=e52]:
+          - heading "Expense by Category (This Month)" [level=3] [ref=e53]
+          - application [ref=e56]
+      - generic [ref=e57]:
+        - heading "Net Cashflow Trend" [level=3] [ref=e58]
+        - application [ref=e61]
+      - heading "Recent Transactions" [level=3] [ref=e68]
+  - contentinfo [ref=e69]: FinTrack ID — Personal Finance Dashboard · Data stored locally in your browser

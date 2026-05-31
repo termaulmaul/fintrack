@@ -11,6 +11,19 @@ export interface Transaction {
   subcategory?: string
   description: string
   merchant?: string
+  merchantNormalized?: string
+  paymentMethod?: string
+  paymentChannel?: string
+  institution?: string
+  counterparty?: string
+  parserConfidence?: 'high' | 'medium' | 'low' | 'unknown'
+  parserEvidence?: string[]
+  parserVersion?: string
+  merchantSource?: 'user' | 'parser' | 'import' | 'unknown'
+  paymentMethodSource?: 'user' | 'parser' | 'import' | 'unknown'
+  categorySource?: 'user' | 'parser' | 'import' | 'unknown'
+  categoryConfidence?: 'high' | 'medium' | 'low' | 'unknown'
+  categoryEvidence?: string[]
   rawRemarks?: string
   source: TxSource
   importSessionId?: string

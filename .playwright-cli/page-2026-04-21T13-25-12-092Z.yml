@@ -1,0 +1,90 @@
+- generic [active] [ref=e1]:
+  - generic [ref=e4]:
+    - banner [ref=e5]:
+      - generic [ref=e6]:
+        - generic [ref=e7]:
+          - generic [ref=e8]: 💎
+          - generic [ref=e9]: FinTrack
+          - generic [ref=e10]: ID
+        - navigation [ref=e11]:
+          - button "📊 Dashboard" [ref=e12] [cursor=pointer]
+          - button "💳 Transactions" [ref=e13] [cursor=pointer]
+          - button "📥 Import PDF" [ref=e14] [cursor=pointer]
+          - button "🏷️ Categories" [ref=e15] [cursor=pointer]
+        - generic [ref=e16]: 71 txs
+    - main [ref=e17]:
+      - generic [ref=e283]:
+        - generic [ref=e284]:
+          - heading "Import Summary" [level=3] [ref=e296]
+          - generic [ref=e297]:
+            - generic [ref=e298]:
+              - generic [ref=e299]:
+                - generic [ref=e300]: Transactions
+                - generic [ref=e301]: 📋
+              - generic [ref=e302]: "1"
+            - generic [ref=e303]:
+              - generic [ref=e304]:
+                - generic [ref=e305]: Total Income
+                - generic [ref=e306]: 💰
+              - generic [ref=e307]: Rp 8.500.000
+            - generic [ref=e308]:
+              - generic [ref=e309]:
+                - generic [ref=e310]: Total Expense
+                - generic [ref=e311]: 💸
+              - generic [ref=e312]: Rp 0
+            - generic [ref=e313]:
+              - generic [ref=e314]:
+                - generic [ref=e315]: Low Confidence
+                - generic [ref=e316]: ⚠️
+              - generic [ref=e317]: "0"
+              - generic [ref=e318]: Need review
+        - generic [ref=e319]:
+          - generic [ref=e320]: Review and edit before importing. Yellow rows = low confidence.
+          - table [ref=e322]:
+            - rowgroup [ref=e323]:
+              - row "Date Type Amount Category Description Confidence" [ref=e324]:
+                - columnheader "Date" [ref=e325]
+                - columnheader "Type" [ref=e326]
+                - columnheader "Amount" [ref=e327]
+                - columnheader "Category" [ref=e328]
+                - columnheader "Description" [ref=e329]
+                - columnheader "Confidence" [ref=e330]
+            - rowgroup [ref=e331]:
+              - row "2024-01-01 income Rp 8.500.000 💼 Salary GAJI BULANAN PT ANUGERAH ✓ 85%" [ref=e332]:
+                - cell "2024-01-01" [ref=e333]:
+                  - textbox [ref=e334]: 2024-01-01
+                - cell "income" [ref=e335]:
+                  - combobox [ref=e336]:
+                    - option "income" [selected]
+                    - option "expense"
+                - cell "Rp 8.500.000" [ref=e337]
+                - cell "💼 Salary" [ref=e338]:
+                  - combobox [ref=e339]:
+                    - option "🍔 Food & Groceries"
+                    - option "🚗 Transport"
+                    - option "⚡ Bills & Utilities"
+                    - option "🛍️ Shopping"
+                    - option "💊 Health"
+                    - option "📱 Subscriptions"
+                    - option "↗️ Transfer Out"
+                    - option "💳 Bank Fees"
+                    - option "💵 Cash Withdrawal"
+                    - option "🎮 Entertainment"
+                    - option "📚 Education"
+                    - option "📦 Other"
+                    - option "💼 Salary" [selected]
+                    - option "↙️ Transfer In"
+                    - option "💰 Cashback"
+                    - option "↩️ Refund"
+                    - option "🛒 Sales"
+                    - option "🎁 Bonus"
+                    - option "💡 Other Income"
+                - cell "GAJI BULANAN PT ANUGERAH" [ref=e340]:
+                  - textbox [ref=e341]: GAJI BULANAN PT ANUGERAH
+                - cell "✓ 85%" [ref=e342]:
+                  - generic [ref=e343]: ✓ 85%
+        - generic [ref=e344]:
+          - button "← Back" [ref=e345] [cursor=pointer]
+          - button "✓ Import 1 Transactions" [ref=e346] [cursor=pointer]
+    - contentinfo [ref=e217]: FinTrack ID — Personal Finance Dashboard · Data stored locally in your browser
+  - generic [ref=e218]: 0.0M

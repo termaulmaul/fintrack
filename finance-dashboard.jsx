@@ -4,6 +4,7 @@ import {
   XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer
 } from "recharts";
 import { financeRepository } from "./src/repositories/financeRepository";
+import { enrichTransaction, inferPaymentMethod, PAYMENT_METHODS, inferCategory } from "./src/lib/transaction-enrichment";
 
 // ============================================================
 // DATA TYPES (as JSDoc for runtime clarity)
@@ -12,7 +13,10 @@ import { financeRepository } from "./src/repositories/financeRepository";
  * @typedef {'income'|'expense'} TxType
  * @typedef {'manual'|'pdf-import'} TxSource
  * @typedef {{ id:string, date:string, type:TxType, amount:number, category:string,
- *   subcategory?:string, description:string, merchant?:string, rawRemarks?:string,
+ *   subcategory?:string, description:string, merchant?:string, merchantNormalized?:string,
+ *   paymentMethod?:string, paymentChannel?:string, institution?:string, counterparty?:string,
+ *   parserConfidence?:'high'|'medium'|'low'|'unknown', parserEvidence?:string[], parserVersion?:string,
+ *   merchantSource?:'user'|'parser'|'import'|'unknown', paymentMethodSource?:'user'|'parser'|'import'|'unknown', rawRemarks?:string,
  *   source:TxSource, importSessionId?:string, runningBalance?:number,
  *   accountNumber?:string, bankName?:string, referenceNumber?:string,
  *   createdAt:string, updatedAt:string }} Transaction
@@ -47,6 +51,16 @@ const DEFAULT_INCOME_CATEGORIES = [
 ];
 
 const ALL_DEFAULT_CATEGORIES = [...DEFAULT_EXPENSE_CATEGORIES, ...DEFAULT_INCOME_CATEGORIES];
+const DEFAULT_FINANCIAL_ASSUMPTIONS = {
+  withdrawalRate: 0.04,
+  inflationRate: 0.035,
+  expectedReturnRate: 0.10,
+  taxAndFeeDrag: 0.015,
+  emergencyBufferMonths: 6,
+  currentInvestableAsset: null,
+  currentInvestableAssetConfigured: false,
+  targetYears: null,
+};
 
 // Auto-categorization rules
 const CATEGORIZATION_RULES = [
@@ -83,6 +97,16 @@ function autoCategorize(remarks, amount) {
 // ============================================================
 function formatIDR(n) {
   return new Intl.NumberFormat("id-ID", { style: "currency", currency: "IDR", maximumFractionDigits: 0 }).format(n);
+}
+
+function formatUSD(n) {
+  if (n == null || Number.isNaN(n)) return "USD unavailable";
+  return new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", maximumFractionDigits: 0 }).format(n);
+}
+
+function formatPercent(value, digits = 1) {
+  if (value == null || Number.isNaN(value)) return "N/A";
+  return `${(value * 100).toFixed(digits)}%`;
 }
 
 function parseIDRAmount(str) {
@@ -160,7 +184,7 @@ function ChartTooltip({ active, payload, label }) {
   );
 }
 
-function CategorySection({ cats, title }) {
+function CategorySection({ cats, title, onEdit }) {
   return (
     <div>
       <h3 style={{ fontSize: 14, color: "#64748b", margin: "0 0 12px", textTransform: "uppercase", letterSpacing: "0.08em" }}>{title}</h3>
@@ -175,6 +199,21 @@ function CategorySection({ cats, title }) {
               <div style={{ fontWeight: 600, color: "#e2e8f0", fontSize: 14 }}>{c.name}</div>
               <div style={{ fontSize: 11, color: c.color, marginTop: 2 }}>{c.type}</div>
             </div>
+            <button
+              onClick={() => onEdit?.(c)}
+              style={{
+                marginLeft: "auto",
+                background: "none",
+                border: "none",
+                color: "#94a3b8",
+                cursor: "pointer",
+                fontSize: 15,
+                padding: 0,
+              }}
+              title="Edit category"
+            >
+              ✏️
+            </button>
           </div>
         ))}
       </div>
@@ -398,9 +437,10 @@ function useFinanceStore(owner) {
           financeRepository.getCategories(owner),
         ]);
         if (!active) return;
-        setTransactions(dbTxs);
-        setCategories(dbCats.length ? dbCats : ALL_DEFAULT_CATEGORIES);
-      } catch {
+        const effectiveCategories = dbCats.length ? dbCats : ALL_DEFAULT_CATEGORIES;
+        setTransactions(dbTxs.map((tx) => enrichTransaction(tx, effectiveCategories)));
+        setCategories(effectiveCategories);
+      } catch (err) {
         if (!active) return;
         setTransactions([]);
         setCategories(ALL_DEFAULT_CATEGORIES);
@@ -410,16 +450,21 @@ function useFinanceStore(owner) {
   }, [owner]);
 
   const addTransaction = useCallback(async (tx) => {
-    const next = { ...tx, id: uid(), createdAt: new Date().toISOString(), updatedAt: new Date().toISOString() };
+    const next = enrichTransaction({ ...tx, id: uid(), createdAt: new Date().toISOString(), updatedAt: new Date().toISOString() }, categories);
     await financeRepository.addTransaction(next, owner);
     setTransactions(prev => [next, ...prev]);
-  }, [owner]);
+  }, [owner, categories]);
 
   const updateTransaction = useCallback(async (id, updates) => {
-    const patched = { ...updates, updatedAt: new Date().toISOString() };
+    const current = transactions.find((t) => t.id === id) || {};
+    // If user explicitly set a category in the form, preserve it — don't let enrichTransaction overwrite
+    const mergedUpdates = updates.category && updates.category !== "other_exp" && updates.category !== "other_inc"
+      ? { ...updates, categorySource: updates.categorySource || "user" }
+      : updates;
+    const patched = enrichTransaction({ ...current, ...mergedUpdates, updatedAt: new Date().toISOString() }, categories);
     await financeRepository.updateTransaction(id, patched, owner);
     setTransactions(prev => prev.map(t => t.id === id ? { ...t, ...patched } : t));
-  }, [owner]);
+  }, [owner, categories, transactions]);
 
   const deleteTransaction = useCallback(async (id) => {
     await financeRepository.deleteTransaction(id, owner);
@@ -433,12 +478,14 @@ function useFinanceStore(owner) {
 
   const importTransactions = useCallback(async (txs) => {
     const existing = new Set(transactions.map(fingerprint));
-    const unique = txs.filter(t => !existing.has(fingerprint(t)));
+    const unique = txs
+      .map((tx) => enrichTransaction(tx, categories))
+      .filter(t => !existing.has(fingerprint(t)));
     if (!unique.length) return 0;
     await financeRepository.importTransactions(unique, owner);
     setTransactions(prev => [...unique, ...prev].sort((a, b) => b.date.localeCompare(a.date)));
     return unique.length;
-  }, [transactions, owner]);
+  }, [transactions, owner, categories]);
 
   const addCategory = useCallback(async (cat) => {
     const next = { ...cat, id: `cat-${Date.now()}` };
@@ -446,90 +493,41 @@ function useFinanceStore(owner) {
     setCategories(prev => [...prev, next]);
   }, [owner]);
 
+  const updateCategory = useCallback(async (id, updates) => {
+    await financeRepository.updateCategory(id, updates, owner);
+    setCategories(prev => prev.map(c => c.id === id ? { ...c, ...updates } : c));
+  }, [owner]);
+
   return {
     transactions, categories,
     addTransaction, updateTransaction, deleteTransaction, bulkDelete,
-    importTransactions, addCategory
+    importTransactions, addCategory, updateCategory
   };
 }
 
 // ============================================================
 // ANALYTICS HOOK
 // ============================================================
-function useAnalytics(transactions) {
-  return useMemo(() => {
-    const byMonth = {};
-    transactions.forEach(tx => {
-      const mk = monthKey(tx.date);
-      if (!byMonth[mk]) byMonth[mk] = { income: 0, expense: 0, txs: [] };
-      byMonth[mk].txs.push(tx);
-      if (tx.type === "income") byMonth[mk].income += tx.amount;
-      else byMonth[mk].expense += tx.amount;
-    });
+function parseTxDate(date) {
+  if (!date) return null;
+  const normalized = typeof date === "string" ? date.slice(0, 10) : String(date).slice(0, 10);
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(normalized)) return null;
+  const parsed = new Date(`${normalized}T00:00:00`);
+  return Number.isNaN(parsed.getTime()) ? null : parsed;
+}
 
-    const months = Object.keys(byMonth).sort();
-    const monthlyData = months.map(mk => ({
-      month: monthLabel(mk),
-      income: byMonth[mk].income,
-      expense: byMonth[mk].expense,
-      net: byMonth[mk].income - byMonth[mk].expense,
-    }));
-
-    const totalIncome = transactions.filter(t => t.type === "income").reduce((s, t) => s + t.amount, 0);
-    const totalExpense = transactions.filter(t => t.type === "expense").reduce((s, t) => s + t.amount, 0);
-    const periodTxCount = transactions.length;
-
-    // Category breakdown for currently filtered period
-    const catBreakdown = {};
-    transactions.filter(t => t.type === "expense").forEach(t => {
-      catBreakdown[t.category] = (catBreakdown[t.category] || 0) + t.amount;
-    });
-
-    const pieData = Object.entries(catBreakdown)
-      .map(([id, value]) => ({ id, value }))
-      .sort((a, b) => b.value - a.value)
-      .slice(0, 8);
-
-    const sortedDates = transactions.map(t => t.date).filter(Boolean).sort();
-    const firstDate = sortedDates[0];
-    const lastDate = sortedDates[sortedDates.length - 1];
-    const observedDays = firstDate && lastDate
-      ? Math.max(1, Math.ceil((new Date(`${lastDate}T00:00:00`) - new Date(`${firstDate}T00:00:00`)) / (1000 * 60 * 60 * 24)) + 1)
-      : 0;
-    const observedMonthsEquivalent = observedDays > 0 ? Math.max(observedDays / 30.44, 1) : 0;
-    const avgMonthlyExpense = observedMonthsEquivalent > 0 ? totalExpense / observedMonthsEquivalent : 0;
-    const annualExpenseEstimate = avgMonthlyExpense * 12;
-    const withdrawalRate = 0.04;
-    const financialFreedomTarget = withdrawalRate > 0 ? annualExpenseEstimate / withdrawalRate : 0;
-
-    const freedomConfidence = observedDays >= 180 ? "high" : observedDays >= 60 ? "medium" : "low";
-    const freedomConfidenceLabel = freedomConfidence === "high"
-      ? "High confidence"
-      : freedomConfidence === "medium"
-        ? "Medium confidence"
-        : "Low confidence (short period)";
-
-    return {
-      monthlyData, totalIncome, totalExpense,
-      netCashflow: totalIncome - totalExpense,
-      periodIncome: totalIncome,
-      periodExpense: totalExpense,
-      periodTxCount,
-      pieData,
-      recentTransactions: transactions.slice(0, 8),
-      observedDays,
-      avgMonthlyExpense,
-      annualExpenseEstimate,
-      withdrawalRate,
-      financialFreedomTarget,
-      freedomConfidence,
-      freedomConfidenceLabel,
-    };
-  }, [transactions]);
+function normalizeTransaction(tx, categories) {
+  const parsedDate = parseTxDate(tx?.date);
+  if (!parsedDate) return null;
+  const amount = Number(tx?.amount);
+  if (!Number.isFinite(amount) || amount < 0) return null;
+  if (tx?.type !== "income" && tx?.type !== "expense") return null;
+  return enrichTransaction({ ...tx, date: tx.date.slice(0, 10), amount }, categories);
 }
 
 function inDateRange(date, mode, from, to) {
-  const d = new Date(`${date}T00:00:00`);
+  const d = parseTxDate(date);
+  if (!d) return false;
   const now = new Date();
   const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
   if (mode === "all") return true;
@@ -551,6 +549,435 @@ function inDateRange(date, mode, from, to) {
     return true;
   }
   return true;
+}
+
+function getFilteredTransactions(rawTransactions, dateFilter, categories) {
+  const normalized = rawTransactions
+    .map((tx) => normalizeTransaction(tx, categories))
+    .filter(Boolean);
+  return normalized.filter((tx) => inDateRange(tx.date, dateFilter.mode, dateFilter.from, dateFilter.to));
+}
+
+function getObservedPeriodStats(transactions) {
+  const parsedDates = transactions
+    .map((tx) => parseTxDate(tx.date))
+    .filter(Boolean);
+  if (!parsedDates.length) {
+    return {
+      minDate: null,
+      maxDate: null,
+      observedDays: 0,
+      activeMonths: 0,
+      calendarMonths: 0,
+    };
+  }
+  let min = parsedDates[0];
+  let max = parsedDates[0];
+  const monthSet = new Set();
+  parsedDates.forEach((d) => {
+    if (d < min) min = d;
+    if (d > max) max = d;
+    monthSet.add(`${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`);
+  });
+  const minUtc = Date.UTC(min.getFullYear(), min.getMonth(), min.getDate());
+  const maxUtc = Date.UTC(max.getFullYear(), max.getMonth(), max.getDate());
+  const observedDays = Math.max(1, Math.floor((maxUtc - minUtc) / (1000 * 60 * 60 * 24)) + 1);
+  const activeMonths = monthSet.size;
+  const calendarMonths = ((max.getFullYear() - min.getFullYear()) * 12) + (max.getMonth() - min.getMonth()) + 1;
+  return {
+    minDate: min.toISOString().slice(0, 10),
+    maxDate: max.toISOString().slice(0, 10),
+    observedDays,
+    activeMonths,
+    calendarMonths,
+  };
+}
+
+function calculateReliability({ observedDays, activeMonths, transactionCount }) {
+  if (observedDays >= 365 && activeMonths >= 12 && transactionCount >= 100) {
+    return { reliability: "high", reliabilityLabel: "High confidence" };
+  }
+  if (observedDays >= 90 && activeMonths >= 3) {
+    return { reliability: "medium", reliabilityLabel: "Medium confidence" };
+  }
+  return { reliability: "low", reliabilityLabel: "Low confidence" };
+}
+
+function getFxSourceQualityLabel(source) {
+  if (source === "yahoo-chart" || source === "exchange-rate-api" || source === "exchangerate.host") return "Good";
+  if (source === "coingecko-usdc") return "Proxy";
+  if (source === "cache-stale") return "Stale";
+  if (source === "manual" || source === "static") return "Weak";
+  return "Unknown";
+}
+
+function getVolatilityRisk(expectedReturnRate) {
+  if (expectedReturnRate >= 0.1) return "High";
+  if (expectedReturnRate >= 0.06) return "Medium";
+  return "Low";
+}
+
+function calculateRequiredMonthlyInvestment(target, currentAsset, annualReturnRate, years) {
+  if (!Number.isFinite(target) || !Number.isFinite(currentAsset) || !Number.isFinite(years) || years <= 0) return null;
+  const remaining = Math.max(0, target - currentAsset);
+  if (remaining <= 0) return 0;
+  const n = years * 12;
+  const r = annualReturnRate / 12;
+  if (r <= 0) return remaining / n;
+  const growth = Math.pow(1 + r, n);
+  return (remaining * r) / (growth - 1);
+}
+
+async function getUsdIdrRate() {
+  const delay = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+  let lastError = null;
+  for (let attempt = 1; attempt <= 3; attempt++) {
+    try {
+      const res = await fetch(
+        "https://api.coingecko.com/api/v3/simple/price?ids=usd-coin&vs_currencies=idr",
+        { cache: "no-store" },
+      );
+      if (import.meta.env.DEV) console.debug("[usd-idr] coingecko status", res.status);
+      if (!res.ok) throw new Error(`coingecko status ${res.status}`);
+      const data = await res.json();
+      const rate = Number(data?.["usd-coin"]?.idr);
+      if (import.meta.env.DEV) console.debug("[usd-idr] coingecko parsed", rate);
+      if (!Number.isFinite(rate) || rate <= 0) throw new Error("coingecko invalid price");
+      return {
+        pair: "USD/IDR",
+        rate,
+        source: "coingecko-usdc",
+        updatedAt: new Date().toISOString(),
+        stale: false,
+        ttlSeconds: 600,
+      };
+    } catch (err) {
+      lastError = err;
+      if (attempt < 3) await delay(500);
+    }
+  }
+  throw lastError ?? new Error("coingecko failed");
+}
+
+function useUsdIdrRate() {
+  const CACHE_KEY = "fintrack_usd_idr_rate_v2";
+  const TTL_MS = 10 * 60 * 1000;
+  const now = Date.now();
+  let initial = {
+    status: "loading",
+    source: null,
+    rate: null,
+    updatedAt: null,
+    error: null,
+    stale: false,
+    ttlSeconds: Math.floor(TTL_MS / 1000),
+  };
+  try {
+    const raw = localStorage.getItem(CACHE_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      const updatedMs = parsed?.updatedAt ? new Date(parsed.updatedAt).getTime() : 0;
+      if (parsed?.rate && updatedMs > 0) {
+        initial = {
+          status: "ok",
+          source: parsed.source ?? "cache",
+          rate: Number(parsed.rate),
+          updatedAt: parsed.updatedAt,
+          error: parsed.error ?? null,
+          stale: now - updatedMs > TTL_MS,
+          ttlSeconds: parsed.ttlSeconds ?? Math.floor(TTL_MS / 1000),
+        };
+      }
+    }
+  } catch (err) {}
+
+  const [market, setMarket] = useState({ ...initial });
+  useEffect(() => {
+    let active = true;
+    const load = async () => {
+      let data = null;
+      try {
+        data = await getUsdIdrRate();
+      } catch (err) {
+        if (import.meta.env.DEV) console.debug("[usd-idr] internal endpoint failed", err);
+      }
+      if (!active) return;
+      const allowedSources = new Set(["coingecko-usdc", "cache-stale"]);
+      if (data?.rate && allowedSources.has(String(data?.source))) {
+        const updatedMs = data?.updatedAt ? new Date(data.updatedAt).getTime() : Date.now();
+        const ttlSeconds = Number.isFinite(Number(data.ttlSeconds)) ? Number(data.ttlSeconds) : Math.floor(TTL_MS / 1000);
+        const next = {
+          status: "ok",
+          source: data.source ?? "internal",
+          rate: Number(data.rate),
+          updatedAt: data.updatedAt ?? new Date().toISOString(),
+          error: null,
+          stale: Boolean(data.stale),
+          ttlSeconds,
+        };
+        setMarket(next);
+        try { localStorage.setItem(CACHE_KEY, JSON.stringify(next)); } catch (err) {}
+        return;
+      }
+      if (data?.rate && !allowedSources.has(String(data?.source))) {
+        if (import.meta.env.DEV) console.debug("[usd-idr] rejected non-coingecko source", data?.source);
+      }
+      setMarket((prev) => {
+        if (prev?.rate) return { ...prev, status: "ok", stale: true };
+        return {
+          status: "unavailable",
+          source: null,
+          rate: null,
+          updatedAt: null,
+          error: "coingecko failed",
+          stale: false,
+          ttlSeconds: Math.floor(TTL_MS / 1000),
+        };
+      });
+    };
+    load();
+    const timer = setInterval(load, TTL_MS);
+    return () => { active = false; clearInterval(timer); };
+  }, []);
+  return market;
+}
+
+function useFinancialAssumptions() {
+  const KEY = "fintrack_financial_assumptions_v1";
+  const [assumptions, setAssumptions] = useState(() => {
+    try {
+      const raw = localStorage.getItem(KEY);
+      if (!raw) return { ...DEFAULT_FINANCIAL_ASSUMPTIONS };
+      const parsed = JSON.parse(raw);
+      return {
+        withdrawalRate: Number.isFinite(Number(parsed?.withdrawalRate)) ? Number(parsed.withdrawalRate) : DEFAULT_FINANCIAL_ASSUMPTIONS.withdrawalRate,
+        inflationRate: Number.isFinite(Number(parsed?.inflationRate)) ? Number(parsed.inflationRate) : DEFAULT_FINANCIAL_ASSUMPTIONS.inflationRate,
+        expectedReturnRate: Number.isFinite(Number(parsed?.expectedReturnRate)) ? Number(parsed.expectedReturnRate) : DEFAULT_FINANCIAL_ASSUMPTIONS.expectedReturnRate,
+        taxAndFeeDrag: Number.isFinite(Number(parsed?.taxAndFeeDrag)) ? Number(parsed.taxAndFeeDrag) : DEFAULT_FINANCIAL_ASSUMPTIONS.taxAndFeeDrag,
+        emergencyBufferMonths: Number.isFinite(Number(parsed?.emergencyBufferMonths)) ? Number(parsed.emergencyBufferMonths) : DEFAULT_FINANCIAL_ASSUMPTIONS.emergencyBufferMonths,
+        currentInvestableAssetConfigured: Boolean(parsed?.currentInvestableAssetConfigured),
+        currentInvestableAsset: Boolean(parsed?.currentInvestableAssetConfigured) && Number.isFinite(Number(parsed?.currentInvestableAsset))
+          ? Number(parsed.currentInvestableAsset)
+          : DEFAULT_FINANCIAL_ASSUMPTIONS.currentInvestableAsset,
+        targetYears: Number.isFinite(Number(parsed?.targetYears)) ? Number(parsed.targetYears) : DEFAULT_FINANCIAL_ASSUMPTIONS.targetYears,
+      };
+    } catch (err) {
+      return { ...DEFAULT_FINANCIAL_ASSUMPTIONS };
+    }
+  });
+  useEffect(() => {
+    try {
+      localStorage.setItem(KEY, JSON.stringify(assumptions));
+    } catch (err) {}
+  }, [assumptions]);
+  return { assumptions, setAssumptions };
+}
+
+function calculateFinancialFreedom({
+  transactions,
+  activeRange = "all",
+  withdrawalRate = 0.04,
+  inflationRate = 0.035,
+  expectedReturnRate = 0.10,
+  taxAndFeeDrag = 0,
+  emergencyBufferMonths = 6,
+  currentInvestableAsset = null,
+  currentInvestableAssetConfigured = false,
+  targetYears = null,
+  usdIdrRate = null,
+}) {
+  const expenseTransactions = transactions.filter((tx) => tx.type === "expense");
+  const totalExpense = expenseTransactions.reduce((sum, tx) => sum + tx.amount, 0);
+  const periodStats = getObservedPeriodStats(transactions);
+  const transactionCount = transactions.length;
+  const activeMonths = periodStats.activeMonths;
+  const hasExpenseData = totalExpense > 0 && expenseTransactions.length > 0 && activeMonths > 0;
+  const avgMonthlyExpense = hasExpenseData ? totalExpense / activeMonths : 0;
+  const annualExpense = avgMonthlyExpense * 12;
+  const baseFreedomTarget = hasExpenseData && withdrawalRate > 0 ? annualExpense / withdrawalRate : null;
+  const inflationAdjustedAnnualExpense = annualExpense * (1 + inflationRate);
+  const inflationAdjustedTarget = hasExpenseData && withdrawalRate > 0
+    ? inflationAdjustedAnnualExpense / withdrawalRate
+    : null;
+  const targetInUsd = inflationAdjustedTarget && usdIdrRate ? inflationAdjustedTarget / usdIdrRate : null;
+  const netReturn = expectedReturnRate - taxAndFeeDrag;
+  const realNetReturn = netReturn - inflationRate;
+  const sustainabilityMargin = realNetReturn - withdrawalRate;
+  const isWithdrawalSafe = sustainabilityMargin >= 0;
+  const monthlyPassiveIncome = inflationAdjustedTarget ? (inflationAdjustedTarget * withdrawalRate) / 12 : null;
+  const emergencyBuffer = hasExpenseData ? avgMonthlyExpense * emergencyBufferMonths : null;
+  const estimatedAccumulatedCashflow = transactions.reduce((sum, tx) => {
+    if (tx.type === "income") return sum + tx.amount;
+    if (tx.type === "expense") return sum - tx.amount;
+    return sum;
+  }, 0);
+  let progressSource = "unavailable";
+  let progressAsset = null;
+  if (currentInvestableAssetConfigured && Number.isFinite(currentInvestableAsset) && currentInvestableAsset >= 0) {
+    progressSource = "manual";
+    progressAsset = currentInvestableAsset;
+  } else if (activeRange === "all") {
+    progressSource = "estimated-net-cashflow";
+    progressAsset = Math.max(0, estimatedAccumulatedCashflow);
+  }
+  const progressPercent = progressAsset != null && inflationAdjustedTarget != null && inflationAdjustedTarget > 0
+    ? Math.min((progressAsset / inflationAdjustedTarget) * 100, 999)
+    : 0;
+  const remainingTarget = progressAsset != null && inflationAdjustedTarget != null
+    ? Math.max(inflationAdjustedTarget - progressAsset, 0)
+    : null;
+  const requiredMonthlyInvestment = (
+    inflationAdjustedTarget != null
+    && Number.isFinite(currentInvestableAsset)
+    && Number.isFinite(targetYears)
+    && targetYears > 0
+  )
+    ? calculateRequiredMonthlyInvestment(inflationAdjustedTarget, currentInvestableAsset, netReturn, targetYears)
+    : null;
+  const reliability = calculateReliability({
+    observedDays: periodStats.observedDays,
+    activeMonths,
+    transactionCount,
+  });
+
+  return {
+    ...periodStats,
+    activeRange,
+    activeMonths,
+    transactionCount,
+    avgMonthlyExpense,
+    annualExpense,
+    baseFreedomTarget,
+    inflationRate,
+    inflationAdjustedAnnualExpense,
+    inflationAdjustedTarget,
+    usdIdrRate,
+    targetInUsd,
+    withdrawalRate,
+    expectedReturnRate,
+    taxAndFeeDrag,
+    netReturn,
+    realNetReturn,
+    sustainabilityMargin,
+    isWithdrawalSafe,
+    sustainabilityLabel: isWithdrawalSafe ? "Conditionally sustainable" : "Sustainability weak",
+    zeroTaxFeeWarning: taxAndFeeDrag === 0 ? "0% tax/fee is unrealistic for most portfolios" : null,
+    netReturnWeakWarning: expectedReturnRate <= taxAndFeeDrag ? "Net return near zero" : null,
+    sustainabilityWeakWarning: !isWithdrawalSafe ? "Sustainability weak" : null,
+    monthlyPassiveIncome,
+    emergencyBufferMonths,
+    emergencyBuffer,
+    currentInvestableAsset,
+    currentInvestableAssetConfigured,
+    progressAsset,
+    progressPercent,
+    progressSource,
+    estimatedAccumulatedCashflow,
+    targetYears,
+    remainingTarget,
+    requiredMonthlyInvestment,
+    volatilityRisk: getVolatilityRisk(expectedReturnRate),
+    hasExpenseData,
+    reliability: reliability.reliability,
+    reliabilityLabel: reliability.reliabilityLabel,
+    dataBasisLabel: "Based on filtered data only",
+  };
+}
+
+function formatFinancialFreedomData(financialFreedom, marketData) {
+  return {
+    ...financialFreedom,
+    marketDataStatus: marketData?.status === "ok" ? "ok" : "unavailable",
+    usdIdrRate: marketData?.rate ?? null,
+    usdIdrSource: marketData?.source ?? null,
+    fxSourceQuality: getFxSourceQualityLabel(marketData?.source ?? null),
+    usdIdrStale: Boolean(marketData?.stale),
+    targetInUsd: financialFreedom.inflationAdjustedTarget && marketData?.rate
+      ? financialFreedom.inflationAdjustedTarget / marketData.rate
+      : null,
+    updatedAt: marketData?.updatedAt ?? null,
+    usdIdrError: marketData?.error ?? null,
+    ttlSeconds: marketData?.ttlSeconds ?? 600,
+    lowDataWarning: financialFreedom.reliability === "low"
+      ? `Estimate weak: only ${financialFreedom.observedDays} observed day(s) / ${financialFreedom.activeMonths} active month(s).`
+      : financialFreedom.reliability === "medium"
+        ? "Moderate confidence estimate."
+        : null,
+  };
+}
+
+function buildDashboardAnalytics(transactions, options = {}) {
+  const activeRange = options.activeRange ?? "all";
+  const withdrawalRate = options.withdrawalRate ?? 0.04;
+  const inflationRate = options.inflationRate ?? 0.035;
+  const expectedReturnRate = options.expectedReturnRate ?? 0.10;
+  const taxAndFeeDrag = options.taxAndFeeDrag ?? 0;
+  const emergencyBufferMonths = options.emergencyBufferMonths ?? 6;
+  const currentInvestableAsset = options.currentInvestableAsset ?? null;
+  const currentInvestableAssetConfigured = options.currentInvestableAssetConfigured ?? false;
+  const targetYears = options.targetYears ?? null;
+  const byMonth = {};
+  transactions.forEach((tx) => {
+    const mk = monthKey(tx.date);
+    if (!byMonth[mk]) byMonth[mk] = { income: 0, expense: 0 };
+    if (tx.type === "income") byMonth[mk].income += tx.amount;
+    else byMonth[mk].expense += tx.amount;
+  });
+
+  const monthlyData = Object.keys(byMonth).sort().map((mk) => ({
+    month: monthLabel(mk),
+    income: byMonth[mk].income,
+    expense: byMonth[mk].expense,
+    net: byMonth[mk].income - byMonth[mk].expense,
+  }));
+
+  const totalIncome = transactions.filter((t) => t.type === "income").reduce((s, t) => s + t.amount, 0);
+  const totalExpense = transactions.filter((t) => t.type === "expense").reduce((s, t) => s + t.amount, 0);
+
+  const catBreakdown = {};
+  transactions
+    .filter((t) => t.type === "expense")
+    .forEach((t) => { catBreakdown[t.category] = (catBreakdown[t.category] || 0) + t.amount; });
+  const pieData = Object.entries(catBreakdown)
+    .map(([id, value]) => ({ id, value }))
+    .sort((a, b) => b.value - a.value)
+    .slice(0, 8);
+
+  const freedom = calculateFinancialFreedom({
+    transactions,
+    activeRange,
+    withdrawalRate,
+    inflationRate,
+    expectedReturnRate,
+    taxAndFeeDrag,
+    emergencyBufferMonths,
+    currentInvestableAsset,
+    currentInvestableAssetConfigured,
+    targetYears,
+    usdIdrRate: options.usdIdrRate ?? null,
+  });
+  return {
+    monthlyData,
+    totalIncome,
+    totalExpense,
+    netCashflow: totalIncome - totalExpense,
+    periodIncome: totalIncome,
+    periodExpense: totalExpense,
+    periodTxCount: transactions.length,
+    pieData,
+    recentTransactions: transactions.slice(0, 8),
+    ...freedom,
+    assumptions: {
+      withdrawalRate,
+      inflationRate,
+      expectedReturnRate,
+      taxAndFeeDrag,
+      emergencyBufferMonths,
+      currentInvestableAsset,
+      currentInvestableAssetConfigured,
+      targetYears,
+    },
+  };
 }
 
 // ============================================================
@@ -591,16 +1018,26 @@ function StatCard({ label, value, sub, color = "#22c55e", icon }) {
     <div style={{
       background: "rgba(255,255,255,0.04)", border: "1px solid rgba(255,255,255,0.08)",
       borderRadius: 16, padding: "20px 24px", display: "flex", flexDirection: "column", gap: 8,
-      backdropFilter: "blur(8px)",
+      backdropFilter: "blur(8px)", minWidth: 0,
     }}>
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
         <span style={{ fontSize: 13, color: "#94a3b8", fontWeight: 500, letterSpacing: "0.05em", textTransform: "uppercase" }}>{label}</span>
         {icon && <span style={{ fontSize: 20 }}>{icon}</span>}
       </div>
-      <div style={{ fontSize: 26, fontWeight: 700, color, fontVariantNumeric: "tabular-nums", letterSpacing: "-0.02em" }}>
+      <div style={{
+        fontSize: "clamp(19px, 4.6vw, 28px)",
+        fontWeight: 700,
+        color,
+        fontVariantNumeric: "tabular-nums",
+        letterSpacing: "-0.02em",
+        lineHeight: 1.15,
+        overflowWrap: "anywhere",
+        wordBreak: "break-word",
+        minWidth: 0,
+      }}>
         {value}
       </div>
-      {sub && <div style={{ fontSize: 12, color: "#64748b" }}>{sub}</div>}
+      {sub && <div style={{ fontSize: 12, color: "#64748b", overflowWrap: "anywhere" }}>{sub}</div>}
     </div>
   );
 }
@@ -707,12 +1144,36 @@ function TransactionForm({ categories, onSave, initial = {}, onClose }) {
     description: "", merchant: "", notes: "", paymentMethod: "",
     ...initial,
   });
+  const [paymentMethodTouched, setPaymentMethodTouched] = useState(Boolean(initial.paymentMethod && initial.paymentMethod !== "unknown"));
+  const [categoryTouched, setCategoryTouched] = useState(Boolean(initial.category && initial.category !== "other_exp" && initial.category !== "other_inc") || Boolean(initial.categorySource === "user"));
 
   const filteredCats = categories.filter(c => c.type === form.type);
+  // If current category doesn't exist in filteredCats (type mismatch in data), include it anyway
+  const currentCatInList = filteredCats.some(c => c.id === form.category);
+  const currentCatObj = !currentCatInList ? categories.find(c => c.id === form.category) : null;
 
   const set = (k, v) => setForm(p => {
     const next = { ...p, [k]: v };
-    if (k === "type") next.category = v === "expense" ? "other_exp" : "other_inc";
+    if (k === "type") { next.category = v === "expense" ? "other_exp" : "other_inc"; next.categorySource = undefined; setCategoryTouched(false); }
+    if (k === "paymentMethod") setPaymentMethodTouched(true);
+    if (k === "category") { setCategoryTouched(true); next.categorySource = "user"; }
+    if (k === "description") {
+      const inferred = inferPaymentMethod(v);
+      const isAutoEligible = !paymentMethodTouched || !next.paymentMethod || next.paymentMethod === "unknown";
+      if (isAutoEligible && inferred.value) next.paymentMethod = inferred.value;
+      const inferredCategory = inferCategory(
+        { ...next, description: v, paymentMethod: inferred.value || next.paymentMethod },
+        categories,
+        { paymentMethod: inferred.value || next.paymentMethod, paymentChannel: next.paymentChannel },
+      );
+      const isCategoryAutoEligible = !categoryTouched || !next.category || next.category === "other_exp" || next.category === "other_inc";
+      if (isCategoryAutoEligible && inferredCategory.categoryId) {
+        next.category = inferredCategory.categoryId;
+        next.categorySource = "parser";
+        next.categoryConfidence = inferredCategory.categoryConfidence;
+        next.categoryEvidence = inferredCategory.categoryEvidence;
+      }
+    }
     return next;
   });
 
@@ -734,6 +1195,7 @@ function TransactionForm({ categories, onSave, initial = {}, onClose }) {
       <div style={{ display: "grid", gridTemplateColumns: isNarrow ? "1fr" : "1fr 1fr", gap: 12 }}>
         <Input label="Amount (IDR)" type="number" placeholder="0" value={form.amount} onChange={e => set("amount", e.target.value)} />
         <Select label="Category" value={form.category} onChange={e => set("category", e.target.value)}>
+          {currentCatObj && <option key={currentCatObj.id} value={currentCatObj.id}>{currentCatObj.icon} {currentCatObj.name} ⚠️</option>}
           {filteredCats.map(c => <option key={c.id} value={c.id}>{c.icon} {c.name}</option>)}
         </Select>
       </div>
@@ -742,8 +1204,7 @@ function TransactionForm({ categories, onSave, initial = {}, onClose }) {
         <Input label="Merchant" placeholder="e.g. Alfamart" value={form.merchant} onChange={e => set("merchant", e.target.value)} />
         <Select label="Payment Method" value={form.paymentMethod} onChange={e => set("paymentMethod", e.target.value)}>
           <option value="">Select...</option>
-          <option>Cash</option><option>Transfer</option><option>QRIS</option>
-          <option>Debit Card</option><option>Credit Card</option><option>GoPay</option><option>OVO</option>
+          {PAYMENT_METHODS.map((m) => <option key={m.value} value={m.value}>{m.label}</option>)}
         </Select>
       </div>
       <Input label="Notes (optional)" placeholder="Additional notes..." value={form.notes} onChange={e => set("notes", e.target.value)} />
@@ -760,10 +1221,34 @@ function TransactionForm({ categories, onSave, initial = {}, onClose }) {
 // ============================================================
 // DASHBOARD PAGE
 // ============================================================
-function DashboardPage({ categories, analytics, dateFilter, setDateFilter }) {
+function DashboardPage({ categories, analytics, dateFilter, setDateFilter, financialAssumptions, setFinancialAssumptions }) {
   const vw = useViewport();
   const isMobile = vw < 640;
   const isTablet = vw < 1024;
+  const usdIdrMarketData = useUsdIdrRate();
+  const [manualAssetInput, setManualAssetInput] = useState(
+    financialAssumptions.currentInvestableAssetConfigured && Number.isFinite(financialAssumptions.currentInvestableAsset)
+      ? String(financialAssumptions.currentInvestableAsset)
+      : "",
+  );
+  const freedom = useMemo(
+    () => formatFinancialFreedomData(analytics, usdIdrMarketData),
+    [analytics, usdIdrMarketData],
+  );
+  useEffect(() => {
+    if (financialAssumptions.currentInvestableAssetConfigured && Number.isFinite(financialAssumptions.currentInvestableAsset)) {
+      setManualAssetInput(String(financialAssumptions.currentInvestableAsset));
+    }
+  }, [financialAssumptions.currentInvestableAssetConfigured, financialAssumptions.currentInvestableAsset]);
+  const applyManualAsset = () => {
+    const v = Number(manualAssetInput);
+    if (!Number.isFinite(v) || v < 0) return;
+    setFinancialAssumptions((prev) => ({
+      ...prev,
+      currentInvestableAssetConfigured: true,
+      currentInvestableAsset: v,
+    }));
+  };
   const getCat = id => categories.find(c => c.id === id);
   const COLORS = categories.map(c => c.color);
   const rangeLabel = dateFilter.mode === "month"
@@ -870,32 +1355,175 @@ function DashboardPage({ categories, analytics, dateFilter, setDateFilter }) {
 
       {/* Financial Freedom card */}
       <div style={{ background: "rgba(99,102,241,0.08)", border: "1px solid rgba(99,102,241,0.24)", borderRadius: 16, padding: 20 }}>
-        <h3 style={{ margin: "0 0 8px", fontSize: 15, color: "#cbd5e1", fontWeight: 700 }}>Financial Freedom Target</h3>
-        <div style={{ fontSize: 26, fontWeight: 800, color: "#a5b4fc", letterSpacing: "-0.02em", marginBottom: 8 }}>
-          {formatIDR(analytics.financialFreedomTarget)}
-        </div>
+        <h3 style={{ margin: "0 0 8px", fontSize: 15, color: "#cbd5e1", fontWeight: 700 }}>
+          {freedom.reliability === "low" ? "Projected Financial Freedom Target" : "Financial Freedom Target"}
+        </h3>
+        {freedom.lowDataWarning && (
+          <div style={{ marginBottom: 10, fontSize: 12, color: "#f59e0b", fontWeight: 600 }}>
+            {freedom.lowDataWarning}
+          </div>
+        )}
+        {freedom.hasExpenseData ? (
+          <div style={{ display: "grid", gap: 4, marginBottom: 10 }}>
+            <div style={{ fontSize: 22, fontWeight: 800, color: "#a5b4fc", letterSpacing: "-0.02em" }}>
+              {formatIDR(freedom.baseFreedomTarget)}
+            </div>
+            <div style={{ fontSize: 13, color: "#cbd5e1" }}>
+              Inflation-adjusted: <strong>{formatIDR(freedom.inflationAdjustedTarget)}</strong>
+            </div>
+            <div style={{ fontSize: 12, color: "#94a3b8" }}>
+              USD equivalent: {freedom.marketDataStatus === "ok" ? formatUSD(freedom.targetInUsd) : "USD/IDR unavailable"}
+            </div>
+          </div>
+        ) : (
+          <div style={{ fontSize: 14, color: "#94a3b8", marginBottom: 8 }}>
+            No expense data in active filter or active month = 0. Target unavailable.
+          </div>
+        )}
         <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(180px, 1fr))", gap: 10 }}>
           <div style={{ fontSize: 12, color: "#94a3b8" }}>
             Avg Monthly Expense
-            <div style={{ color: "#e2e8f0", fontSize: 14, fontWeight: 700 }}>{formatIDR(analytics.avgMonthlyExpense)}</div>
+            <div style={{ color: "#e2e8f0", fontSize: 14, fontWeight: 700 }}>{formatIDR(freedom.avgMonthlyExpense)}</div>
           </div>
           <div style={{ fontSize: 12, color: "#94a3b8" }}>
             Annual Expense (Estimate)
-            <div style={{ color: "#e2e8f0", fontSize: 14, fontWeight: 700 }}>{formatIDR(analytics.annualExpenseEstimate)}</div>
+            <div style={{ color: "#e2e8f0", fontSize: 14, fontWeight: 700 }}>{formatIDR(freedom.annualExpense)}</div>
           </div>
           <div style={{ fontSize: 12, color: "#94a3b8" }}>
-            Rule
-            <div style={{ color: "#e2e8f0", fontSize: 14, fontWeight: 700 }}>{`${(analytics.withdrawalRate * 100).toFixed(0)}% withdrawal (25x)`}</div>
+            Inflation Rate
+            <div style={{ color: "#e2e8f0", fontSize: 14, fontWeight: 700 }}>{formatPercent(freedom.inflationRate)}</div>
+          </div>
+          <div style={{ fontSize: 12, color: "#94a3b8" }}>
+            Withdrawal Rule
+            <div style={{ color: "#e2e8f0", fontSize: 14, fontWeight: 700 }}>{`${formatPercent(freedom.withdrawalRate, 2)} (25x)`}</div>
+          </div>
+          <div style={{ fontSize: 12, color: "#94a3b8" }}>
+            USD/IDR Rate
+            <div style={{ color: "#e2e8f0", fontSize: 14, fontWeight: 700 }}>
+              {freedom.marketDataStatus === "ok" ? freedom.usdIdrRate.toLocaleString("id-ID", { maximumFractionDigits: 2 }) : "USD/IDR unavailable"}
+            </div>
+            {freedom.marketDataStatus === "ok" && (
+              <>
+                <div style={{ fontSize: 11, color: "#64748b" }}>
+                  Source: {freedom.usdIdrSource} · quality: {freedom.fxSourceQuality}
+                </div>
+                {freedom.usdIdrSource === "coingecko-usdc" && <div style={{ fontSize: 11, color: "#64748b" }}>Proxy FX via USDC/IDR</div>}
+              </>
+            )}
+            {freedom.marketDataStatus !== "ok" && freedom.usdIdrError && (
+              <div style={{ fontSize: 11, color: "#64748b" }}>
+                reason: {freedom.usdIdrError}
+              </div>
+            )}
+          </div>
+          <div style={{ fontSize: 12, color: "#94a3b8" }}>
+            Expected Return / APY
+            <div style={{ color: "#e2e8f0", fontSize: 14, fontWeight: 700 }}>{formatPercent(freedom.expectedReturnRate)}</div>
+          </div>
+          <div style={{ fontSize: 12, color: "#94a3b8" }}>
+            Real Net Return
+            <div style={{ color: freedom.realNetReturn > 0 ? "#22c55e" : "#ef4444", fontSize: 14, fontWeight: 700 }}>
+              {formatPercent(freedom.realNetReturn)}
+            </div>
           </div>
           <div style={{ fontSize: 12, color: "#94a3b8" }}>
             Reliability
-            <div style={{ color: analytics.freedomConfidence === "high" ? "#22c55e" : analytics.freedomConfidence === "medium" ? "#f59e0b" : "#f97316", fontSize: 14, fontWeight: 700 }}>
-              {analytics.freedomConfidenceLabel}
+            <div style={{ color: freedom.reliability === "high" ? "#22c55e" : freedom.reliability === "medium" ? "#f59e0b" : "#f97316", fontSize: 14, fontWeight: 700 }}>
+              {freedom.reliabilityLabel}
+            </div>
+          </div>
+          <div style={{ fontSize: 12, color: "#94a3b8" }}>
+            Return Risk
+            <div style={{ color: freedom.volatilityRisk === "High" ? "#f97316" : freedom.volatilityRisk === "Medium" ? "#f59e0b" : "#22c55e", fontSize: 14, fontWeight: 700 }}>
+              {freedom.volatilityRisk}
+            </div>
+          </div>
+          <div style={{ fontSize: 12, color: "#94a3b8" }}>
+            Sustainability
+            <div style={{ color: freedom.isWithdrawalSafe ? "#22c55e" : "#ef4444", fontSize: 14, fontWeight: 700 }}>
+              {freedom.sustainabilityLabel}
             </div>
           </div>
         </div>
+        <div style={{ marginTop: 10, borderTop: "1px solid rgba(255,255,255,0.08)", paddingTop: 10, display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(180px, 1fr))", gap: 10 }}>
+          <div style={{ fontSize: 12, color: "#94a3b8" }}>
+            Tax/Fee Drag
+            <div style={{ color: "#e2e8f0", fontSize: 14, fontWeight: 700 }}>
+              {formatPercent(freedom.taxAndFeeDrag)} {freedom.taxAndFeeDrag === DEFAULT_FINANCIAL_ASSUMPTIONS.taxAndFeeDrag ? "(default)" : "(custom)"}
+            </div>
+          </div>
+          <div style={{ fontSize: 12, color: "#94a3b8" }}>
+            Net Return
+            <div style={{ color: "#e2e8f0", fontSize: 14, fontWeight: 700 }}>{formatPercent(freedom.netReturn)}</div>
+          </div>
+          <div style={{ fontSize: 12, color: "#94a3b8" }}>
+            Sustainability Margin
+            <div style={{ color: freedom.sustainabilityMargin >= 0 ? "#22c55e" : "#ef4444", fontSize: 14, fontWeight: 700 }}>
+              {formatPercent(freedom.sustainabilityMargin)}
+            </div>
+          </div>
+          <div style={{ fontSize: 12, color: "#94a3b8" }}>
+            Monthly Passive Income @ SWR
+            <div style={{ color: "#e2e8f0", fontSize: 14, fontWeight: 700 }}>
+              {freedom.monthlyPassiveIncome != null ? formatIDR(freedom.monthlyPassiveIncome) : "N/A"}
+            </div>
+          </div>
+          <div style={{ fontSize: 12, color: "#94a3b8" }}>
+            Emergency Buffer Needed
+            <div style={{ color: "#e2e8f0", fontSize: 14, fontWeight: 700 }}>
+              {freedom.emergencyBuffer != null ? `${formatIDR(freedom.emergencyBuffer)} (${freedom.emergencyBufferMonths} months)` : "N/A"}
+            </div>
+          </div>
+          {freedom.progressSource === "unavailable" && (
+            <div style={{ fontSize: 12, color: "#94a3b8" }}>
+              Progress
+              <div style={{ color: "#e2e8f0", fontSize: 14, fontWeight: 700 }}>Set current asset to calculate progress</div>
+              <div style={{ display: "flex", gap: 8, marginTop: 6 }}>
+                <input
+                  type="number"
+                  placeholder="Current investable asset (IDR)"
+                  value={manualAssetInput}
+                  onChange={(e) => setManualAssetInput(e.target.value)}
+                  style={{ background: "rgba(255,255,255,0.05)", border: "1px solid rgba(255,255,255,0.1)", borderRadius: 8, padding: "6px 10px", color: "#f1f5f9", fontSize: 12, width: "100%" }}
+                />
+                <Btn style={{ padding: "6px 10px" }} onClick={applyManualAsset}>Set</Btn>
+              </div>
+            </div>
+          )}
+          {freedom.progressSource !== "unavailable" && freedom.inflationAdjustedTarget != null && (
+            <div style={{ fontSize: 12, color: "#94a3b8" }}>
+              {freedom.progressSource === "estimated-net-cashflow" ? "Estimated Progress" : "Progress"}
+              <div style={{ color: "#e2e8f0", fontSize: 14, fontWeight: 700 }}>
+                {formatIDR(freedom.progressAsset)} / {formatIDR(freedom.inflationAdjustedTarget)}
+              </div>
+              <div style={{ color: "#64748b", fontSize: 11 }}>
+                {`${freedom.progressPercent.toFixed(1)}%`}
+              </div>
+              <div style={{ color: "#64748b", fontSize: 11 }}>
+                Source: {freedom.progressSource === "manual" ? "manual asset" : "all-time net cashflow estimate"}
+              </div>
+            </div>
+          )}
+          {Number.isFinite(freedom.targetYears) && freedom.requiredMonthlyInvestment != null && (
+            <div style={{ fontSize: 12, color: "#94a3b8" }}>
+              Required Monthly Investment
+              <div style={{ color: "#e2e8f0", fontSize: 14, fontWeight: 700 }}>{formatIDR(freedom.requiredMonthlyInvestment)}</div>
+              <div style={{ color: "#64748b", fontSize: 11 }}>Target horizon: {freedom.targetYears} years</div>
+            </div>
+          )}
+        </div>
+        {(freedom.zeroTaxFeeWarning || freedom.netReturnWeakWarning || freedom.sustainabilityWeakWarning) && (
+          <div style={{ marginTop: 8, fontSize: 11, color: "#f59e0b", display: "grid", gap: 2 }}>
+            {freedom.zeroTaxFeeWarning && <div>{freedom.zeroTaxFeeWarning}</div>}
+            {freedom.netReturnWeakWarning && <div>{freedom.netReturnWeakWarning}</div>}
+            {freedom.sustainabilityWeakWarning && <div>{freedom.sustainabilityWeakWarning}</div>}
+          </div>
+        )}
         <div style={{ marginTop: 10, fontSize: 11, color: "#64748b" }}>
-          Based on filtered data only · observed {analytics.observedDays} day(s) · {analytics.periodTxCount} transaction(s)
+          {freedom.dataBasisLabel} · observed {freedom.observedDays} day(s) · active months {freedom.activeMonths} · transaction(s) {freedom.transactionCount} · USD/IDR updated {freedom.updatedAt ? new Date(freedom.updatedAt).toLocaleString("id-ID") : "N/A"} {freedom.usdIdrStale ? "(stale cache)" : ""} · TTL {freedom.ttlSeconds}s
+        </div>
+        <div style={{ marginTop: 6, fontSize: 11, color: "#64748b" }}>
+          Assumptions: inflation static ({formatPercent(freedom.inflationRate)}) · expected return ({formatPercent(freedom.expectedReturnRate)}) · tax/fee drag ({formatPercent(freedom.taxAndFeeDrag)}) · withdrawal rule ({formatPercent(freedom.withdrawalRate, 2)}). Depends on volatility, tax, sequence risk.
         </div>
       </div>
 
@@ -939,6 +1567,7 @@ function TransactionsPage({ transactions, categories, onAdd, onEdit, onDelete, o
   const [search, setSearch] = useState("");
   const [filterType, setFilterType] = useState("all");
   const [filterCat, setFilterCat] = useState("all");
+  const [filterPaymentMethod, setFilterPaymentMethod] = useState("all");
   const [filterDateFrom, setFilterDateFrom] = useState("");
   const [filterDateTo, setFilterDateTo] = useState("");
   const [sort, setSort] = useState({ key: "date", dir: "desc" });
@@ -947,6 +1576,14 @@ function TransactionsPage({ transactions, categories, onAdd, onEdit, onDelete, o
   const [showForm, setShowForm] = useState(false);
   const [editTx, setEditTx] = useState(null);
   const PAGE_SIZE = 20;
+  const paymentMethodOptions = useMemo(() => {
+    const set = new Set(
+      transactions
+        .map((tx) => tx.paymentMethod)
+        .filter((x) => typeof x === "string" && x.trim().length),
+    );
+    return Array.from(set).sort();
+  }, [transactions]);
 
   const getCat = id => categories.find(c => c.id === id);
 
@@ -954,6 +1591,7 @@ function TransactionsPage({ transactions, categories, onAdd, onEdit, onDelete, o
     let txs = transactions.filter(tx => {
       if (filterType !== "all" && tx.type !== filterType) return false;
       if (filterCat !== "all" && tx.category !== filterCat) return false;
+      if (filterPaymentMethod !== "all" && (tx.paymentMethod || "unknown") !== filterPaymentMethod) return false;
       if (filterDateFrom && tx.date < filterDateFrom) return false;
       if (filterDateTo && tx.date > filterDateTo) return false;
       if (search) {
@@ -973,7 +1611,7 @@ function TransactionsPage({ transactions, categories, onAdd, onEdit, onDelete, o
     });
 
     return txs;
-  }, [transactions, search, filterType, filterCat, filterDateFrom, filterDateTo, sort]);
+  }, [transactions, search, filterType, filterCat, filterPaymentMethod, filterDateFrom, filterDateTo, sort]);
 
   const totalPages = Math.ceil(filtered.length / PAGE_SIZE);
   const safePage = Math.min(page, Math.max(totalPages - 1, 0));
@@ -988,8 +1626,8 @@ function TransactionsPage({ transactions, categories, onAdd, onEdit, onDelete, o
   };
 
   const exportCSV = () => {
-    const header = ["Date", "Type", "Amount", "Category", "Description", "Merchant", "Source"];
-    const rows = filtered.map(t => [t.date, t.type, t.amount, t.category, t.description, t.merchant || "", t.source]);
+    const header = ["Date", "Type", "Amount", "Category", "Description", "Merchant", "Payment Method", "Payment Channel", "Source"];
+    const rows = filtered.map(t => [t.date, t.type, t.amount, t.category, t.description, t.merchant || "", t.paymentMethod || "", t.paymentChannel || "", t.source]);
     const csv = [header, ...rows].map(r => r.map(v => `"${v}"`).join(",")).join("\n");
     const a = document.createElement("a");
     a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv" }));
@@ -1022,6 +1660,10 @@ function TransactionsPage({ transactions, categories, onAdd, onEdit, onDelete, o
         <select value={filterCat} onChange={e => { setFilterCat(e.target.value); setPage(0); }} style={{ background: "#1e293b", border: "1px solid rgba(255,255,255,0.1)", borderRadius: 10, padding: "10px 14px", color: "#f1f5f9", fontSize: 13, fontFamily: "inherit", minWidth: isMobile ? "100%" : 180, flex: isMobile ? "1 1 100%" : "0 0 auto" }}>
           <option value="all">All Categories</option>
           {categories.map(c => <option key={c.id} value={c.id}>{c.icon} {c.name}</option>)}
+        </select>
+        <select value={filterPaymentMethod} onChange={e => { setFilterPaymentMethod(e.target.value); setPage(0); }} style={{ background: "#1e293b", border: "1px solid rgba(255,255,255,0.1)", borderRadius: 10, padding: "10px 14px", color: "#f1f5f9", fontSize: 13, fontFamily: "inherit", minWidth: isMobile ? "100%" : 180, flex: isMobile ? "1 1 100%" : "0 0 auto" }}>
+          <option value="all">All Payment Methods</option>
+          {paymentMethodOptions.map(pm => <option key={pm} value={pm}>{pm}</option>)}
         </select>
         <Input type="date" value={filterDateFrom} onChange={e => { setFilterDateFrom(e.target.value); setPage(0); }} style={{ width: isMobile ? "calc(50% - 6px)" : 140 }} />
         <Input type="date" value={filterDateTo} onChange={e => { setFilterDateTo(e.target.value); setPage(0); }} style={{ width: isMobile ? "calc(50% - 6px)" : 140 }} />
@@ -1061,6 +1703,7 @@ function TransactionsPage({ transactions, categories, onAdd, onEdit, onDelete, o
                   <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8 }}>
                     <div style={{ display: "flex", alignItems: "center", gap: 8, minWidth: 0 }}>
                       {cat ? <CatBadge cat={cat} /> : <span style={{ color: "#94a3b8", fontSize: 12 }}>{tx.category}</span>}
+                      <span style={{ fontSize: 11, padding: "2px 6px", borderRadius: 6, background: "rgba(99,102,241,0.2)", color: "#c7d2fe" }}>{tx.paymentMethod || "unknown"}</span>
                       <span style={{ fontSize: 11, padding: "2px 6px", borderRadius: 6, background: "rgba(255,255,255,0.07)", color: "#94a3b8" }}>{tx.source}</span>
                     </div>
                     <div style={{ display: "flex", gap: 6 }}>
@@ -1081,7 +1724,7 @@ function TransactionsPage({ transactions, categories, onAdd, onEdit, onDelete, o
                   <input type="checkbox" checked={selected.size === paged.length && paged.length > 0}
                     onChange={e => setSelected(e.target.checked ? new Set(paged.map(t => t.id)) : new Set())} />
                 </th>
-                {[["date", "Date"], ["type", "Type"], ["amount", "Amount"], ["category", "Category"], ["description", "Description"], ["merchant", "Merchant"], ["source", "Source"]].map(([key, label]) => (
+                {[["date", "Date"], ["type", "Type"], ["amount", "Amount"], ["category", "Category"], ["description", "Description"], ["merchant", "Merchant"], ["paymentMethod", "Pay Method"], ["source", "Source"]].map(([key, label]) => (
                   <th key={key} style={thStyle} onClick={() => toggleSort(key)}>
                     {label}<SortIcon col={key} />
                   </th>
@@ -1091,7 +1734,7 @@ function TransactionsPage({ transactions, categories, onAdd, onEdit, onDelete, o
             </thead>
             <tbody>
               {paged.length === 0 && (
-                <tr><td colSpan={9} style={{ ...tdStyle, textAlign: "center", padding: 40, color: "#475569" }}>
+                <tr><td colSpan={10} style={{ ...tdStyle, textAlign: "center", padding: 40, color: "#475569" }}>
                   No transactions found. Try adjusting filters.
                 </td></tr>
               )}
@@ -1110,6 +1753,7 @@ function TransactionsPage({ transactions, categories, onAdd, onEdit, onDelete, o
                     <td style={tdStyle}>{cat ? <CatBadge cat={cat} /> : tx.category}</td>
                     <td style={{ ...tdStyle, maxWidth: 220 }}><span style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", display: "block" }}>{tx.description}</span></td>
                     <td style={tdStyle}>{tx.merchant || "—"}</td>
+                    <td style={tdStyle}>{tx.paymentMethod || "unknown"}</td>
                     <td style={tdStyle}><span style={{ fontSize: 11, padding: "2px 6px", borderRadius: 6, background: "rgba(255,255,255,0.07)", color: "#94a3b8" }}>{tx.source}</span></td>
                     <td style={tdStyle}>
                       <div style={{ display: "flex", gap: 6 }}>
@@ -1151,7 +1795,7 @@ function TransactionsPage({ transactions, categories, onAdd, onEdit, onDelete, o
                 await onAdd(tx);
                 toast("Added!", "success");
               }
-            } catch {
+            } catch (err) {
               toast("Failed to save transaction", "error");
             }
           }}
@@ -1204,7 +1848,7 @@ function ImportPage({ categories, onImport, toast }) {
         return;
       }
       toast("Unsupported file type. Use PDF or TXT.", "error");
-    } catch {
+    } catch (err) {
       toast("Failed parsing PDF. Try paste text mode.", "error");
     } finally {
       setLoadingFile(false);
@@ -1230,8 +1874,8 @@ function ImportPage({ categories, onImport, toast }) {
       setRawText("");
       setParsedData(null);
       setEditableRows([]);
-    } catch {
-      toast("Import failed to persist to Supabase.", "error");
+    } catch (err) {
+      toast("Import failed: " + String(err.message || err), "error"); console.error(err);
     }
   };
 
@@ -1401,14 +2045,22 @@ function ImportPage({ categories, onImport, toast }) {
 // ============================================================
 // CATEGORIES PAGE
 // ============================================================
-function CategoriesPage({ categories, onAdd, toast }) {
+function CategoriesPage({ categories, onAdd, onEdit, toast }) {
   const vw = useViewport();
   const isMobile = vw < 640;
   const [showAdd, setShowAdd] = useState(false);
+  const [showEdit, setShowEdit] = useState(false);
+  const [editingCategoryId, setEditingCategoryId] = useState(null);
   const [form, setForm] = useState({ name: "", type: "expense", color: "#6366f1", icon: "📦" });
 
   const expCats = categories.filter(c => c.type === "expense");
   const incCats = categories.filter(c => c.type === "income");
+
+  const openEdit = (cat) => {
+    setEditingCategoryId(cat.id);
+    setForm({ name: cat.name, type: cat.type, color: cat.color, icon: cat.icon });
+    setShowEdit(true);
+  };
 
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 28 }}>
@@ -1417,8 +2069,8 @@ function CategoriesPage({ categories, onAdd, toast }) {
         <Btn onClick={() => setShowAdd(true)}>+ Add Category</Btn>
       </div>
 
-      <CategorySection cats={expCats} title="Expense Categories" />
-      <CategorySection cats={incCats} title="Income Categories" />
+      <CategorySection cats={expCats} title="Expense Categories" onEdit={openEdit} />
+      <CategorySection cats={incCats} title="Income Categories" onEdit={openEdit} />
 
       <Modal open={showAdd} onClose={() => setShowAdd(false)} title="Add Category" width={400}>
         <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
@@ -1437,7 +2089,40 @@ function CategoriesPage({ categories, onAdd, toast }) {
           </div>
           <div style={{ display: "flex", gap: 10, justifyContent: "flex-end" }}>
             <Btn variant="ghost" onClick={() => setShowAdd(false)}>Cancel</Btn>
-            <Btn onClick={() => { if (form.name) { onAdd(form); toast("Category added!", "success"); setShowAdd(false); } }}>Add</Btn>
+            <Btn onClick={() => {
+              if (!form.name.trim()) return;
+              onAdd(form);
+              toast("Category added!", "success");
+              setForm({ name: "", type: "expense", color: "#6366f1", icon: "📦" });
+              setShowAdd(false);
+            }}>Add</Btn>
+          </div>
+        </div>
+      </Modal>
+
+      <Modal open={showEdit} onClose={() => setShowEdit(false)} title="Edit Category" width={400}>
+        <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
+          <Input label="Name" value={form.name} onChange={e => setForm(p => ({ ...p, name: e.target.value }))} />
+          <Select label="Type" value={form.type} onChange={e => setForm(p => ({ ...p, type: e.target.value }))}>
+            <option value="expense">Expense</option>
+            <option value="income">Income</option>
+          </Select>
+          <div style={{ display: "grid", gridTemplateColumns: isMobile ? "1fr" : "1fr 1fr", gap: 12 }}>
+            <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
+              <label style={{ fontSize: 13, color: "#94a3b8" }}>Color</label>
+              <input type="color" value={form.color} onChange={e => setForm(p => ({ ...p, color: e.target.value }))}
+                style={{ width: "100%", height: 40, borderRadius: 8, border: "1px solid rgba(255,255,255,0.1)", background: "transparent", cursor: "pointer" }} />
+            </div>
+            <Input label="Icon (emoji)" value={form.icon} onChange={e => setForm(p => ({ ...p, icon: e.target.value }))} />
+          </div>
+          <div style={{ display: "flex", gap: 10, justifyContent: "flex-end" }}>
+            <Btn variant="ghost" onClick={() => setShowEdit(false)}>Cancel</Btn>
+            <Btn onClick={async () => {
+              if (!editingCategoryId || !form.name.trim()) return;
+              await onEdit(editingCategoryId, form);
+              toast("Category updated!", "success");
+              setShowEdit(false);
+            }}>Save</Btn>
           </div>
         </div>
       </Modal>
@@ -1453,12 +2138,39 @@ export default function App({ onLogout }) {
   const isMobile = vw < 640;
   const mobileNavBehavior = vw < 900;
   const store = useFinanceStore("admin");
+  const { assumptions: financialAssumptions, setAssumptions: setFinancialAssumptions } = useFinancialAssumptions();
   const [dateFilter, setDateFilter] = useState({ mode: "month", from: "", to: "" });
-  const filteredTransactions = useMemo(
-    () => store.transactions.filter(t => inDateRange(t.date, dateFilter.mode, dateFilter.from, dateFilter.to)),
-    [store.transactions, dateFilter],
+  const filteredTransactions = useMemo(() => getFilteredTransactions(store.transactions, dateFilter, store.categories), [
+    store.transactions,
+    store.categories,
+    dateFilter.mode,
+    dateFilter.from,
+    dateFilter.to,
+  ]);
+  const analytics = useMemo(
+    () => buildDashboardAnalytics(filteredTransactions, { ...financialAssumptions, activeRange: dateFilter.mode }),
+    [filteredTransactions, financialAssumptions, dateFilter.mode],
   );
-  const analytics = useAnalytics(filteredTransactions);
+  useEffect(() => {
+    if (!import.meta.env.DEV) return;
+    console.debug("[ff-debug]", {
+      activeRange: dateFilter.mode,
+      filteredTransactions: filteredTransactions.length,
+      minDate: analytics.minDate,
+      maxDate: analytics.maxDate,
+      observedDays: analytics.observedDays,
+      activeMonths: analytics.activeMonths,
+      calendarMonths: analytics.calendarMonths,
+    });
+  }, [
+    dateFilter.mode,
+    filteredTransactions.length,
+    analytics.minDate,
+    analytics.maxDate,
+    analytics.observedDays,
+    analytics.activeMonths,
+    analytics.calendarMonths,
+  ]);
   const { toasts, show: toast } = useToast();
   const [page, setPage] = useState("dashboard");
   const [headerVisible, setHeaderVisible] = useState(true);
@@ -1597,7 +2309,14 @@ export default function App({ onLogout }) {
         animation: "fadeUp .28s ease",
       }}>
         {page === "dashboard" && (
-          <DashboardPage categories={store.categories} analytics={analytics} dateFilter={dateFilter} setDateFilter={setDateFilter} />
+          <DashboardPage
+            categories={store.categories}
+            analytics={analytics}
+            dateFilter={dateFilter}
+            setDateFilter={setDateFilter}
+            financialAssumptions={financialAssumptions}
+            setFinancialAssumptions={setFinancialAssumptions}
+          />
         )}
         {page === "transactions" && (
           <TransactionsPage
@@ -1611,7 +2330,12 @@ export default function App({ onLogout }) {
           <ImportPage categories={store.categories} onImport={store.importTransactions} toast={toast} />
         )}
         {page === "categories" && (
-          <CategoriesPage categories={store.categories} onAdd={store.addCategory} toast={toast} />
+          <CategoriesPage
+            categories={store.categories}
+            onAdd={store.addCategory}
+            onEdit={store.updateCategory}
+            toast={toast}
+          />
         )}
       </main>
 
