@@ -153,6 +153,7 @@ export const financeRepository = {
       .eq('owner', owner)
       .order('date', { ascending: false })
       .order('created_at', { ascending: false })
+      .range(0, 4999)
     if (error) throw formatError(error)
     return (data ?? []).map(rowToTransaction)
   },

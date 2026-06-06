@@ -38,6 +38,9 @@ const DEFAULT_EXPENSE_CATEGORIES = [
   { id: "cash", name: "Cash Withdrawal", type: "expense", color: "#a78bfa", icon: "💵" },
   { id: "entertainment", name: "Entertainment", type: "expense", color: "#f59e0b", icon: "🎮" },
   { id: "education", name: "Education", type: "expense", color: "#06b6d4", icon: "📚" },
+  { id: "laundry", name: "Laundry", type: "expense", color: "#0ea5e9", icon: "🧺" },
+  { id: "travel", name: "Travel", type: "expense", color: "#f472b6", icon: "✈️" },
+  { id: "housing", name: "Housing & Rent", type: "expense", color: "#78716c", icon: "🏠" },
   { id: "other_exp", name: "Other", type: "expense", color: "#6b7280", icon: "📦" },
 ];
 const DEFAULT_INCOME_CATEGORIES = [
@@ -170,11 +173,37 @@ function monthLabel(key) {
   return new Date(+y, +m - 1, 1).toLocaleDateString("id-ID", { month: "short", year: "2-digit" });
 }
 
+// ============================================================
+// PAYMENT METHOD DISPLAY LABELS
+// ============================================================
+const PAYMENT_METHOD_LABELS = {
+  bank_transfer: "Bank Transfer",
+  qris: "QRIS",
+  debit_card: "Kartu Debit",
+  credit_card: "Kartu Kredit",
+  cash: "Tunai",
+  atm_withdrawal: "Tarik Tunai ATM",
+  cash_deposit: "Setor Tunai",
+  marketplace: "Marketplace",
+  va_transfer: "Virtual Account",
+  e_wallet: "E-Wallet",
+  auto_debit: "Auto Debit",
+  e_money: "E-Money",
+  online_banking: "Online Banking",
+  gopay: "GoPay",
+  ovo: "OVO",
+  unknown: "Lainnya",
+};
+
+function paymentLabel(method) {
+  return PAYMENT_METHOD_LABELS[method] || method || "—";
+}
+
 function ChartTooltip({ active, payload, label }) {
   if (!active || !payload?.length) return null;
   return (
-    <div style={{ background: "#1e293b", border: "1px solid rgba(255,255,255,0.1)", borderRadius: 10, padding: "10px 14px", fontSize: 13 }}>
-      <div style={{ color: "#94a3b8", marginBottom: 6 }}>{label}</div>
+    <div style={{ background: "var(--tooltip-bg, #1e293b)", border: "1px solid var(--tooltip-border, rgba(255,255,255,0.1))", borderRadius: 10, padding: "10px 14px", fontSize: 13, boxShadow: "0 8px 24px rgba(0,0,0,0.3)" }}>
+      <div style={{ color: "var(--tooltip-text, #94a3b8)", marginBottom: 6 }}>{label}</div>
       {payload.map(p => (
         <div key={p.name} style={{ color: p.color, fontWeight: 600 }}>
           {p.name}: {formatIDR(p.value)}
@@ -940,8 +969,7 @@ function buildDashboardAnalytics(transactions, options = {}) {
     .forEach((t) => { catBreakdown[t.category] = (catBreakdown[t.category] || 0) + t.amount; });
   const pieData = Object.entries(catBreakdown)
     .map(([id, value]) => ({ id, value }))
-    .sort((a, b) => b.value - a.value)
-    .slice(0, 8);
+    .sort((a, b) => b.value - a.value);
 
   const freedom = calculateFinancialFreedom({
     transactions,
@@ -996,8 +1024,15 @@ function useToast() {
 }
 
 function ToastContainer({ toasts }) {
+  const isMobile = typeof window !== "undefined" && window.innerWidth < 640;
   return (
-    <div style={{ position: "fixed", bottom: 24, right: 24, zIndex: 9999, display: "flex", flexDirection: "column", gap: 8 }}>
+    <div style={{
+      position: "fixed", zIndex: 9999, display: "flex", flexDirection: "column", gap: 8,
+      ...(isMobile
+        ? { top: 16, left: 16, right: 16 }
+        : { bottom: 24, right: 24 }
+      ),
+    }}>
       {toasts.map(t => (
         <div key={t.id} style={{
           padding: "12px 20px", borderRadius: 12, fontSize: 14, fontWeight: 500,
@@ -1056,22 +1091,75 @@ function CatBadge({ cat, size = "sm" }) {
   );
 }
 
-// Modal
+// Modal — accessible with Escape key, focus trap, ARIA
 function Modal({ open, onClose, title, children, width = 560 }) {
+  const dialogRef = useRef(null);
+  const titleId = useRef(`modal-title-${Math.random().toString(36).slice(2, 7)}`);
+
+  useEffect(() => {
+    if (!open) return;
+    const prev = document.activeElement;
+    const el = dialogRef.current;
+    if (el) {
+      const focusable = el.querySelectorAll('button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])');
+      if (focusable.length) focusable[0].focus();
+    }
+    const handleKey = (e) => {
+      if (e.key === "Escape") { onClose(); return; }
+      if (e.key === "Tab" && el) {
+        const focusable = el.querySelectorAll('button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])');
+        if (!focusable.length) return;
+        const first = focusable[0], last = focusable[focusable.length - 1];
+        if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+        else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+      }
+    };
+    document.addEventListener("keydown", handleKey);
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.removeEventListener("keydown", handleKey);
+      document.body.style.overflow = "";
+      if (prev && typeof prev.focus === "function") prev.focus();
+    };
+  }, [open, onClose]);
+
   if (!open) return null;
   return (
-    <div style={{
-      position: "fixed", inset: 0, background: "rgba(0,0,0,0.7)", zIndex: 1000,
-      display: "flex", alignItems: "center", justifyContent: "center", padding: 16,
-    }} onClick={onClose}>
-      <div style={{
-        background: "#0f172a", border: "1px solid rgba(255,255,255,0.1)", borderRadius: 20,
-        padding: "clamp(16px, 2.5vw, 28px)", width: "100%", maxWidth: width, maxHeight: "90vh", overflowY: "auto",
-        boxShadow: "0 24px 64px rgba(0,0,0,0.6)",
-      }} onClick={e => e.stopPropagation()}>
+    <div
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby={titleId.current}
+      style={{
+        position: "fixed", inset: 0, background: "rgba(0,0,0,0.7)", zIndex: 1000,
+        display: "flex", alignItems: "center", justifyContent: "center", padding: 16,
+        animation: "fadeUp .2s ease",
+      }}
+      onClick={onClose}
+    >
+      <div
+        ref={dialogRef}
+        style={{
+          background: "#0f172a", border: "1px solid rgba(255,255,255,0.1)", borderRadius: 20,
+          padding: "clamp(16px, 2.5vw, 28px)", width: "100%", maxWidth: width, maxHeight: "90vh", overflowY: "auto",
+          boxShadow: "0 24px 64px rgba(0,0,0,0.6)",
+          animation: "modalSlideIn .25s ease",
+        }}
+        onClick={e => e.stopPropagation()}
+      >
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 24 }}>
-          <h2 style={{ margin: 0, fontSize: 18, fontWeight: 700, color: "#f1f5f9" }}>{title}</h2>
-          <button onClick={onClose} style={{ background: "none", border: "none", color: "#64748b", cursor: "pointer", fontSize: 22, lineHeight: 1 }}>×</button>
+          <h2 id={titleId.current} style={{ margin: 0, fontSize: 18, fontWeight: 700, color: "#f1f5f9" }}>{title}</h2>
+          <button
+            onClick={onClose}
+            aria-label="Close dialog"
+            style={{
+              background: "rgba(255,255,255,0.06)", border: "1px solid rgba(255,255,255,0.1)",
+              color: "#94a3b8", cursor: "pointer", fontSize: 16, lineHeight: 1,
+              width: 32, height: 32, borderRadius: 8, display: "flex", alignItems: "center", justifyContent: "center",
+              transition: "background 0.15s, color 0.15s",
+            }}
+            onMouseEnter={e => { e.currentTarget.style.background = "rgba(239,68,68,0.15)"; e.currentTarget.style.color = "#fca5a5"; }}
+            onMouseLeave={e => { e.currentTarget.style.background = "rgba(255,255,255,0.06)"; e.currentTarget.style.color = "#94a3b8"; }}
+          >✕</button>
         </div>
         {children}
       </div>
@@ -1110,7 +1198,7 @@ function Select({ label, children, ...props }) {
   );
 }
 
-function Btn({ children, variant = "primary", ...props }) {
+function Btn({ children, variant = "primary", className = "", ...props }) {
   const styles = {
     primary: { background: "#6366f1", color: "#fff" },
     ghost: { background: "rgba(255,255,255,0.06)", color: "#cbd5e1" },
@@ -1118,15 +1206,12 @@ function Btn({ children, variant = "primary", ...props }) {
     success: { background: "#22c55e", color: "#fff" },
   };
   return (
-    <button {...props} style={{
+    <button {...props} className={`btn-base ${className}`} style={{
       ...styles[variant], border: "none", borderRadius: 10, padding: "10px 20px",
       fontSize: 14, fontWeight: 600, cursor: "pointer", fontFamily: "inherit",
       display: "inline-flex", alignItems: "center", gap: 6,
-      transition: "opacity 0.15s", ...(props.style || {}),
-    }}
-      onMouseEnter={e => e.currentTarget.style.opacity = "0.85"}
-      onMouseLeave={e => e.currentTarget.style.opacity = "1"}
-    >
+      ...(props.style || {}),
+    }}>
       {children}
     </button>
   );
@@ -1204,7 +1289,9 @@ function TransactionForm({ categories, onSave, initial = {}, onClose }) {
         <Input label="Merchant" placeholder="e.g. Alfamart" value={form.merchant} onChange={e => set("merchant", e.target.value)} />
         <Select label="Payment Method" value={form.paymentMethod} onChange={e => set("paymentMethod", e.target.value)}>
           <option value="">Select...</option>
-          {PAYMENT_METHODS.map((m) => <option key={m.value} value={m.value}>{m.label}</option>)}
+          {Object.entries(PAYMENT_METHOD_LABELS).filter(([k]) => k !== "unknown").map(([value, label]) => (
+            <option key={value} value={value}>{label}</option>
+          ))}
         </Select>
       </div>
       <Input label="Notes (optional)" placeholder="Additional notes..." value={form.notes} onChange={e => set("notes", e.target.value)} />
@@ -1219,27 +1306,114 @@ function TransactionForm({ categories, onSave, initial = {}, onClose }) {
 }
 
 // ============================================================
+// HELPER COMPONENTS
+// ============================================================
+
+// Expandable section for progressive disclosure
+function ExpandableSection({ title, children, defaultOpen = false }) {
+  const [open, setOpen] = useState(defaultOpen);
+  return (
+    <div style={{ marginTop: 10, border: "1px solid rgba(255,255,255,0.06)", borderRadius: 10, overflow: "hidden" }}>
+      <button
+        onClick={() => setOpen(p => !p)}
+        aria-expanded={open}
+        style={{
+          width: "100%", display: "flex", alignItems: "center", justifyContent: "space-between",
+          padding: "10px 14px", background: "rgba(255,255,255,0.03)", border: "none",
+          color: "#cbd5e1", fontSize: 13, fontWeight: 600, cursor: "pointer", fontFamily: "inherit",
+          transition: "background 0.15s",
+        }}
+        onMouseEnter={e => e.currentTarget.style.background = "rgba(255,255,255,0.06)"}
+        onMouseLeave={e => e.currentTarget.style.background = "rgba(255,255,255,0.03)"}
+      >
+        <span>{title}</span>
+        <span style={{ transition: "transform 0.2s", transform: open ? "rotate(180deg)" : "rotate(0)", fontSize: 11 }}>▼</span>
+      </button>
+      {open && (
+        <div style={{ padding: "12px 14px", animation: "fadeUp 0.15s ease" }}>
+          {children}
+        </div>
+      )}
+    </div>
+  );
+}
+
+// Mini stat for expandable sections
+function MiniStat({ label, value, color = "#e2e8f0" }) {
+  return (
+    <div style={{ fontSize: 12, color: "#94a3b8" }}>
+      {label}
+      <div style={{ color, fontSize: 13, fontWeight: 700, marginTop: 2 }}>{value}</div>
+    </div>
+  );
+}
+
+// Confirm dialog
+function ConfirmDialog({ open, onClose, onConfirm, title, message }) {
+  return (
+    <Modal open={open} onClose={onClose} title={title || "Confirm"} width={400}>
+      <p style={{ color: "#94a3b8", fontSize: 14, lineHeight: 1.6, marginBottom: 20 }}>{message}</p>
+      <div style={{ display: "flex", gap: 10, justifyContent: "flex-end" }}>
+        <Btn variant="ghost" onClick={onClose}>Cancel</Btn>
+        <Btn variant="danger" onClick={() => { onConfirm(); onClose(); }}>Delete</Btn>
+      </div>
+    </Modal>
+  );
+}
+
+// ============================================================
 // DASHBOARD PAGE
 // ============================================================
-function DashboardPage({ categories, analytics, dateFilter, setDateFilter, financialAssumptions, setFinancialAssumptions }) {
+function DashboardPage({ categories, analytics, dateFilter, setDateFilter, financialAssumptions, setFinancialAssumptions, onNavigate }) {
   const vw = useViewport();
   const isMobile = vw < 640;
   const isTablet = vw < 1024;
   const usdIdrMarketData = useUsdIdrRate();
-  const [manualAssetInput, setManualAssetInput] = useState(
-    financialAssumptions.currentInvestableAssetConfigured && Number.isFinite(financialAssumptions.currentInvestableAsset)
-      ? String(financialAssumptions.currentInvestableAsset)
-      : "",
-  );
+
+  // Net worth input — per filter mode
+  const assetStorageKey = useMemo(() => {
+    if (dateFilter.mode === "custom") return `fintrack_asset_custom_${dateFilter.from || ""}_${dateFilter.to || ""}`;
+    return `fintrack_asset_${dateFilter.mode}`;
+  }, [dateFilter.mode, dateFilter.from, dateFilter.to]);
+
+  const [manualAssetInput, setManualAssetInput] = useState(() => {
+    if (financialAssumptions.currentInvestableAssetConfigured && Number.isFinite(financialAssumptions.currentInvestableAsset)) {
+      return String(financialAssumptions.currentInvestableAsset);
+    }
+    try {
+      const stored = localStorage.getItem(assetStorageKey);
+      return stored && Number.isFinite(Number(stored)) ? stored : "";
+    } catch { return ""; }
+  });
+
+  // Reload input when filter mode changes
+  useEffect(() => {
+    try {
+      const stored = localStorage.getItem(assetStorageKey);
+      if (stored && Number.isFinite(Number(stored))) {
+        setManualAssetInput(stored);
+        setFinancialAssumptions(prev => ({
+          ...prev,
+          currentInvestableAssetConfigured: true,
+          currentInvestableAsset: Number(stored),
+        }));
+      } else {
+        setManualAssetInput("");
+        setFinancialAssumptions(prev => ({
+          ...prev,
+          currentInvestableAssetConfigured: false,
+          currentInvestableAsset: null,
+        }));
+      }
+    } catch {
+      setManualAssetInput("");
+    }
+  }, [assetStorageKey]);
+
   const freedom = useMemo(
     () => formatFinancialFreedomData(analytics, usdIdrMarketData),
     [analytics, usdIdrMarketData],
   );
-  useEffect(() => {
-    if (financialAssumptions.currentInvestableAssetConfigured && Number.isFinite(financialAssumptions.currentInvestableAsset)) {
-      setManualAssetInput(String(financialAssumptions.currentInvestableAsset));
-    }
-  }, [financialAssumptions.currentInvestableAssetConfigured, financialAssumptions.currentInvestableAsset]);
   const applyManualAsset = () => {
     const v = Number(manualAssetInput);
     if (!Number.isFinite(v) || v < 0) return;
@@ -1248,6 +1422,17 @@ function DashboardPage({ categories, analytics, dateFilter, setDateFilter, finan
       currentInvestableAssetConfigured: true,
       currentInvestableAsset: v,
     }));
+    try { localStorage.setItem(assetStorageKey, String(v)); } catch {}
+  };
+
+  const clearManualAsset = () => {
+    setManualAssetInput("");
+    setFinancialAssumptions((prev) => ({
+      ...prev,
+      currentInvestableAssetConfigured: false,
+      currentInvestableAsset: null,
+    }));
+    try { localStorage.removeItem(assetStorageKey); } catch {}
   };
   const getCat = id => categories.find(c => c.id === id);
   const COLORS = categories.map(c => c.color);
@@ -1324,8 +1509,8 @@ function DashboardPage({ categories, analytics, dateFilter, setDateFilter, finan
               </PieChart>
             </ResponsiveContainer>
             </div>
-            <div style={{ flex: 1, display: "flex", flexDirection: "column", gap: 6 }}>
-              {analytics.pieData.slice(0, 6).map(entry => {
+            <div style={{ flex: 1, display: "flex", flexDirection: "column", gap: 6, maxHeight: 200, overflowY: "auto" }}>
+              {analytics.pieData.map(entry => {
                 const cat = getCat(entry.id);
                 return (
                   <div key={entry.id} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", fontSize: 12 }}>
@@ -1353,191 +1538,203 @@ function DashboardPage({ categories, analytics, dateFilter, setDateFilter, finan
         </ResponsiveContainer>
       </div>
 
-      {/* Financial Freedom card */}
+      {/* Financial Freedom card — Progressive Disclosure */}
       <div style={{ background: "rgba(99,102,241,0.08)", border: "1px solid rgba(99,102,241,0.24)", borderRadius: 16, padding: 20 }}>
-        <h3 style={{ margin: "0 0 8px", fontSize: 15, color: "#cbd5e1", fontWeight: 700 }}>
-          {freedom.reliability === "low" ? "Projected Financial Freedom Target" : "Financial Freedom Target"}
-        </h3>
-        {freedom.lowDataWarning && (
-          <div style={{ marginBottom: 10, fontSize: 12, color: "#f59e0b", fontWeight: 600 }}>
-            {freedom.lowDataWarning}
+        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", marginBottom: 12 }}>
+          <div>
+            <h3 style={{ margin: 0, fontSize: 16, color: "#e0e7ff", fontWeight: 700, display: "flex", alignItems: "center", gap: 8 }}>
+              🎯 {freedom.reliability === "low" ? "Projected Financial Freedom Target" : "Financial Freedom Target"}
+            </h3>
+            {freedom.lowDataWarning && (
+              <div style={{ marginTop: 6, fontSize: 12, color: "#f59e0b", fontWeight: 600, display: "flex", alignItems: "center", gap: 4 }}>
+                ⚠️ {freedom.lowDataWarning}
+              </div>
+            )}
           </div>
-        )}
+          <span style={{
+            padding: "4px 10px", borderRadius: 99, fontSize: 11, fontWeight: 700,
+            background: freedom.reliability === "high" ? "rgba(34,197,94,0.15)" : freedom.reliability === "medium" ? "rgba(245,158,11,0.15)" : "rgba(249,115,22,0.15)",
+            color: freedom.reliability === "high" ? "#86efac" : freedom.reliability === "medium" ? "#fcd34d" : "#fb923c",
+            border: `1px solid ${freedom.reliability === "high" ? "rgba(34,197,94,0.3)" : freedom.reliability === "medium" ? "rgba(245,158,11,0.3)" : "rgba(249,115,22,0.3)"}`,
+          }}>{freedom.reliabilityLabel}</span>
+        </div>
+
         {freedom.hasExpenseData ? (
-          <div style={{ display: "grid", gap: 4, marginBottom: 10 }}>
-            <div style={{ fontSize: 22, fontWeight: 800, color: "#a5b4fc", letterSpacing: "-0.02em" }}>
-              {formatIDR(freedom.baseFreedomTarget)}
-            </div>
-            <div style={{ fontSize: 13, color: "#cbd5e1" }}>
-              Inflation-adjusted: <strong>{formatIDR(freedom.inflationAdjustedTarget)}</strong>
-            </div>
-            <div style={{ fontSize: 12, color: "#94a3b8" }}>
-              USD equivalent: {freedom.marketDataStatus === "ok" ? formatUSD(freedom.targetInUsd) : "USD/IDR unavailable"}
-            </div>
-          </div>
-        ) : (
-          <div style={{ fontSize: 14, color: "#94a3b8", marginBottom: 8 }}>
-            No expense data in active filter or active month = 0. Target unavailable.
-          </div>
-        )}
-        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(180px, 1fr))", gap: 10 }}>
-          <div style={{ fontSize: 12, color: "#94a3b8" }}>
-            Avg Monthly Expense
-            <div style={{ color: "#e2e8f0", fontSize: 14, fontWeight: 700 }}>{formatIDR(freedom.avgMonthlyExpense)}</div>
-          </div>
-          <div style={{ fontSize: 12, color: "#94a3b8" }}>
-            Annual Expense (Estimate)
-            <div style={{ color: "#e2e8f0", fontSize: 14, fontWeight: 700 }}>{formatIDR(freedom.annualExpense)}</div>
-          </div>
-          <div style={{ fontSize: 12, color: "#94a3b8" }}>
-            Inflation Rate
-            <div style={{ color: "#e2e8f0", fontSize: 14, fontWeight: 700 }}>{formatPercent(freedom.inflationRate)}</div>
-          </div>
-          <div style={{ fontSize: 12, color: "#94a3b8" }}>
-            Withdrawal Rule
-            <div style={{ color: "#e2e8f0", fontSize: 14, fontWeight: 700 }}>{`${formatPercent(freedom.withdrawalRate, 2)} (25x)`}</div>
-          </div>
-          <div style={{ fontSize: 12, color: "#94a3b8" }}>
-            USD/IDR Rate
-            <div style={{ color: "#e2e8f0", fontSize: 14, fontWeight: 700 }}>
-              {freedom.marketDataStatus === "ok" ? freedom.usdIdrRate.toLocaleString("id-ID", { maximumFractionDigits: 2 }) : "USD/IDR unavailable"}
-            </div>
-            {freedom.marketDataStatus === "ok" && (
-              <>
-                <div style={{ fontSize: 11, color: "#64748b" }}>
-                  Source: {freedom.usdIdrSource} · quality: {freedom.fxSourceQuality}
+          <>
+            {/* Hero numbers — most important info first */}
+            <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(200px, 1fr))", gap: 12, marginBottom: 16, padding: "16px 0", borderBottom: "1px solid rgba(255,255,255,0.06)" }}>
+              <div>
+                <div style={{ fontSize: 12, color: "#94a3b8", marginBottom: 4 }}>Freedom Target (Inflation-adjusted)</div>
+                <div style={{ fontSize: 26, fontWeight: 800, color: "#a5b4fc", letterSpacing: "-0.02em" }}>
+                  {formatIDR(freedom.inflationAdjustedTarget)}
                 </div>
-                {freedom.usdIdrSource === "coingecko-usdc" && <div style={{ fontSize: 11, color: "#64748b" }}>Proxy FX via USDC/IDR</div>}
-              </>
-            )}
-            {freedom.marketDataStatus !== "ok" && freedom.usdIdrError && (
-              <div style={{ fontSize: 11, color: "#64748b" }}>
-                reason: {freedom.usdIdrError}
+                <div style={{ fontSize: 12, color: "#64748b", marginTop: 2 }}>
+                  Base: {formatIDR(freedom.baseFreedomTarget)} · USD: {freedom.marketDataStatus === "ok" ? formatUSD(freedom.targetInUsd) : "N/A"}
+                </div>
+              </div>
+              <div>
+                <div style={{ fontSize: 12, color: "#94a3b8", marginBottom: 4 }}>Monthly Expense (Avg)</div>
+                <div style={{ fontSize: 22, fontWeight: 700, color: "#e2e8f0" }}>{formatIDR(freedom.avgMonthlyExpense)}</div>
+                <div style={{ fontSize: 12, color: "#64748b", marginTop: 2 }}>Annual: {formatIDR(freedom.annualExpense)}</div>
+              </div>
+              <div>
+                <div style={{ fontSize: 12, color: "#94a3b8", marginBottom: 4 }}>Sustainability</div>
+                <div style={{ fontSize: 18, fontWeight: 700, color: freedom.isWithdrawalSafe ? "#22c55e" : "#ef4444", display: "flex", alignItems: "center", gap: 6 }}>
+                  {freedom.isWithdrawalSafe ? "✓" : "✗"} {freedom.sustainabilityLabel}
+                </div>
+                <div style={{ fontSize: 12, color: "#64748b", marginTop: 2 }}>
+                  Margin: {formatPercent(freedom.sustainabilityMargin)}
+                </div>
+              </div>
+            </div>
+
+            {/* Progress section */}
+            {freedom.progressSource !== "unavailable" && freedom.inflationAdjustedTarget != null && (
+              <div style={{ marginBottom: 16 }}>
+                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 6 }}>
+                  <span style={{ fontSize: 13, color: "#cbd5e1", fontWeight: 600 }}>
+                    {freedom.progressSource === "estimated-net-cashflow" ? "Estimated Progress" : "Progress"}
+                  </span>
+                  <span style={{ fontSize: 13, color: "#a5b4fc", fontWeight: 700 }}>{freedom.progressPercent.toFixed(1)}%</span>
+                </div>
+                <div style={{ height: 8, background: "rgba(255,255,255,0.06)", borderRadius: 99, overflow: "hidden" }}>
+                  <div style={{
+                    height: "100%", borderRadius: 99, transition: "width 0.5s ease",
+                    width: `${Math.min(freedom.progressPercent, 100)}%`,
+                    background: freedom.progressPercent >= 100
+                      ? "linear-gradient(90deg, #22c55e, #86efac)"
+                      : "linear-gradient(90deg, #6366f1, #a78bfa)",
+                  }} />
+                </div>
+                <div style={{ display: "flex", justifyContent: "space-between", marginTop: 4, fontSize: 11, color: "#64748b" }}>
+                  <span>{formatIDR(freedom.progressAsset)}</span>
+                  <span>{formatIDR(freedom.inflationAdjustedTarget)}</span>
+                </div>
               </div>
             )}
-          </div>
-          <div style={{ fontSize: 12, color: "#94a3b8" }}>
-            Expected Return / APY
-            <div style={{ color: "#e2e8f0", fontSize: 14, fontWeight: 700 }}>{formatPercent(freedom.expectedReturnRate)}</div>
-          </div>
-          <div style={{ fontSize: 12, color: "#94a3b8" }}>
-            Real Net Return
-            <div style={{ color: freedom.realNetReturn > 0 ? "#22c55e" : "#ef4444", fontSize: 14, fontWeight: 700 }}>
-              {formatPercent(freedom.realNetReturn)}
-            </div>
-          </div>
-          <div style={{ fontSize: 12, color: "#94a3b8" }}>
-            Reliability
-            <div style={{ color: freedom.reliability === "high" ? "#22c55e" : freedom.reliability === "medium" ? "#f59e0b" : "#f97316", fontSize: 14, fontWeight: 700 }}>
-              {freedom.reliabilityLabel}
-            </div>
-          </div>
-          <div style={{ fontSize: 12, color: "#94a3b8" }}>
-            Return Risk
-            <div style={{ color: freedom.volatilityRisk === "High" ? "#f97316" : freedom.volatilityRisk === "Medium" ? "#f59e0b" : "#22c55e", fontSize: 14, fontWeight: 700 }}>
-              {freedom.volatilityRisk}
-            </div>
-          </div>
-          <div style={{ fontSize: 12, color: "#94a3b8" }}>
-            Sustainability
-            <div style={{ color: freedom.isWithdrawalSafe ? "#22c55e" : "#ef4444", fontSize: 14, fontWeight: 700 }}>
-              {freedom.sustainabilityLabel}
-            </div>
-          </div>
-        </div>
-        <div style={{ marginTop: 10, borderTop: "1px solid rgba(255,255,255,0.08)", paddingTop: 10, display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(180px, 1fr))", gap: 10 }}>
-          <div style={{ fontSize: 12, color: "#94a3b8" }}>
-            Tax/Fee Drag
-            <div style={{ color: "#e2e8f0", fontSize: 14, fontWeight: 700 }}>
-              {formatPercent(freedom.taxAndFeeDrag)} {freedom.taxAndFeeDrag === DEFAULT_FINANCIAL_ASSUMPTIONS.taxAndFeeDrag ? "(default)" : "(custom)"}
-            </div>
-          </div>
-          <div style={{ fontSize: 12, color: "#94a3b8" }}>
-            Net Return
-            <div style={{ color: "#e2e8f0", fontSize: 14, fontWeight: 700 }}>{formatPercent(freedom.netReturn)}</div>
-          </div>
-          <div style={{ fontSize: 12, color: "#94a3b8" }}>
-            Sustainability Margin
-            <div style={{ color: freedom.sustainabilityMargin >= 0 ? "#22c55e" : "#ef4444", fontSize: 14, fontWeight: 700 }}>
-              {formatPercent(freedom.sustainabilityMargin)}
-            </div>
-          </div>
-          <div style={{ fontSize: 12, color: "#94a3b8" }}>
-            Monthly Passive Income @ SWR
-            <div style={{ color: "#e2e8f0", fontSize: 14, fontWeight: 700 }}>
-              {freedom.monthlyPassiveIncome != null ? formatIDR(freedom.monthlyPassiveIncome) : "N/A"}
-            </div>
-          </div>
-          <div style={{ fontSize: 12, color: "#94a3b8" }}>
-            Emergency Buffer Needed
-            <div style={{ color: "#e2e8f0", fontSize: 14, fontWeight: 700 }}>
-              {freedom.emergencyBuffer != null ? `${formatIDR(freedom.emergencyBuffer)} (${freedom.emergencyBufferMonths} months)` : "N/A"}
-            </div>
-          </div>
-          {freedom.progressSource === "unavailable" && (
-            <div style={{ fontSize: 12, color: "#94a3b8" }}>
-              Progress
-              <div style={{ color: "#e2e8f0", fontSize: 14, fontWeight: 700 }}>Set current asset to calculate progress</div>
-              <div style={{ display: "flex", gap: 8, marginTop: 6 }}>
-                <input
-                  type="number"
-                  placeholder="Current investable asset (IDR)"
-                  value={manualAssetInput}
-                  onChange={(e) => setManualAssetInput(e.target.value)}
-                  style={{ background: "rgba(255,255,255,0.05)", border: "1px solid rgba(255,255,255,0.1)", borderRadius: 8, padding: "6px 10px", color: "#f1f5f9", fontSize: 12, width: "100%" }}
-                />
-                <Btn style={{ padding: "6px 10px" }} onClick={applyManualAsset}>Set</Btn>
+
+            {freedom.progressSource === "unavailable" && (
+              <div style={{ marginBottom: 16, padding: "12px 14px", background: "rgba(255,255,255,0.03)", borderRadius: 10, border: "1px solid rgba(255,255,255,0.06)" }}>
+                <div style={{ fontSize: 13, color: "#94a3b8", marginBottom: 8 }}>Set current net worth / investable asset <strong style={{ color: "#a5b4fc" }}>({rangeLabel})</strong></div>
+                <div style={{ display: "flex", gap: 8 }}>
+                  <input
+                    type="number"
+                    placeholder="Current investable asset (IDR)"
+                    value={manualAssetInput}
+                    onChange={(e) => setManualAssetInput(e.target.value)}
+                    style={{ flex: 1, background: "rgba(255,255,255,0.05)", border: "1px solid rgba(255,255,255,0.1)", borderRadius: 8, padding: "8px 12px", color: "#f1f5f9", fontSize: 13 }}
+                  />
+                  <Btn style={{ padding: "8px 16px" }} onClick={applyManualAsset}>Set</Btn>
+                </div>
               </div>
-            </div>
-          )}
-          {freedom.progressSource !== "unavailable" && freedom.inflationAdjustedTarget != null && (
-            <div style={{ fontSize: 12, color: "#94a3b8" }}>
-              {freedom.progressSource === "estimated-net-cashflow" ? "Estimated Progress" : "Progress"}
-              <div style={{ color: "#e2e8f0", fontSize: 14, fontWeight: 700 }}>
-                {formatIDR(freedom.progressAsset)} / {formatIDR(freedom.inflationAdjustedTarget)}
+            )}
+
+            {freedom.progressSource !== "unavailable" && (
+              <div style={{ marginBottom: 16, padding: "12px 14px", background: "rgba(255,255,255,0.03)", borderRadius: 10, border: "1px solid rgba(255,255,255,0.06)" }}>
+                <div style={{ fontSize: 13, color: "#94a3b8", marginBottom: 8, display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+                  <span>Update net worth <strong style={{ color: "#a5b4fc" }}>({rangeLabel})</strong></span>
+                  <button onClick={clearManualAsset} style={{ background: "none", border: "none", color: "#64748b", fontSize: 11, cursor: "pointer", fontFamily: "inherit", textDecoration: "underline" }}>Reset</button>
+                </div>
+                <div style={{ display: "flex", gap: 8 }}>
+                  <input
+                    type="number"
+                    placeholder="Current investable asset (IDR)"
+                    value={manualAssetInput}
+                    onChange={(e) => setManualAssetInput(e.target.value)}
+                    style={{ flex: 1, background: "rgba(255,255,255,0.05)", border: "1px solid rgba(255,255,255,0.1)", borderRadius: 8, padding: "8px 12px", color: "#f1f5f9", fontSize: 13 }}
+                  />
+                  <Btn style={{ padding: "8px 16px" }} onClick={applyManualAsset}>Update</Btn>
+                </div>
               </div>
-              <div style={{ color: "#64748b", fontSize: 11 }}>
-                {`${freedom.progressPercent.toFixed(1)}%`}
+            )}
+
+            {/* Expandable details */}
+            <ExpandableSection title="📊 Assumptions & Returns" defaultOpen={false}>
+              <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(160px, 1fr))", gap: 10 }}>
+                <MiniStat label="Withdrawal Rule" value={`${formatPercent(freedom.withdrawalRate, 2)} (25x)`} />
+                <MiniStat label="Inflation Rate" value={formatPercent(freedom.inflationRate)} />
+                <MiniStat label="Expected Return" value={formatPercent(freedom.expectedReturnRate)} />
+                <MiniStat label="Tax/Fee Drag" value={`${formatPercent(freedom.taxAndFeeDrag)} ${freedom.taxAndFeeDrag === DEFAULT_FINANCIAL_ASSUMPTIONS.taxAndFeeDrag ? "(default)" : "(custom)"}`} />
+                <MiniStat label="Net Return" value={formatPercent(freedom.netReturn)} />
+                <MiniStat label="Real Net Return" value={formatPercent(freedom.realNetReturn)} color={freedom.realNetReturn > 0 ? "#22c55e" : "#ef4444"} />
+                <MiniStat label="Return Risk" value={freedom.volatilityRisk} color={freedom.volatilityRisk === "High" ? "#f97316" : freedom.volatilityRisk === "Medium" ? "#f59e0b" : "#22c55e"} />
+                <MiniStat label="Monthly Passive Income" value={freedom.monthlyPassiveIncome != null ? formatIDR(freedom.monthlyPassiveIncome) : "N/A"} />
+                <MiniStat label="Emergency Buffer" value={freedom.emergencyBuffer != null ? `${formatIDR(freedom.emergencyBuffer)} (${freedom.emergencyBufferMonths}mo)` : "N/A"} />
+                {Number.isFinite(freedom.targetYears) && freedom.requiredMonthlyInvestment != null && (
+                  <MiniStat label={`Monthly Investment (${freedom.targetYears}yr)`} value={formatIDR(freedom.requiredMonthlyInvestment)} color="#a5b4fc" />
+                )}
               </div>
-              <div style={{ color: "#64748b", fontSize: 11 }}>
-                Source: {freedom.progressSource === "manual" ? "manual asset" : "all-time net cashflow estimate"}
+            </ExpandableSection>
+
+            <ExpandableSection title="🌐 Market Data" defaultOpen={false}>
+              <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(160px, 1fr))", gap: 10 }}>
+                <MiniStat label="USD/IDR Rate" value={freedom.marketDataStatus === "ok" ? freedom.usdIdrRate.toLocaleString("id-ID", { maximumFractionDigits: 2 }) : "Unavailable"} />
+                <MiniStat label="FX Source" value={freedom.marketDataStatus === "ok" ? `${freedom.usdIdrSource} (${freedom.fxSourceQuality})` : "N/A"} />
+                <MiniStat label="Last Updated" value={freedom.updatedAt ? new Date(freedom.updatedAt).toLocaleString("id-ID") : "N/A"} />
+                <MiniStat label="Cache TTL" value={`${freedom.ttlSeconds}s ${freedom.usdIdrStale ? "(stale)" : ""}`} />
               </div>
+            </ExpandableSection>
+
+            {(freedom.zeroTaxFeeWarning || freedom.netReturnWeakWarning || freedom.sustainabilityWeakWarning) && (
+              <div style={{ marginTop: 8, padding: "8px 12px", background: "rgba(245,158,11,0.08)", borderRadius: 8, border: "1px solid rgba(245,158,11,0.2)", fontSize: 12, color: "#fcd34d", display: "flex", flexDirection: "column", gap: 2 }}>
+                {freedom.zeroTaxFeeWarning && <div>⚠️ {freedom.zeroTaxFeeWarning}</div>}
+                {freedom.netReturnWeakWarning && <div>⚠️ {freedom.netReturnWeakWarning}</div>}
+                {freedom.sustainabilityWeakWarning && <div>⚠️ {freedom.sustainabilityWeakWarning}</div>}
+              </div>
+            )}
+          </>
+        ) : (
+          <div style={{ textAlign: "center", padding: "20px 0" }}>
+            <div style={{ fontSize: 40, marginBottom: 8 }}>📊</div>
+            <div style={{ fontSize: 14, color: "#94a3b8" }}>
+              No expense data in active filter. Add transactions to see your financial freedom target.
             </div>
-          )}
-          {Number.isFinite(freedom.targetYears) && freedom.requiredMonthlyInvestment != null && (
-            <div style={{ fontSize: 12, color: "#94a3b8" }}>
-              Required Monthly Investment
-              <div style={{ color: "#e2e8f0", fontSize: 14, fontWeight: 700 }}>{formatIDR(freedom.requiredMonthlyInvestment)}</div>
-              <div style={{ color: "#64748b", fontSize: 11 }}>Target horizon: {freedom.targetYears} years</div>
-            </div>
-          )}
-        </div>
-        {(freedom.zeroTaxFeeWarning || freedom.netReturnWeakWarning || freedom.sustainabilityWeakWarning) && (
-          <div style={{ marginTop: 8, fontSize: 11, color: "#f59e0b", display: "grid", gap: 2 }}>
-            {freedom.zeroTaxFeeWarning && <div>{freedom.zeroTaxFeeWarning}</div>}
-            {freedom.netReturnWeakWarning && <div>{freedom.netReturnWeakWarning}</div>}
-            {freedom.sustainabilityWeakWarning && <div>{freedom.sustainabilityWeakWarning}</div>}
           </div>
         )}
-        <div style={{ marginTop: 10, fontSize: 11, color: "#64748b" }}>
-          {freedom.dataBasisLabel} · observed {freedom.observedDays} day(s) · active months {freedom.activeMonths} · transaction(s) {freedom.transactionCount} · USD/IDR updated {freedom.updatedAt ? new Date(freedom.updatedAt).toLocaleString("id-ID") : "N/A"} {freedom.usdIdrStale ? "(stale cache)" : ""} · TTL {freedom.ttlSeconds}s
-        </div>
-        <div style={{ marginTop: 6, fontSize: 11, color: "#64748b" }}>
-          Assumptions: inflation static ({formatPercent(freedom.inflationRate)}) · expected return ({formatPercent(freedom.expectedReturnRate)}) · tax/fee drag ({formatPercent(freedom.taxAndFeeDrag)}) · withdrawal rule ({formatPercent(freedom.withdrawalRate, 2)}). Depends on volatility, tax, sequence risk.
+
+        <div style={{ marginTop: 10, fontSize: 11, color: "#475569", lineHeight: 1.6 }}>
+          Based on filtered data · {freedom.observedDays} days observed · {freedom.activeMonths} active months · {freedom.transactionCount} transactions
         </div>
       </div>
 
       {/* Recent transactions */}
       <div style={{ background: "rgba(255,255,255,0.03)", border: "1px solid rgba(255,255,255,0.07)", borderRadius: 16, padding: 20 }}>
-        <h3 style={{ margin: "0 0 16px", fontSize: 15, color: "#cbd5e1", fontWeight: 600 }}>Recent Transactions</h3>
+        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 16 }}>
+          <h3 style={{ margin: 0, fontSize: 15, color: "#cbd5e1", fontWeight: 600 }}>Recent Transactions</h3>
+          {analytics.recentTransactions.length > 0 && (
+            <button
+              onClick={() => onNavigate?.("transactions")}
+              style={{
+                background: "none", border: "1px solid rgba(255,255,255,0.1)", borderRadius: 8,
+                padding: "4px 12px", color: "#a5b4fc", fontSize: 12, fontWeight: 600, cursor: "pointer",
+                transition: "all 0.15s",
+              }}
+              onMouseEnter={e => { e.currentTarget.style.background = "rgba(99,102,241,0.1)"; e.currentTarget.style.borderColor = "rgba(99,102,241,0.3)"; }}
+              onMouseLeave={e => { e.currentTarget.style.background = "none"; e.currentTarget.style.borderColor = "rgba(255,255,255,0.1)"; }}
+            >View All →</button>
+          )}
+        </div>
+        {analytics.recentTransactions.length === 0 ? (
+          <div style={{ textAlign: "center", padding: "32px 16px" }}>
+            <div style={{ fontSize: 48, marginBottom: 12 }}>📭</div>
+            <div style={{ fontSize: 15, color: "#cbd5e1", fontWeight: 600, marginBottom: 4 }}>No transactions yet</div>
+            <div style={{ fontSize: 13, color: "#64748b", lineHeight: 1.5 }}>
+              Start by adding a transaction manually or importing a bank statement PDF.
+            </div>
+          </div>
+        ) : (
         <div style={{ display: "flex", flexDirection: "column", gap: 1 }}>
           {analytics.recentTransactions.map(tx => {
             const cat = getCat(tx.category);
             return (
               <div key={tx.id} style={{
                 display: "flex", alignItems: "center", justifyContent: "space-between",
-                padding: "12px 0", borderBottom: "1px solid rgba(255,255,255,0.05)",
-              }}>
+                padding: "12px 8px", borderBottom: "1px solid rgba(255,255,255,0.05)",
+                borderRadius: 8, transition: "background 0.1s",
+              }}
+                onMouseEnter={e => e.currentTarget.style.background = "rgba(255,255,255,0.03)"}
+                onMouseLeave={e => e.currentTarget.style.background = "transparent"}
+              >
                 <div style={{ display: "flex", alignItems: "center", gap: 12, minWidth: 0, flex: 1 }}>
                   <span style={{ fontSize: 22 }}>{cat?.icon || "💳"}</span>
                   <div style={{ minWidth: 0, flex: 1 }}>
@@ -1552,6 +1749,7 @@ function DashboardPage({ categories, analytics, dateFilter, setDateFilter, finan
             );
           })}
         </div>
+        )}
       </div>
     </div>
   );
@@ -1575,6 +1773,8 @@ function TransactionsPage({ transactions, categories, onAdd, onEdit, onDelete, o
   const [page, setPage] = useState(0);
   const [showForm, setShowForm] = useState(false);
   const [editTx, setEditTx] = useState(null);
+  const [showFilters, setShowFilters] = useState(!isMobile);
+  const [confirmDelete, setConfirmDelete] = useState(null);
   const PAGE_SIZE = 20;
   const paymentMethodOptions = useMemo(() => {
     const set = new Set(
@@ -1645,35 +1845,66 @@ function TransactionsPage({ transactions, categories, onAdd, onEdit, onDelete, o
   const thStyle = { padding: "10px 12px", color: "#64748b", fontSize: 12, fontWeight: 600, textAlign: "left", whiteSpace: "nowrap", cursor: "pointer", userSelect: "none" };
   const tdStyle = { padding: "12px 12px", fontSize: 13, color: "#cbd5e1", borderBottom: "1px solid rgba(255,255,255,0.04)" };
 
+  const activeFilterCount = [filterType !== "all", filterCat !== "all", filterPaymentMethod !== "all", filterDateFrom, filterDateTo].filter(Boolean).length;
+
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 20 }}>
       {/* Controls */}
-      <div style={{ display: "flex", gap: 12, flexWrap: "wrap", alignItems: "flex-end" }}>
-        <div style={{ flex: "1 1 220px", minWidth: isMobile ? "100%" : 220 }}>
-          <Input placeholder="🔍  Search description, merchant..." value={search} onChange={e => { setSearch(e.target.value); setPage(0); }} />
+      <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
+        {/* Search + action row — always visible */}
+        <div style={{ display: "flex", gap: 10, flexWrap: "wrap", alignItems: "flex-end" }}>
+          <div style={{ flex: "1 1 220px", minWidth: isMobile ? "100%" : 220 }}>
+            <Input placeholder="🔍  Search description, merchant..." value={search} onChange={e => { setSearch(e.target.value); setPage(0); }} />
+          </div>
+          {isMobile && (
+            <button
+              onClick={() => setShowFilters(p => !p)}
+              style={{
+                background: activeFilterCount > 0 ? "rgba(99,102,241,0.15)" : "rgba(255,255,255,0.06)",
+                border: `1px solid ${activeFilterCount > 0 ? "rgba(99,102,241,0.4)" : "rgba(255,255,255,0.1)"}`,
+                borderRadius: 10, padding: "10px 14px", color: activeFilterCount > 0 ? "#a5b4fc" : "#cbd5e1",
+                fontSize: 13, fontWeight: 600, cursor: "pointer", fontFamily: "inherit",
+                display: "flex", alignItems: "center", gap: 6,
+              }}
+            >
+              ⚙️ Filters {activeFilterCount > 0 && <span style={{ background: "#6366f1", color: "#fff", borderRadius: 99, width: 20, height: 20, display: "inline-flex", alignItems: "center", justifyContent: "center", fontSize: 11 }}>{activeFilterCount}</span>}
+            </button>
+          )}
+          <Btn variant="ghost" onClick={exportCSV}>⬇ CSV</Btn>
+          {selected.size > 0 && (
+            <Btn variant="danger" onClick={() => { onBulkDelete(selected); setSelected(new Set()); toast(`Deleted ${selected.size} transactions`, "success"); }}>
+              🗑 Delete {selected.size}
+            </Btn>
+          )}
+          <Btn onClick={() => { setEditTx(null); setShowForm(true); }}>+ Add</Btn>
         </div>
-        <select value={filterType} onChange={e => { setFilterType(e.target.value); setPage(0); }} style={{ background: "#1e293b", border: "1px solid rgba(255,255,255,0.1)", borderRadius: 10, padding: "10px 14px", color: "#f1f5f9", fontSize: 13, fontFamily: "inherit", minWidth: isMobile ? "calc(50% - 6px)" : 140, flex: isMobile ? "1 1 calc(50% - 6px)" : "0 0 auto" }}>
-          <option value="all">All Types</option>
-          <option value="income">Income</option>
-          <option value="expense">Expense</option>
-        </select>
-        <select value={filterCat} onChange={e => { setFilterCat(e.target.value); setPage(0); }} style={{ background: "#1e293b", border: "1px solid rgba(255,255,255,0.1)", borderRadius: 10, padding: "10px 14px", color: "#f1f5f9", fontSize: 13, fontFamily: "inherit", minWidth: isMobile ? "100%" : 180, flex: isMobile ? "1 1 100%" : "0 0 auto" }}>
-          <option value="all">All Categories</option>
-          {categories.map(c => <option key={c.id} value={c.id}>{c.icon} {c.name}</option>)}
-        </select>
-        <select value={filterPaymentMethod} onChange={e => { setFilterPaymentMethod(e.target.value); setPage(0); }} style={{ background: "#1e293b", border: "1px solid rgba(255,255,255,0.1)", borderRadius: 10, padding: "10px 14px", color: "#f1f5f9", fontSize: 13, fontFamily: "inherit", minWidth: isMobile ? "100%" : 180, flex: isMobile ? "1 1 100%" : "0 0 auto" }}>
-          <option value="all">All Payment Methods</option>
-          {paymentMethodOptions.map(pm => <option key={pm} value={pm}>{pm}</option>)}
-        </select>
-        <Input type="date" value={filterDateFrom} onChange={e => { setFilterDateFrom(e.target.value); setPage(0); }} style={{ width: isMobile ? "calc(50% - 6px)" : 140 }} />
-        <Input type="date" value={filterDateTo} onChange={e => { setFilterDateTo(e.target.value); setPage(0); }} style={{ width: isMobile ? "calc(50% - 6px)" : 140 }} />
-        <Btn variant="ghost" onClick={exportCSV}>⬇ CSV</Btn>
-        {selected.size > 0 && (
-          <Btn variant="danger" onClick={() => { onBulkDelete(selected); setSelected(new Set()); toast(`Deleted ${selected.size} transactions`, "success"); }}>
-            🗑 Delete {selected.size}
-          </Btn>
+
+        {/* Filters — collapsible on mobile */}
+        {(showFilters || !isMobile) && (
+          <div style={{ display: "flex", gap: 10, flexWrap: "wrap", alignItems: "flex-end", animation: isMobile ? "fadeUp 0.15s ease" : "none" }}>
+            <select value={filterType} onChange={e => { setFilterType(e.target.value); setPage(0); }} style={{ background: "#1e293b", border: "1px solid rgba(255,255,255,0.1)", borderRadius: 10, padding: "10px 14px", color: "#f1f5f9", fontSize: 13, fontFamily: "inherit", minWidth: isMobile ? "calc(50% - 6px)" : 140, flex: isMobile ? "1 1 calc(50% - 6px)" : "0 0 auto" }}>
+              <option value="all">All Types</option>
+              <option value="income">Income</option>
+              <option value="expense">Expense</option>
+            </select>
+            <select value={filterCat} onChange={e => { setFilterCat(e.target.value); setPage(0); }} style={{ background: "#1e293b", border: "1px solid rgba(255,255,255,0.1)", borderRadius: 10, padding: "10px 14px", color: "#f1f5f9", fontSize: 13, fontFamily: "inherit", minWidth: isMobile ? "100%" : 180, flex: isMobile ? "1 1 100%" : "0 0 auto" }}>
+              <option value="all">All Categories</option>
+              {categories.map(c => <option key={c.id} value={c.id}>{c.icon} {c.name}</option>)}
+            </select>
+            <select value={filterPaymentMethod} onChange={e => { setFilterPaymentMethod(e.target.value); setPage(0); }} style={{ background: "#1e293b", border: "1px solid rgba(255,255,255,0.1)", borderRadius: 10, padding: "10px 14px", color: "#f1f5f9", fontSize: 13, fontFamily: "inherit", minWidth: isMobile ? "100%" : 180, flex: isMobile ? "1 1 100%" : "0 0 auto" }}>
+              <option value="all">All Payment Methods</option>
+              {paymentMethodOptions.map(pm => <option key={pm} value={pm}>{paymentLabel(pm)}</option>)}
+            </select>
+            <Input type="date" value={filterDateFrom} onChange={e => { setFilterDateFrom(e.target.value); setPage(0); }} style={{ width: isMobile ? "calc(50% - 6px)" : 140 }} />
+            <Input type="date" value={filterDateTo} onChange={e => { setFilterDateTo(e.target.value); setPage(0); }} style={{ width: isMobile ? "calc(50% - 6px)" : 140 }} />
+            {activeFilterCount > 0 && (
+              <button
+                onClick={() => { setFilterType("all"); setFilterCat("all"); setFilterPaymentMethod("all"); setFilterDateFrom(""); setFilterDateTo(""); setPage(0); }}
+                style={{ background: "none", border: "1px solid rgba(239,68,68,0.3)", borderRadius: 10, padding: "10px 14px", color: "#fca5a5", fontSize: 12, fontWeight: 600, cursor: "pointer", fontFamily: "inherit" }}
+              >✕ Clear Filters</button>
+            )}
+          </div>
         )}
-        <Btn onClick={() => { setEditTx(null); setShowForm(true); }}>+ Add</Btn>
       </div>
 
       {/* Data view */}
@@ -1703,12 +1934,12 @@ function TransactionsPage({ transactions, categories, onAdd, onEdit, onDelete, o
                   <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8 }}>
                     <div style={{ display: "flex", alignItems: "center", gap: 8, minWidth: 0 }}>
                       {cat ? <CatBadge cat={cat} /> : <span style={{ color: "#94a3b8", fontSize: 12 }}>{tx.category}</span>}
-                      <span style={{ fontSize: 11, padding: "2px 6px", borderRadius: 6, background: "rgba(99,102,241,0.2)", color: "#c7d2fe" }}>{tx.paymentMethod || "unknown"}</span>
+                      <span style={{ fontSize: 11, padding: "2px 6px", borderRadius: 6, background: "rgba(99,102,241,0.2)", color: "#c7d2fe" }}>{paymentLabel(tx.paymentMethod)}</span>
                       <span style={{ fontSize: 11, padding: "2px 6px", borderRadius: 6, background: "rgba(255,255,255,0.07)", color: "#94a3b8" }}>{tx.source}</span>
                     </div>
                     <div style={{ display: "flex", gap: 6 }}>
                       <button onClick={() => { setEditTx(tx); setShowForm(true); }} style={{ background: "none", border: "none", color: "#6366f1", cursor: "pointer", fontSize: 16 }} title="Edit">✏️</button>
-                      <button onClick={() => { onDelete(tx.id); toast("Deleted", "success"); }} style={{ background: "none", border: "none", color: "#ef4444", cursor: "pointer", fontSize: 16 }} title="Delete">🗑️</button>
+                      <button onClick={() => setConfirmDelete(tx.id)} style={{ background: "none", border: "none", color: "#ef4444", cursor: "pointer", fontSize: 16 }} title="Delete">🗑️</button>
                     </div>
                   </div>
                 </div>
@@ -1753,12 +1984,12 @@ function TransactionsPage({ transactions, categories, onAdd, onEdit, onDelete, o
                     <td style={tdStyle}>{cat ? <CatBadge cat={cat} /> : tx.category}</td>
                     <td style={{ ...tdStyle, maxWidth: 220 }}><span style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", display: "block" }}>{tx.description}</span></td>
                     <td style={tdStyle}>{tx.merchant || "—"}</td>
-                    <td style={tdStyle}>{tx.paymentMethod || "unknown"}</td>
+                    <td style={tdStyle}>{paymentLabel(tx.paymentMethod)}</td>
                     <td style={tdStyle}><span style={{ fontSize: 11, padding: "2px 6px", borderRadius: 6, background: "rgba(255,255,255,0.07)", color: "#94a3b8" }}>{tx.source}</span></td>
                     <td style={tdStyle}>
                       <div style={{ display: "flex", gap: 6 }}>
                         <button onClick={() => { setEditTx(tx); setShowForm(true); }} style={{ background: "none", border: "none", color: "#6366f1", cursor: "pointer", fontSize: 16 }} title="Edit">✏️</button>
-                        <button onClick={() => { onDelete(tx.id); toast("Deleted", "success"); }} style={{ background: "none", border: "none", color: "#ef4444", cursor: "pointer", fontSize: 16 }} title="Delete">🗑️</button>
+                        <button onClick={() => setConfirmDelete(tx.id)} style={{ background: "none", border: "none", color: "#ef4444", cursor: "pointer", fontSize: 16 }} title="Delete">🗑️</button>
                       </div>
                     </td>
                   </tr>
@@ -1801,6 +2032,14 @@ function TransactionsPage({ transactions, categories, onAdd, onEdit, onDelete, o
           }}
           onClose={() => { setShowForm(false); setEditTx(null); }} />
       </Modal>
+
+      <ConfirmDialog
+        open={!!confirmDelete}
+        onClose={() => setConfirmDelete(null)}
+        onConfirm={() => { onDelete(confirmDelete); toast("Deleted", "success"); setConfirmDelete(null); }}
+        title="Delete Transaction"
+        message="Are you sure you want to delete this transaction? This action cannot be undone."
+      />
     </div>
   );
 }
@@ -2136,7 +2375,6 @@ function CategoriesPage({ categories, onAdd, onEdit, toast }) {
 export default function App({ onLogout }) {
   const vw = useViewport();
   const isMobile = vw < 640;
-  const mobileNavBehavior = vw < 900;
   const store = useFinanceStore("admin");
   const { assumptions: financialAssumptions, setAssumptions: setFinancialAssumptions } = useFinancialAssumptions();
   const [dateFilter, setDateFilter] = useState({ mode: "month", from: "", to: "" });
@@ -2173,46 +2411,6 @@ export default function App({ onLogout }) {
   ]);
   const { toasts, show: toast } = useToast();
   const [page, setPage] = useState("dashboard");
-  const [headerVisible, setHeaderVisible] = useState(true);
-  const [headerCompact, setHeaderCompact] = useState(false);
-
-  useEffect(() => {
-    if (!mobileNavBehavior) return;
-    let lastY = window.scrollY;
-    let ticking = false;
-
-    const update = () => {
-      const y = window.scrollY;
-      const delta = y - lastY;
-      const absDelta = Math.abs(delta);
-      const nearTop = y < 18;
-
-      if (nearTop) {
-        setHeaderVisible(true);
-        setHeaderCompact(false);
-      } else {
-        if (y > 36) setHeaderCompact(true);
-        if (absDelta > 6) {
-          if (delta > 0 && y > 140) setHeaderVisible(false);
-          if (delta < 0) setHeaderVisible(true);
-        }
-      }
-      lastY = y;
-      ticking = false;
-    };
-
-    const onScroll = () => {
-      if (ticking) return;
-      ticking = true;
-      requestAnimationFrame(update);
-    };
-
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
-  }, [mobileNavBehavior]);
-
-  const effectiveHeaderVisible = mobileNavBehavior ? headerVisible : true;
-  const effectiveHeaderCompact = mobileNavBehavior ? headerCompact : false;
 
   const NAV = [
     { id: "dashboard", label: "Dashboard", icon: "◉" },
@@ -2223,6 +2421,7 @@ export default function App({ onLogout }) {
 
   return (
     <div style={{ minHeight: "100vh", position: "relative", display: "flex", flexDirection: "column", width: "100%" }}>
+      <a href="#main-content" className="skip-to-content">Skip to content</a>
       <style>{`
         @keyframes navGlow { 0%,100%{box-shadow:0 0 0 0 rgba(124,156,255,0)} 50%{box-shadow:0 0 24px -6px rgba(124,156,255,0.55)} }
       `}</style>
@@ -2230,83 +2429,102 @@ export default function App({ onLogout }) {
       <header style={{
         position: "sticky", top: 0, zIndex: 100,
         borderBottom: "1px solid var(--border)",
-        background: "linear-gradient(180deg, rgba(5,7,13,0.85), rgba(5,7,13,0.65))",
+        background: "linear-gradient(180deg, rgba(5,7,13,0.92), rgba(5,7,13,0.85))",
         backdropFilter: "blur(14px) saturate(140%)",
         WebkitBackdropFilter: "blur(14px) saturate(140%)",
-        transform: mobileNavBehavior ? (effectiveHeaderVisible ? "translateY(0)" : "translateY(-105%)") : "translateY(0)",
-        opacity: mobileNavBehavior ? (effectiveHeaderVisible ? 1 : 0.92) : 1,
-        transition: "transform .26s ease, opacity .2s ease, background .2s ease",
       }}>
         <div style={{
           width: "100%", padding: isMobile
-            ? (effectiveHeaderCompact ? "6px 10px" : "10px 12px")
+            ? "8px 12px"
             : "0 clamp(14px, 2.4vw, 32px)",
-          display: "flex", alignItems: isMobile ? "stretch" : "center", justifyContent: "space-between",
-          minHeight: effectiveHeaderCompact && isMobile ? 52 : 62, gap: isMobile ? (effectiveHeaderCompact ? 6 : 8) : 12, flexWrap: "wrap",
-          flexDirection: isMobile ? "column" : "row",
-          transition: "padding .22s ease, min-height .22s ease, gap .22s ease",
+          display: "flex", alignItems: "center", justifyContent: "space-between",
+          minHeight: isMobile ? 48 : 62, gap: 12,
+          flexDirection: "row",
         }}>
           <div style={{ display: "flex", alignItems: "center", gap: 10, width: isMobile ? "100%" : "auto", justifyContent: isMobile ? "space-between" : "flex-start" }}>
-            <span style={{
-              fontSize: 20, color: "#7c9cff",
-              textShadow: "0 0 14px rgba(124,156,255,0.6)",
-            }}>◈</span>
-            <span style={{ fontWeight: 700, fontSize: 17, letterSpacing: "-0.02em" }}>FinTrack</span>
-            <span className="neon-text" style={{ fontSize: 11, fontWeight: 700, letterSpacing: "0.14em" }}>/ID</span>
+            <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+              <span style={{
+                fontSize: 20, color: "#7c9cff",
+                textShadow: "0 0 14px rgba(124,156,255,0.6)",
+              }}>◈</span>
+              <span style={{ fontWeight: 700, fontSize: 17, letterSpacing: "-0.02em" }}>FinTrack</span>
+              <span className="neon-text" style={{ fontSize: 11, fontWeight: 700, letterSpacing: "0.14em" }}>/ID</span>
+            </div>
+            {/* Mobile: show stats + logout inline with branding */}
+            {isMobile && (
+              <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+                <span style={{
+                  padding: "3px 8px", borderRadius: 99, fontSize: 11,
+                  border: "1px solid var(--border)",
+                  background: "rgba(34,197,94,0.08)",
+                  color: "#86efac", fontWeight: 600, letterSpacing: "0.04em",
+                }}>● {filteredTransactions.length} txs</span>
+                <button onClick={onLogout} className="btn-logout" style={{
+                  background: "transparent", border: "1px solid var(--border)",
+                  color: "var(--text-dim)", borderRadius: 9, padding: "5px 10px",
+                  fontSize: 11, cursor: "pointer", fontFamily: "inherit",
+                }}>Logout</button>
+              </div>
+            )}
           </div>
 
-          <nav style={{ display: "grid", gridTemplateColumns: isMobile ? "1fr 1fr" : "repeat(4, auto)", gap: 4, padding: 4, borderRadius: 12, border: "1px solid var(--border)", background: "rgba(255,255,255,0.03)", width: isMobile ? "100%" : "auto" }}>
-            {NAV.map(n => {
-              const active = page === n.id;
-              return (
-                <button
-                  key={n.id}
-                  onClick={() => setPage(n.id)}
-                  style={{
-                    display: "flex", alignItems: "center", justifyContent: "center", gap: isMobile ? 6 : 8,
-                    padding: isMobile ? "8px 6px" : "7px 14px", borderRadius: 9,
-                    border: "1px solid transparent",
-                    background: active
-                      ? "linear-gradient(135deg, rgba(124,156,255,0.22), rgba(168,85,247,0.18))"
-                      : "transparent",
-                    color: active ? "#e0e7ff" : "var(--text-mute)",
-                    borderColor: active ? "rgba(124,156,255,0.35)" : "transparent",
-                    fontSize: isMobile ? 12 : 13, fontWeight: 600, cursor: "pointer",
-                    transition: "all .18s ease",
-                    boxShadow: active ? "0 10px 28px -14px rgba(124,156,255,0.6)" : "none",
-                    minWidth: 0,
-                  }}
-                  onMouseEnter={e => { if (!active) e.currentTarget.style.color = "#cbd5e1"; }}
-                  onMouseLeave={e => { if (!active) e.currentTarget.style.color = "var(--text-mute)"; }}
-                >
-                  <span style={{ fontSize: 14 }}>{n.icon}</span> {n.label}
-                </button>
-              );
-            })}
-          </nav>
+          {/* Desktop nav — hidden on mobile (bottom nav takes over) */}
+          {!isMobile && (
+            <nav role="tablist" aria-label="Main navigation" className="desktop-nav" style={{ display: "grid", gridTemplateColumns: "repeat(4, auto)", gap: 4, padding: 4, borderRadius: 12, border: "1px solid var(--border)", background: "rgba(255,255,255,0.03)" }}>
+              {NAV.map(n => {
+                const active = page === n.id;
+                return (
+                  <button
+                    key={n.id}
+                    role="tab"
+                    aria-selected={active}
+                    aria-controls={`panel-${n.id}`}
+                    className={`nav-tab ${active ? "nav-tab-active" : ""}`}
+                    onClick={() => setPage(n.id)}
+                    style={{
+                      display: "flex", alignItems: "center", justifyContent: "center", gap: 8,
+                      padding: "7px 14px", borderRadius: 9,
+                      border: "1px solid transparent",
+                      background: active
+                        ? "linear-gradient(135deg, rgba(124,156,255,0.22), rgba(168,85,247,0.18))"
+                        : "transparent",
+                      color: active ? "#e0e7ff" : "var(--text-mute)",
+                      borderColor: active ? "rgba(124,156,255,0.35)" : "transparent",
+                      fontSize: 13, fontWeight: 600, cursor: "pointer",
+                      transition: "all .18s ease",
+                      boxShadow: active ? "0 10px 28px -14px rgba(124,156,255,0.6)" : "none",
+                      minWidth: 0,
+                    }}
+                  >
+                    <span style={{ fontSize: 14 }}>{n.icon}</span> {n.label}
+                  </button>
+                );
+              })}
+            </nav>
+          )}
 
-          <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 10, fontSize: 12.5, color: "var(--text-mute)", width: isMobile ? "100%" : "auto" }}>
-            <span style={{
-              padding: "4px 10px", borderRadius: 99,
-              border: "1px solid var(--border)",
-              background: "rgba(34,197,94,0.08)",
-              color: "#86efac", fontWeight: 600, letterSpacing: "0.04em",
-            }}>● {store.transactions.length} txs</span>
-            <button onClick={onLogout} style={{
-              background: "transparent", border: "1px solid var(--border)",
-              color: "var(--text-dim)", borderRadius: 9, padding: "6px 12px",
-              fontSize: 12, cursor: "pointer", transition: "all .15s",
-            }}
-              onMouseEnter={e => { e.currentTarget.style.color = "#fecaca"; e.currentTarget.style.borderColor = "rgba(239,68,68,0.4)"; }}
-              onMouseLeave={e => { e.currentTarget.style.color = "var(--text-dim)"; e.currentTarget.style.borderColor = "var(--border)"; }}
-            >Logout</button>
-          </div>
+          {/* Desktop stats + logout */}
+          {!isMobile && (
+            <div style={{ display: "flex", alignItems: "center", gap: 10, fontSize: 12.5, color: "var(--text-mute)" }}>
+              <span style={{
+                padding: "4px 10px", borderRadius: 99,
+                border: "1px solid var(--border)",
+                background: "rgba(34,197,94,0.08)",
+                color: "#86efac", fontWeight: 600, letterSpacing: "0.04em",
+              }}>● {filteredTransactions.length} txs</span>
+              <button onClick={onLogout} className="btn-logout" style={{
+                background: "transparent", border: "1px solid var(--border)",
+                color: "var(--text-dim)", borderRadius: 9, padding: "6px 12px",
+                fontSize: 12, cursor: "pointer", fontFamily: "inherit",
+              }}>Logout</button>
+            </div>
+          )}
         </div>
       </header>
 
-      <main style={{
+      <main id="main-content" role="tabpanel" style={{
         width: "100%", padding: "clamp(16px, 2.4vw, 28px)", flex: 1,
-        animation: "fadeUp .28s ease",
+        paddingBottom: isMobile ? 80 : undefined,
       }}>
         {page === "dashboard" && (
           <DashboardPage
@@ -2316,6 +2534,7 @@ export default function App({ onLogout }) {
             setDateFilter={setDateFilter}
             financialAssumptions={financialAssumptions}
             setFinancialAssumptions={setFinancialAssumptions}
+            onNavigate={setPage}
           />
         )}
         {page === "transactions" && (
@@ -2339,13 +2558,72 @@ export default function App({ onLogout }) {
         )}
       </main>
 
-      <footer style={{
-        borderTop: "1px solid var(--border)",
-        padding: "14px clamp(14px, 2.4vw, 32px)",
-        textAlign: "center", fontSize: 12, color: "var(--text-mute)",
-      }}>
-        FinTrack ID · Supabase persisted · v2026
-      </footer>
+      {/* Footer — hidden on mobile (bottom nav replaces it) */}
+      {!isMobile && (
+        <footer style={{
+          borderTop: "1px solid var(--border)",
+          padding: "12px clamp(14px, 2.4vw, 32px)",
+          display: "flex", justifyContent: "space-between", alignItems: "center",
+          flexWrap: "wrap", gap: 8,
+          fontSize: 11, color: "var(--text-mute)",
+        }}>
+          <span>FinTrack/ID · v2026</span>
+          <span>{store.transactions.length} transactions · Supabase synced</span>
+        </footer>
+      )}
+
+      {/* Bottom nav — mobile only */}
+      {isMobile && (
+        <nav
+          role="tablist"
+          aria-label="Main navigation"
+          className="bottom-nav"
+          style={{
+            position: "fixed", bottom: 0, left: 0, right: 0, zIndex: 200,
+            display: "grid", gridTemplateColumns: "repeat(4, 1fr)",
+            background: "linear-gradient(180deg, rgba(10,15,26,0.92), rgba(5,7,13,0.98))",
+            backdropFilter: "blur(20px) saturate(150%)",
+            WebkitBackdropFilter: "blur(20px) saturate(150%)",
+            borderTop: "1px solid var(--border)",
+            paddingBottom: "env(safe-area-inset-bottom, 0)",
+            transform: "translateZ(0)",
+          }}
+        >
+          {NAV.map(n => {
+            const active = page === n.id;
+            return (
+              <button
+                key={n.id}
+                role="tab"
+                aria-selected={active}
+                aria-controls={`panel-${n.id}`}
+                className={`bottom-nav-btn ${active ? "bottom-nav-active" : ""}`}
+                onClick={() => setPage(n.id)}
+                style={{
+                  display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center",
+                  gap: 2, padding: "8px 4px", minHeight: 56,
+                  background: "transparent", border: "none",
+                  color: active ? "#a5b4fc" : "var(--text-mute)",
+                  fontSize: 10, fontWeight: active ? 700 : 500, cursor: "pointer",
+                  fontFamily: "inherit", position: "relative",
+                  transition: "color .15s ease",
+                }}
+              >
+                {active && (
+                  <span style={{
+                    position: "absolute", top: 0, left: "50%", transform: "translateX(-50%)",
+                    width: 24, height: 2.5, borderRadius: 99,
+                    background: "linear-gradient(90deg, #7c9cff, #a78bfa)",
+                    boxShadow: "0 0 8px rgba(124,156,255,0.5)",
+                  }} />
+                )}
+                <span style={{ fontSize: 20, lineHeight: 1 }}>{n.icon}</span>
+                <span>{n.label}</span>
+              </button>
+            );
+          })}
+        </nav>
+      )}
 
       <ToastContainer toasts={toasts} />
     </div>

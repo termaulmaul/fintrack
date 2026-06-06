@@ -1,338 +1,208 @@
-# FinTrack
+# ◈ FinTrack/ID
 
-Dashboard keuangan personal berbasis React + Vite, persist data ke Supabase (Postgres), dengan import transaksi dari PDF statement bank.
+> Personal finance tracker for Indonesia — PDF bank statement import, QRIS-aware categorization, and financial freedom calculator.
 
----
-
-## 1. Project Overview
-
-FinTrack dipakai untuk:
-- input transaksi manual
-- import transaksi dari PDF/TXT statement
-- klasifikasi kategori
-- analitik dashboard berbasis rentang waktu
-- simpan data ke Supabase
-
-Kemampuan utama:
-- filter periode: `This Month`, `Last 30 Days`, `This Year`, `All Time`, `Custom Range`
-- visualisasi: bar chart, line chart, pie chart
-- KPI: income, expense, net cashflow, financial freedom target
-- CRUD transaksi + bulk delete + CSV export
-- manajemen kategori
+![React](https://img.shields.io/badge/React-19-blue) ![Vite](https://img.shields.io/badge/Vite-8-purple) ![Supabase](https://img.shields.io/badge/Supabase-Postgres-green) ![License](https://img.shields.io/badge/License-MIT-yellow)
 
 ---
 
-## 2. Tech Stack
+## ✨ Features
 
-- Frontend: `React 19`, `Vite 8`
-- Chart: `recharts`
-- PDF parsing: `pdfjs-dist`
-- Backend/data: `Supabase` (`@supabase/supabase-js`)
-- DB: `Postgres` (hosted Supabase)
-- Lint: `ESLint`
-- QA responsive/runtime: `Playwright` (dev dependency)
+- 🏦 **PDF Bank Statement Import** — Parse Mandiri e-Statement PDFs automatically (multi-fallback parser)
+- 📊 **Dashboard Analytics** — Income vs expense charts, category breakdown, cashflow trends
+- 🎯 **Financial Freedom Calculator** — 25x rule with inflation adjustment, sustainability analysis, progress tracking
+- 🏷️ **Smart Categorization** — 19 expense + 7 income categories with auto-inference from descriptions
+- 💳 **Indonesian Payment Methods** — QRIS, Bank Transfer, E-Wallet, Virtual Account, ATM, Kartu Debit, and more
+- 🏪 **Merchant Recognition** — 173+ Indonesian merchants identified (Shopee, Tokopedia, Alfamart, GoPay, etc.)
+- 📱 **Mobile-First Design** — Bottom navigation bar, collapsible filters, responsive glassmorphism UI
+- ♿ **Accessible** — Focus trap modals, ARIA roles, skip-to-content, keyboard navigation
 
----
+## 🛠️ Tech Stack
 
-## 3. Features
+| Layer | Technology |
+|-------|-----------|
+| **Frontend** | React 19, Vite 8, Recharts 3 |
+| **Backend** | Supabase (PostgreSQL, Auth, Edge Functions) |
+| **PDF Parsing** | pdf.js (browser-side) |
+| **Styling** | CSS Variables, Glassmorphism, Inline Styles + CSS Classes |
+| **FX Rate** | CoinGecko API (USDC/IDR proxy) |
+| **Deployment** | Static build (Vite) |
 
-- Dashboard analytics:
-  - KPI cards
-  - trend chart income/expense/net
-  - expense-by-category
-  - financial freedom estimate (4% rule)
-- Transactions:
-  - create / edit / delete
-  - bulk delete
-  - search + filter + sort + pagination
-  - mobile card-list mode
-- Import:
-  - upload PDF/TXT
-  - parse ke transaksi
-  - preview + edit sebelum import
-- Categories:
-  - list expense/income category
-  - add custom category
-- Export:
-  - CSV export dari transaksi terfilter
-- Persistence:
-  - semua data read/write ke Supabase (`owner='admin'`)
-- Auth:
-  - login UI lokal `admin/admin`
-  - helper Supabase Auth tersedia di `src/auth/supabaseAuth.ts` tapi belum jadi auth flow utama (TODO hardening)
+## 📁 Project Structure
 
----
-
-## Screenshots
-
-## Login
-
-![Login](./images/login.png)
-
-## Dashboard
-
-![Dashboard](./images/dashboard.png)
-
-## Transactions
-
-![Transactions](./images/transactions.png)
-
-## Import
-
-![Import](./images/import.png)
-
-## Categories
-
-![Categories](./images/categories.png)
-
-## Add Transaction Modal
-
-![Add Transaction Modal](./images/modal-add-transaction.png)
-
----
-
-## Step-by-Step Usage (Visual)
-
-### 1. Login
-
-- Buka aplikasi di browser.
-- Isi `admin` / `admin`.
-- Klik `Launch Dashboard`.
-
-
----
-
-### 2. Dashboard
-
-- Lihat KPI: income, expense, net cashflow.
-- Gunakan filter range: `This Month`, `Last 30 Days`, `This Year`, `All Time`, `Custom Range`.
-- Review chart trend dan financial freedom card.
-
-
----
-
-### 3. Transactions
-
-- Buka tab `Transactions`.
-- Lakukan search/filter/sort.
-- Klik `+ Add` untuk tambah transaksi.
-
-
-#### Modal Add Transaction
-
-
----
-
-### 4. Import PDF/Text
-
-- Buka tab `Import`.
-- Upload file PDF/TXT atau paste text statement.
-- Klik `Parse Statement`, review hasil, lalu `Import`.
-
-
----
-
-### 5. Categories
-
-- Buka tab `Categories`.
-- Review daftar kategori income/expense.
-- Tambah kategori baru lewat tombol `+ Add Category`.
-
-
----
-
-## 4. System Architecture
-
-Alur inti:
-- user action di UI
-- data diolah frontend (parse/filter/aggregate)
-- repository call ke Supabase
-- data balik ke store
-- chart/card render dari dataset terfilter
-
-```mermaid
-flowchart TD
-    A["User Login (admin/admin)"] --> B["React App Shell"]
-    B --> C["Input Source: Manual Tx / PDF Upload / Category Form"]
-    C --> D["PDF Parser (pdfjs-dist + parser engine)"]
-    D --> E["Normalized Transactions"]
-    E --> F["useFinanceStore"]
-    F --> G["financeRepository"]
-    G --> H["Supabase Client"]
-    H --> I["Supabase Postgres (categories, transactions)"]
-    I --> J["Fetched Transactions + Categories"]
-    J --> K["Canonical Filter (date range state)"]
-    K --> L["useAnalytics Aggregation"]
-    L --> M["Dashboard Cards + Charts + Tables"]
 ```
-
----
-
-## 5. Project Structure
-
-```text
-.
-├── finance-dashboard.jsx          # Main app logic + pages + analytics + parser
+fintrack/
+├── finance-dashboard.jsx      # Main SPA (Dashboard, Transactions, Import, Categories)
 ├── src/
-│   ├── App.jsx                    # Auth gate + lazy load dashboard
-│   ├── Login.jsx                  # Login page
-│   ├── main.jsx                   # React entry
-│   ├── lib/supabaseClient.ts      # Supabase client init
-│   ├── repositories/financeRepository.ts
-│   ├── types/finance.ts
-│   └── auth/supabaseAuth.ts       # Supabase auth helpers (not primary flow yet)
-├── supabase/schema.sql            # DB schema + indexes + RLS policies
-├── pdf/                           # Sample PDF files
-└── scripts/                       # QA scripts (responsive matrix)
+│   ├── App.tsx                 # App entry — renders FinanceDashboard
+│   ├── Login.jsx               # Login page (admin/admin dev mode)
+│   ├── main.tsx                # React root
+│   ├── index.css               # Global styles, CSS variables, accessibility
+│   ├── lib/
+│   │   ├── supabaseClient.ts   # Supabase client config
+│   │   └── transaction-enrichment.ts  # Transaction parser & enrichment engine
+│   ├── repositories/
+│   │   └── financeRepository.ts  # Supabase CRUD operations
+│   └── types/
+│       └── finance.ts          # TypeScript type definitions
+├── supabase/
+│   ├── functions/
+│   │   └── fx-usd-idr/        # Edge Function for USD/IDR rate
+│   ├── migrations/             # Database migrations
+│   └── schema.sql              # Database schema
+├── pdf/                        # Sample bank statement PDFs
+└── images/                     # App screenshots
 ```
 
----
+## 🔄 Data Pipeline
 
-## 6. Environment Variables
-
-Buat `.env.local` dari `.env.example`.
-
-```env
-VITE_SUPABASE_URL=https://<project-ref>.supabase.co
-VITE_SUPABASE_PUBLISHABLE_KEY=sb_publishable_xxx
-VITE_SUPABASE_ENABLE_AUTH=false
+```
+PDF Upload/Paste → Mandiri Parser (4 fallback strategies)
+    → Transaction Extraction (date, amount, description)
+    → Auto-Categorization (regex rules)
+    → Enrichment Engine:
+        ├── Merchant identification (173+ merchants)
+        ├── Payment method inference (12 types)
+        ├── Payment channel detection
+        ├── Institution identification
+        └── Counterparty extraction
+    → Dedup (fingerprint check)
+    → Supabase Upsert
+    → Dashboard Analytics
 ```
 
-Validasi dari project aktif:
-- project id: `ntljlooqeltzeowbajui`
-- url: `https://ntljlooqeltzeowbajui.supabase.co`
-- publishable key format: `sb_publishable_...`
+### Enrichment Engine (`transaction-enrichment.ts`)
+- **Additive-only** — never overwrites existing DB values
+- Infers merchant from description patterns (QRIS, EDC, transfer)
+- Detects payment method from transaction context
+- Extracts counterparty names from transfer descriptions
+- Category inference with confidence scoring
 
----
+## 📂 Categories
 
-## 7. Supabase Setup SOP
+### Expense (19)
+| Icon | Category | Examples |
+|------|----------|---------|
+| 🍔 | Food & Groceries | Alfamart, Indomaret, warung, restaurant |
+| 🛍️ | Shopping | Shopee, Tokopedia, Uniqlo, MR.DIY |
+| ⚡ | Bills & Utilities | XL Axiata, Indosat, ICONNET, GoPay top-up |
+| 🚗 | Transport | KAI, E-Bike, JG Motor, e-money top-up |
+| ✈️ | Travel | Traveloka |
+| 🏠 | Housing & Rent | Kost payments |
+| 💊 | Health | Guardian, Apotek |
+| 📚 | Education | Gramedia |
+| 🎮 | Entertainment | Botani XXI, Itemku, Coda Payments |
+| 📱 | Subscriptions | Hostinger |
+| 🧺 | Laundry | Summer Clean, Sobi Laundry |
+| 💵 | Cash Withdrawal | ATM Mandiri, ATM Link |
+| ↗️ | Transfer Out | Personal transfers |
+| 💳 | Bank Fees | Admin fees, transaction fees |
+| 📦 | Other | Uncategorized |
 
-### 7.1 Prerequisites
-- Node/Bun terinstall
-- akses project Supabase
+### Income (7)
+| Icon | Category |
+|------|----------|
+| 💼 | Salary |
+| ↙️ | Transfer In |
+| 💰 | Cashback (ShopBack) |
+| ↩️ | Refund |
+| 🛒 | Sales |
+| 🎁 | Bonus |
+| 💡 | Other Income |
 
-### 7.2 Apply schema
-1. Buka SQL Editor Supabase.
-2. Jalankan `supabase/schema.sql`.
-3. Pastikan tabel ini ada:
-   - `public.categories`
-   - `public.transactions`
-4. Pastikan RLS aktif di dua tabel.
+## 💳 Payment Methods
 
-### 7.3 Verify minimum state
-- `categories` dan `transactions` bisa `select/insert/update/delete` untuk `owner='admin'`
-- index owner/date tersedia
+| ID | Label | Description |
+|----|-------|-------------|
+| `qris` | QRIS | QR Indonesian Standard payments |
+| `bank_transfer` | Bank Transfer | Mandiri, BI Fast, interbank |
+| `debit_card` | Kartu Debit | EDC transactions |
+| `atm_withdrawal` | Tarik Tunai ATM | ATM cash withdrawals |
+| `cash_deposit` | Setor Tunai | ATM cash deposits |
+| `marketplace` | Marketplace | Shopee/Tokopedia order payments |
+| `va_transfer` | Virtual Account | DOKU, Traveloka VA payments |
+| `e_wallet` | E-Wallet | GoPay, OVO, DANA, ShopeePay |
+| `auto_debit` | Auto Debit | Bank fees, insurance auto-charges |
+| `e_money` | E-Money | Mandiri e-money top-up |
+| `cash` | Tunai | Cash payments |
+| `credit_card` | Kartu Kredit | Credit card transactions |
 
----
+## 🎯 Financial Freedom Calculator
 
-## 8. Local Development SOP
+Based on the **4% Rule (25x annual expenses)**:
+
+- **Freedom Target** = Annual Expense × 25 (inflation-adjusted)
+- **Sustainability** = Real Net Return ≥ Withdrawal Rate
+- **Real Net Return** = Expected Return - Tax/Fee Drag - Inflation
+- **Progress Tracking** = Current Net Worth / Freedom Target
+- **Per-filter mode** — track net worth independently for each time period
+
+### Assumptions (configurable)
+| Parameter | Default |
+|-----------|---------|
+| Withdrawal Rate | 4% |
+| Inflation Rate | 3.5% |
+| Expected Return | 10% |
+| Tax/Fee Drag | 1.5% |
+| Emergency Buffer | 6 months |
+
+## 🚀 Getting Started
+
+### Prerequisites
+- Node.js 18+
+- Supabase project (or use local Supabase)
+
+### Setup
 
 ```bash
-bun install
-bun run dev --host
+# Clone
+git clone https://github.com/maulanarafi/fintrack.git
+cd fintrack
+
+# Install dependencies
+npm install
+
+# Configure environment
+cp .env.example .env.local
+# Edit .env.local with your Supabase URL and anon key:
+# VITE_SUPABASE_URL=https://your-project.supabase.co
+# VITE_SUPABASE_ANON_KEY=your-anon-key
+
+# Run dev server
+npm run dev
 ```
 
-Default Vite biasanya:
-- `http://localhost:5173`
-- kalau port bentrok: `5174`, dst
+### Login
+- **Username:** `admin`
+- **Password:** `admin`
 
-Build production:
-```bash
-bun run build
-```
+## 📄 PDF Import
 
-Lint:
-```bash
-bun run lint
-```
+### Supported Banks
+- **Bank Mandiri** e-Statement (primary support, 4 parser strategies)
 
----
+### How It Works
+1. **Upload PDF** or **paste text** from bank statement
+2. Parser extracts transactions (date, amount, description, balance)
+3. Auto-categorization assigns categories based on description patterns
+4. Review & edit before importing
+5. Deduplication prevents duplicate imports
+6. Enrichment engine fills in merchant, payment method, and more
 
-## 9. Data Flow SOP (End-to-End)
+## 📸 Screenshots
 
-### 9.1 Manual transaction
-1. Login.
-2. Buka `Transactions`.
-3. `+ Add` -> isi form -> save.
-4. Data upsert ke Supabase via repository.
+| Dashboard | Transactions |
+|-----------|-------------|
+| ![Dashboard](images/dashboard.png) | ![Transactions](images/transactions.png) |
 
-### 9.2 PDF import
-1. Buka `Import`.
-2. Upload PDF/TXT atau paste text statement.
-3. Klik `Parse Statement`.
-4. Review/edit hasil parse.
-5. Klik `Import`.
-6. Data upsert ke Supabase.
-7. Dashboard update dari dataset terfilter.
+| Import | Categories |
+|--------|-----------|
+| ![Import](images/import.png) | ![Categories](images/categories.png) |
 
-### 9.3 Dashboard filter
-1. Pilih range filter.
-2. App hitung `filteredTransactions` (canonical source).
-3. Semua chart/card derive dari source yang sama.
+| Login | Add Transaction |
+|-------|----------------|
+| ![Login](images/login.png) | ![Modal](images/modal-add-transaction.png) |
 
----
+## 📝 License
 
-## 10. Financial Freedom Metric
-
-Implementasi saat ini:
-- `avgMonthlyExpense = totalExpense / max(observedDays/30.44, 1)`
-- `annualExpenseEstimate = avgMonthlyExpense * 12`
-- `freedomTarget = annualExpenseEstimate / 0.04` (4% rule / 25x annual expense)
-
-Guardrail:
-- tampilkan confidence (`high`, `medium`, `low`) berdasarkan panjang observasi hari.
-- metric berbasis expense saja.
-
----
-
-## 11. Responsive + QA SOP
-
-Script QA matrix:
-```bash
-node scripts/responsive-matrix.mjs
-```
-
-Output:
-- `scripts/responsive-matrix-result.clean.json`
-- berisi status tiap viewport + page + modal
-
-Matrix viewport:
-- Phone: `320x568` s/d `430x932`
-- Tablet: `768x1024`, `820x1180`, `834x1112`, `912x1368`
-- Desktop: `1024x768` s/d `1920x1080`
-
----
-
-## 12. API/DB Contract Ringkas
-
-### `categories`
-- PK: `(id, owner)`
-- type: `income | expense`
-
-### `transactions`
-- PK: `(id, owner)`
-- wajib: `date, type, amount, category, description, source`
-- source: `manual | pdf-import`
-- FK: `(category, owner)` -> `categories`
-
----
-
-## 13. Known Constraints / TODO
-
-- Auth utama masih local gate (`admin/admin`), bukan Supabase Auth end-to-end.
-- RLS policy sekarang hard-coded `owner='admin'` (single-owner mode).
-- Parser fokus format statement yang sudah diobservasi; format bank lain mungkin perlu rule tambahan.
-
----
-
-## 14. Troubleshooting
-
-- `Supabase env missing`
-  - cek `.env.local` (`VITE_SUPABASE_URL`, `VITE_SUPABASE_PUBLISHABLE_KEY`)
-- `AuthSessionMissingError`
-  - pastikan pakai mode owner `admin` sesuai schema/policy sekarang
-- import 0 transaksi
-  - cek format text hasil ekstraksi PDF
-  - coba mode paste text langsung
-- page blank setelah dev run
-  - cek port Vite aktif (`5173/5174`) dan console error
+MIT © 2025-2026 Maulana Rafi Nurdiansyah

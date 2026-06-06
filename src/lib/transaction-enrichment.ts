@@ -51,6 +51,15 @@ const PAYMENT_CANONICAL_MAP: Record<string, PaymentMethodValue> = {
   credit_card: "credit_card",
   gopay: "gopay",
   ovo: "ovo",
+  // Extended Indonesian payment methods (from DB enrichment)
+  marketplace: "marketplace" as any,
+  atm_withdrawal: "atm_withdrawal" as any,
+  cash_deposit: "cash_deposit" as any,
+  va_transfer: "va_transfer" as any,
+  auto_debit: "auto_debit" as any,
+  e_wallet: "e_wallet" as any,
+  e_money: "e_money" as any,
+  online_banking: "online_banking" as any,
 };
 
 function canonicalizePaymentMethod(value: unknown): PaymentMethodValue | null {
@@ -351,33 +360,57 @@ export function parseTransactionDescription(description: string): EnrichmentResu
   };
 }
 
+// Helper: check if a field value is "empty" (null, undefined, empty string, "unknown")
+function isEmptyField(val: unknown): boolean {
+  if (val == null) return true;
+  if (typeof val === "string") {
+    const v = val.trim().toLowerCase();
+    return v === "" || v === "unknown" || v === "null" || v === "undefined";
+  }
+  return false;
+}
+
 export function enrichTransaction<T extends Partial<Transaction>>(tx: T, categories: CategoryLike[] = []): T & Partial<EnrichmentResult> {
   const parsed = parseTransactionDescription(String(tx.description || tx.rawRemarks || ""));
-  const existingMerchant = typeof tx.merchant === "string" && tx.merchant.trim().length > 0;
-  const existingMethodCanonical = canonicalizePaymentMethod((tx as any).paymentMethod);
-  const existingMethod = Boolean(existingMethodCanonical && existingMethodCanonical !== "unknown");
-  const existingCategory = typeof tx.category === "string" && tx.category.trim().length > 0;
+
+  // RESPECT DB VALUES: Only fill in what's missing. Never overwrite existing valid data.
+  const hasValidMerchant = !isEmptyField(tx.merchant);
+  const hasValidPaymentMethod = !isEmptyField((tx as any).paymentMethod) && (tx as any).paymentMethod !== "unknown";
+  const hasValidPaymentChannel = !isEmptyField((tx as any).paymentChannel) && (tx as any).paymentChannel !== "unknown";
+  const hasValidInstitution = !isEmptyField((tx as any).institution);
+  const hasValidCounterparty = !isEmptyField((tx as any).counterparty);
+  const hasValidMerchantNormalized = !isEmptyField((tx as any).merchantNormalized);
+
+  // Category: only re-infer if category is truly generic (other_exp/other_inc) or empty
+  const existingCategory = typeof tx.category === "string" ? tx.category.trim() : "";
   const existingCategorySource = ((tx as any).categorySource as string | undefined) ?? "unknown";
-  const canInferCategory = !existingCategory || tx.category === "other_exp" || tx.category === "other_inc" || existingCategorySource === "parser";
+  const isGenericCategory = !existingCategory || existingCategory === "other_exp" || existingCategory === "other_inc";
+  const canInferCategory = isGenericCategory && existingCategorySource !== "user";
   const categoryInferred = canInferCategory ? inferCategory(tx, categories, parsed) : null;
 
   return {
     ...tx,
-    merchant: existingMerchant ? tx.merchant : parsed.merchant,
-    merchantNormalized: parsed.merchantNormalized,
-    paymentMethod: existingMethod ? existingMethodCanonical : parsed.paymentMethod,
-    paymentChannel: (tx as any).paymentChannel ?? parsed.paymentChannel,
-    institution: (tx as any).institution ?? parsed.institution,
-    counterparty: (tx as any).counterparty ?? parsed.counterparty,
+    // Merchant: keep DB value if exists
+    merchant: hasValidMerchant ? tx.merchant : parsed.merchant,
+    merchantNormalized: hasValidMerchantNormalized ? (tx as any).merchantNormalized : (hasValidMerchant ? (tx.merchant as string).toUpperCase() : parsed.merchantNormalized),
+    // Payment method: keep DB value if exists and valid
+    paymentMethod: hasValidPaymentMethod ? (tx as any).paymentMethod : parsed.paymentMethod,
+    // Payment channel: keep DB value if exists
+    paymentChannel: hasValidPaymentChannel ? (tx as any).paymentChannel : parsed.paymentChannel,
+    // Institution: keep DB value if exists
+    institution: hasValidInstitution ? (tx as any).institution : parsed.institution,
+    // Counterparty: keep DB value if exists
+    counterparty: hasValidCounterparty ? (tx as any).counterparty : parsed.counterparty,
+    // Parser metadata
     parserConfidence: parsed.parserConfidence,
     parserEvidence: parsed.parserEvidence,
-    parserVersion: parsed.parserVersion,
-    merchantSource: existingMerchant ? "user" : parsed.merchantSource,
-    paymentMethodSource: existingMethod ? "user" : parsed.paymentMethodSource,
+    parserVersion: VERSION,
+    merchantSource: hasValidMerchant ? ((tx as any).merchantSource || "user") : parsed.merchantSource,
+    paymentMethodSource: hasValidPaymentMethod ? ((tx as any).paymentMethodSource || "user") : parsed.paymentMethodSource,
+    // Category: keep DB value unless it's generic
     category: categoryInferred?.categoryId ?? tx.category,
     categorySource: categoryInferred?.categorySource ?? existingCategorySource,
     categoryConfidence: categoryInferred?.categoryConfidence ?? ((tx as any).categoryConfidence ?? "unknown"),
     categoryEvidence: categoryInferred?.categoryEvidence ?? ((tx as any).categoryEvidence ?? []),
-    parserVersion: VERSION,
   };
 }
