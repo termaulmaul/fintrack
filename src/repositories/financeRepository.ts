@@ -89,8 +89,8 @@ function toTransactionRow(tx: Transaction) {
     bank_name: tx.bankName ?? null,
     reference_number: tx.referenceNumber ?? null,
     confidence: tx.confidence ?? null,
-    created_at: tx.createdAt,
-    updated_at: tx.updatedAt,
+    created_at: tx.createdAt ?? new Date().toISOString(),
+    updated_at: tx.updatedAt ?? new Date().toISOString(),
   }
 
   // Safely include enrichment fields only if they are defined (to avoid sending undefined to supabase)
@@ -112,7 +112,11 @@ function formatError(error: any) {
   if (error?.code === 'PGRST204') {
     return new Error(`Schema cache stale. Please reload Supabase Schema Cache. DB Column missing: ${error.message}`);
   }
-  return error;
+  const msg = error?.message || String(error);
+  if (msg.includes('Failed to fetch') || msg.includes('typo in the url') || msg.includes('Unable to connect') || msg.includes('NetworkError')) {
+    return new Error("Gagal terhubung ke server Supabase. Pastikan koneksi internet stabil dan matikan AdBlock/Brave Shields jika menghalangi.");
+  }
+  return error instanceof Error ? error : new Error(msg);
 }
 
 export const financeRepository = {
@@ -241,12 +245,16 @@ export const financeRepository = {
   async importTransactions(items: Transaction[], owner: string) {
     ensureConfigured()
     if (!items.length) return
-    const { error } = await supabase
-      .from('transactions')
-      .upsert(items.map((x) => toTransactionRow({ ...x, userId: owner })), {
-        onConflict: 'id,owner',
-      })
-    if (error) throw formatError(error)
+    try {
+      const { error } = await supabase
+        .from('transactions')
+        .upsert(items.map((x) => toTransactionRow({ ...x, userId: owner })), {
+          onConflict: 'id,owner',
+        })
+      if (error) throw formatError(error)
+    } catch (err) {
+      throw formatError(err)
+    }
   },
 
   async addCategory(category: Category, owner: string) {

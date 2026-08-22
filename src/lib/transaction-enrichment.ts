@@ -182,35 +182,45 @@ function testAny(text: string, patterns: RegExp[]): RegExp | null {
 }
 
 function inferExpenseCategory(text: string, paymentMethod: PaymentMethodValue): { target: string; confidence: ParserConfidence; evidence: string[] } {
-  const bills = [/\b(PLN|PDAM|PAM|TELKOM|INDIHOME|BIZNET|FIRST\s+MEDIA|MYREPUBLIC|ICONNET|BPJS|PAJAK|PBB|LISTRIK|AIR|INTERNET|PULSA|PAKET\s*DATA|TELKOMSEL|XL\b|INDOSAT|TRI\b|SMARTFREN|IOH|INDOSAT\s+GSM)\b/i];
-  const subscriptions = [/\b(APPLE\.COM\/BILL|GOOGLE\s*PLAY|NETFLIX|SPOTIFY|ICLOUD|CANVA|CHATGPT|OPENAI|GITHUB|ADOBE|MICROSOFT|DROPBOX|NOTION|RECURRING|SUBSCRIPTION|LANGGANAN|YOUTUBE\s+PREMIUM|DISNEY|PRIME\s+VIDEO|VIDIO|WETV|IQIYI)\b/i];
+  const bills = [/\b(PLN|PDAM|PAM|TELKOM|INDIHOME|BIZNET|FIRST\s+MEDIA|MYREPUBLIC|ICONNET|BPJS|PAJAK|PBB|LISTRIK|AIR|INTERNET|PULSA|PAKET\s*DATA|TELKOMSEL|XL\b|INDOSAT|TRI\b|SMARTFREN|IOH|INDOSAT\s+GSM|AXIS)\b/i];
+  const housing = [/\b(KOS|KOST|KONTRAKAN|SEWA|RENT|APARTEMEN|IPL|MAINTENANCE\s*FEE|LAUNDRY|WASH|CUCI)\b/i];
+  const subscriptions = [/\b(APPLE\.COM\/BILL|GOOGLE\s*PLAY|NETFLIX|SPOTIFY|ICLOUD|CANVA|CHATGPT|OPENAI|GITHUB|ADOBE|MICROSOFT|DROPBOX|NOTION|RECURRING|SUBSCRIPTION|LANGGANAN|YOUTUBE\s+PREMIUM|DISNEY|PRIME\s+VIDEO|VIDIO|WETV|IQIYI|VIU)\b/i];
   const entertainment = [/\b(XXI|CINEMA\s*XXI|21\s*CINEPLEX|CGV|CINEPOLIS|BIOSKOP|STEAM|PLAYSTATION|XBOX|NINTENDO|KARAOKE|TIMEZONE|GAME)\b/i];
-  const food = [/\b(ALFAMART|INDOMARET|ALFAMIDI|SUPERINDO|HYPERMART|TRANSMART|FARMERS?\s+MARKET|RANCH\s+MARKET|TIPTOP|YOGYA|FOODHALL|KOPI\s+KENANGAN|FORE\b|JANJI\s+JIWA|STARBUCKS|KFC|MCD|MCDONALD|BURGER\s+KING|HOKBEN|YOSHINOYA|SOLARIA|BAKMI\s+GM|RICHEESE|CHATIME|MIXUE|GOFOOD|GRABFOOD|SHOPEEFOOD|RESTORAN|CAFE|WARUNG|RUMAH\s+MAKAN|TOKO\s+SEMBAKO|MARTABAK|NASI|COFFEE)\b/i];
+  const food = [/\b(ALFAMART|INDOMARET|IDM|ALFAMIDI|SUPERINDO|HYPERMART|TRANSMART|FARMERS?\s+MARKET|RANCH\s+MARKET|TIPTOP|YOGYA|FOODHALL|KOPI\s+KENANGAN|FORE\b|JANJI\s+JIWA|STARBUCKS|KFC|MCD|MCDONALD|BURGER\s+KING|HOKBEN|YOSHINOYA|SOLARIA|BAKMI\s+GM|RICHEESE|CHATIME|MIXUE|GOFOOD|GRABFOOD|SHOPEEFOOD|RESTORAN|CAFE|WARUNG|RUMAH\s+MAKAN|TOKO\s+SEMBAKO|MARTABAK|NASI|COFFEE|WARTEG)\b/i];
   const shopping = [/\b(SHOPEE|TOKOPEDIA|LAZADA|BLIBLI|ZALORA|TIKTOK\s*SHOP|BUKALAPAK|MATAHARI|UNIQLO|H&M|ERIGO|SOCIOLLA|WATSONS|GUARDIAN|TOKO|STORE|MARKETPLACE|ITEMKU)\b/i];
-  const transport = [/\b(GORIDE|GOCAR|GRABBIKE|GRABCAR|GOJEK(?!.*GOFOOD)|BLUEBIRD|MAXIM|MRT|KRL|COMMUTER|TRANSJAKARTA|TOL|E-?TOLL|PARKING|PARKIR|PERTAMINA|SHELL|BP\s*AKR|SPBU|MYPERTAMINA|TRAVELOKA)\b/i];
-  const health = [/\b(APOTEK|KIMIA\s+FARMA|K24|HALODOC|ALODOKTER|KLINIK|RUMAH\s+SAKIT|RS\b|LAB|PRODIA|SILOAM|HERMINA|BPJS\s+KESEHATAN|DOKTER|OBAT)\b/i];
-  const education = [/\b(SEKOLAH|KAMPUS|UNIVERSITAS|COURSE|KURSUS|UDEMY|COURSERA|DICODING|RUANGGURU|ZENIUS|SKILL\s+ACADEMY|BOOTCAMP|TUITION|SPP)\b/i];
-  const bankFees = [/\b(BIAYA\s+ADMIN|BIAYA\s+TRANSFER|ADMIN\s+BANK|TRANSFER\s+FEE|FEE|CHARGE|PAJAK\s+BUNGA|MATERAI|BIAYA\s+LAYANAN|BIAYA\s+BI\s*FAST)\b/i];
+  const ewallet = [/\b(GOPAY|OVO|DANA|LINKAJA|SHOPEEPAY|SPAY|ISAKU|TOPUP|TOP\s+UP|DOKU|IPAYMU)\b/i];
+  const transport = [/\b(GORIDE|GOCAR|GRABBIKE|GRABCAR|GOJEK(?!.*GOFOOD)|BLUEBIRD|MAXIM|INDRIVE|MRT|KRL|COMMUTER|TRANSJAKARTA|TOL|E-?TOLL|PARKING|PARKIR|PERTAMINA|SHELL|BP\s*AKR|SPBU|MYPERTAMINA|TRAVELOKA|TIKET\.COM|KAI)\b/i];
+  const health = [/\b(APOTEK|KIMIA\s+FARMA|K24|HALODOC|ALODOKTER|KLINIK|RUMAH\s+SAKIT|RS\b|LAB|PRODIA|SILOAM|HERMINA|BPJS\s+KESEHATAN|DOKTER|OBAT|PUSKESMAS)\b/i];
+  const education = [/\b(SEKOLAH|KAMPUS|UNIVERSITAS|COURSE|KURSUS|UDEMY|COURSERA|DICODING|RUANGGURU|ZENIUS|SKILL\s+ACADEMY|BOOTCAMP|TUITION|SPP|KULIAH|BUKU|GRAMEDIA)\b/i];
+  const bankFees = [/\b(BIAYA\s+ADMIN|BIAYA\s+TRANSAKSI|ADMIN\s+BANK|TRANSFER\s+FEE|FEE|CHARGE|PAJAK\s+BUNGA|MATERAI|METERAI|TAX|BIAYA\s+LAYANAN|BIAYA\s+BI\s*FAST)\b/i];
   const cashWithdrawal = [/\b(TARIK\s+TUNAI|CASH\s+WITHDRAWAL|ATM\s+WITHDRAWAL|PENARIKAN\s+TUNAI)\b/i];
-  const transferOut = [/\b(TRANSFER\s+KE|BI\s*FAST\s+KE|TRF\s+KE|TRANSFER\s+ANTAR|OUTGOING\s+TRANSFER)\b/i];
+  const transferOut = [/\b(TRANSFER\s+KE|BI\s*FAST\s+KE|TRF\s+KE|TRANSFER\s+ANTAR|OUTGOING\s+TRANSFER|KIRIM\s+DANA)\b/i];
 
   const isQrisOrEdc = paymentMethod === "qris" || paymentMethod === "debit_card";
+
+  if (!isQrisOrEdc) {
+    const mFee = testAny(text, bankFees);
+    if (mFee) return { target: "Bank Fees", confidence: "high", evidence: [`rule:bank-fees:${mFee.source}`] };
+  }
+
   const mSubs = testAny(text, subscriptions);
   if (mSubs) return { target: "Subscriptions", confidence: "high", evidence: [`rule:subscriptions:${mSubs.source}`] };
   const mEnt = testAny(text, entertainment);
   if (mEnt) return { target: "Entertainment", confidence: "high", evidence: [`rule:entertainment:${mEnt.source}`] };
   const mBill = testAny(text, bills);
   if (mBill) return { target: "Bills & Utilities", confidence: "high", evidence: [`rule:bills:${mBill.source}`] };
+  const mHousing = testAny(text, housing);
+  if (mHousing) return { target: "Housing & Rent", confidence: "high", evidence: [`rule:housing:${mHousing.source}`] };
   const mCash = testAny(text, cashWithdrawal);
   if (mCash) return { target: "Cash Withdrawal", confidence: "high", evidence: [`rule:cash-withdrawal:${mCash.source}`] };
-  const mFee = testAny(text, bankFees);
-  if (mFee) return { target: "Bank Fees", confidence: "high", evidence: [`rule:bank-fees:${mFee.source}`] };
   const mTransport = testAny(text, transport);
   if (mTransport) return { target: "Transport", confidence: "high", evidence: [`rule:transport:${mTransport.source}`] };
   const mHealth = testAny(text, health);
   if (mHealth) return { target: "Health", confidence: "high", evidence: [`rule:health:${mHealth.source}`] };
   const mEdu = testAny(text, education);
   if (mEdu) return { target: "Education", confidence: "high", evidence: [`rule:education:${mEdu.source}`] };
+  const mEwallet = testAny(text, ewallet);
+  if (mEwallet) return { target: "E-Wallet Topup", confidence: "high", evidence: [`rule:ewallet:${mEwallet.source}`] };
   const mFood = testAny(text, food);
   if (mFood) return { target: "Food & Groceries", confidence: "high", evidence: [`rule:food:${mFood.source}`] };
   const mShop = testAny(text, shopping);
@@ -221,17 +231,18 @@ function inferExpenseCategory(text: string, paymentMethod: PaymentMethodValue): 
       return { target: "Transfer Out", confidence: mTransfer ? "high" : "medium", evidence: ["rule:transfer-out"] };
     }
   }
+
   if (paymentMethod === "debit_card") return { target: "Debit Transactions", confidence: "low", evidence: ["rule:debit-fallback"] };
   return { target: "Other", confidence: "unknown", evidence: ["rule:expense-fallback"] };
 }
 
 function inferIncomeCategory(text: string): { target: string; confidence: ParserConfidence; evidence: string[] } {
   const salary = [/\b(GAJI|PAYROLL|SALARY|UPAH|HONOR|HRD)\b/i];
-  const bonus = [/\b(BONUS|THR|INSENTIF|TUNJANGAN|REWARD\s+KERJA)\b/i];
-  const cashback = [/\b(CASHBACK|REWARDS?|PROMO\s+CASHBACK|SHOPBACK)\b/i];
+  const bonus = [/\b(BONUS|THR|INSENTIF|TUNJANGAN|REWARD\s+KERJA|DIVIDEN|BUNGA|INTEREST)\b/i];
+  const cashback = [/\b(CASHBACK|REWARDS?|PROMO\s+CASHBACK|SHOPBACK|DISKON)\b/i];
   const refund = [/\b(REFUND|REVERSAL|PENGEMBALIAN|KOREKSI|CHARGEBACK)\b/i];
   const sales = [/\b(PENJUALAN|SALES|INVOICE\s+PAID|PEMBAYARAN\s+CUSTOMER|MARKETPLACE\s+PAYOUT|SETTLEMENT|TOKOPEDIA\s+WITHDRAWAL)\b/i];
-  const transferIn = [/\b(TRANSFER\s+DARI|BI\s*FAST\s+DARI|TRF\s+DARI|INCOMING\s+TRANSFER|DARI\s+BANK|TRANSFER\s+ANTAR)\b/i];
+  const transferIn = [/\b(TRANSFER\s+DARI|BI\s*FAST\s+DARI|TRF\s+DARI|INCOMING\s+TRANSFER|DARI\s+BANK|TRANSFER\s+ANTAR|TERIMA\s+DANA)\b/i];
   const mSalary = testAny(text, salary);
   if (mSalary) return { target: "Salary", confidence: "high", evidence: [`rule:salary:${mSalary.source}`] };
   const mBonus = testAny(text, bonus);

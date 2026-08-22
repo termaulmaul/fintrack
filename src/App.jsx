@@ -9,7 +9,10 @@ export default function App() {
   })
 
   const logout = () => {
-    try { localStorage.removeItem('fintrack_admin_auth') } catch { /* ignore storage errors */ }
+    try {
+      localStorage.removeItem('fintrack_admin_auth')
+      localStorage.removeItem('fintrack_user')
+    } catch { /* ignore storage errors */ }
     setAuth(false)
   }
 

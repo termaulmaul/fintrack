@@ -36,6 +36,7 @@ const DEFAULT_EXPENSE_CATEGORIES = [
   { id: "transfer", name: "Transfer Out", type: "expense", color: "#64748b", icon: "↗️" },
   { id: "fees", name: "Bank Fees", type: "expense", color: "#ef4444", icon: "💳" },
   { id: "cash", name: "Cash Withdrawal", type: "expense", color: "#a78bfa", icon: "💵" },
+  { id: "ewallet", name: "E-Wallet Topup", type: "expense", color: "#14b8a6", icon: "📱" },
   { id: "entertainment", name: "Entertainment", type: "expense", color: "#f59e0b", icon: "🎮" },
   { id: "education", name: "Education", type: "expense", color: "#06b6d4", icon: "📚" },
   { id: "laundry", name: "Laundry", type: "expense", color: "#0ea5e9", icon: "🧺" },
@@ -67,22 +68,23 @@ const DEFAULT_FINANCIAL_ASSUMPTIONS = {
 
 // Auto-categorization rules
 const CATEGORIZATION_RULES = [
-  { patterns: [/transfer dari/i, /^dari /i, /bi fast dari/i, /masuk dari/i], category: "transfer_in", type: "income" },
-  { patterns: [/transfer ke/i, /bi fast ke/i, /keluar ke/i], category: "transfer", type: "expense" },
-  { patterns: [/pembayaran qr/i, /qris/i], category: "shopping", type: "expense" },
-  { patterns: [/shopee/i, /tokopedia/i, /lazada/i, /blibli/i, /bukalapak/i, /itemku/i], category: "shopping", type: "expense" },
-  { patterns: [/gopay/i, /ovo/i, /dana/i, /doku/i, /ipaymu/i, /linkaja/i], category: "bills", type: "expense" },
-  { patterns: [/indosat/i, /telkomsel/i, /xl /i, /tri /i, /ioh/i, /by\.u/i], category: "bills", type: "expense" },
-  { patterns: [/pln /i, /listrik/i, /pdam/i, /gas bumi/i], category: "bills", type: "expense" },
-  { patterns: [/alfamart/i, /indomaret/i, /sembako/i, /warung/i, /bakery/i, /coffee/i, /restoran/i, /makan/i, /cafe/i], category: "food", type: "expense" },
-  { patterns: [/guardian/i, /apotek/i, /kimia farma/i, /klinik/i, /rs /i, /rumah sakit/i], category: "health", type: "expense" },
-  { patterns: [/biaya administrasi/i, /biaya transaksi/i, /transfer fee/i, /admin fee/i], category: "fees", type: "expense" },
+  { patterns: [/transfer dari/i, /^dari /i, /bi fast dari/i, /masuk dari/i, /terima dana/i], category: "transfer_in", type: "income" },
+  { patterns: [/transfer ke/i, /bi fast ke/i, /keluar ke/i, /kirim dana/i], category: "transfer", type: "expense" },
+  { patterns: [/pembayaran qr/i, /qris/i, /shopee/i, /tokopedia/i, /lazada/i, /blibli/i, /bukalapak/i, /itemku/i, /tiktok shop/i], category: "shopping", type: "expense" },
+  { patterns: [/gopay/i, /ovo/i, /dana/i, /doku/i, /ipaymu/i, /linkaja/i, /shopeepay/i, /spay/i, /isaku/i, /top ?up/i], category: "ewallet", type: "expense" },
+  { patterns: [/indosat/i, /telkomsel/i, /xl /i, /tri /i, /ioh/i, /by\.u/i, /smartfren/i, /axis/i, /pulsa/i, /paket data/i], category: "bills", type: "expense" },
+  { patterns: [/pln /i, /listrik/i, /pdam/i, /gas bumi/i, /bpjs/i, /indihome/i, /biznet/i, /first media/i, /air/i], category: "bills", type: "expense" },
+  { patterns: [/kos/i, /kost/i, /kontrakan/i, /sewa/i, /rent/i, /apartemen/i, /laundry/i, /wash/i, /cuci/i], category: "housing", type: "expense" },
+  { patterns: [/alfamart/i, /indomaret/i, /idm /i, /alfamidi/i, /superindo/i, /hypermart/i, /transmart/i, /sembako/i, /warung/i, /bakery/i, /coffee/i, /restoran/i, /makan/i, /cafe/i, /gofood/i, /grabfood/i, /shopeefood/i, /mcdonald/i, /kfc/i, /starbucks/i, /kopi kenangan/i, /janji jiwa/i, /chatime/i, /mixue/i, /warteg/i, /nasi padang/i], category: "food", type: "expense" },
+  { patterns: [/guardian/i, /apotek/i, /kimia farma/i, /k24/i, /klinik/i, /rs /i, /rumah sakit/i, /halodoc/i, /alodokter/i, /puskesmas/i], category: "health", type: "expense" },
+  { patterns: [/biaya administrasi/i, /biaya transaksi/i, /transfer fee/i, /admin fee/i, /biaya admin/i, /pajak/i, /tax/i, /meterai/i], category: "fees", type: "expense" },
   { patterns: [/penarikan tunai/i, /tarik tunai/i, /atm/i, /cash withdrawal/i], category: "cash", type: "expense" },
-  { patterns: [/cashback/i, /shopback/i, /refund/i, /pengembalian/i, /kembali/i], category: "cashback", type: "income" },
-  { patterns: [/gaji/i, /salary/i, /payroll/i, /thr/i], category: "salary", type: "income" },
-  { patterns: [/netflix/i, /spotify/i, /youtube premium/i, /disney/i, /vidio/i], category: "subscriptions", type: "expense" },
-  { patterns: [/grab/i, /gojek/i, /ojek/i, /taxi/i, /transjakarta/i, /kereta/i, /bus /i], category: "transport", type: "expense" },
-  { patterns: [/udemy/i, /coursera/i, /spp/i, /uang sekolah/i, /buku/i], category: "education", type: "expense" },
+  { patterns: [/cashback/i, /shopback/i, /refund/i, /pengembalian/i, /kembali/i, /promo/i, /diskon/i], category: "cashback", type: "income" },
+  { patterns: [/gaji/i, /salary/i, /payroll/i, /thr/i, /bonus/i, /dividen/i, /bunga/i, /interest/i], category: "salary", type: "income" },
+  { patterns: [/netflix/i, /spotify/i, /youtube premium/i, /disney/i, /vidio/i, /we tv/i, /viu/i], category: "subscriptions", type: "expense" },
+  { patterns: [/grab/i, /gojek/i, /ojek/i, /taxi/i, /transjakarta/i, /kereta/i, /bus /i, /maxim/i, /indrive/i, /bluebird/i, /krl/i, /mrt/i, /lrt/i, /kai/i, /tol/i, /parkir/i, /bensin/i, /pertamina/i, /shell/i], category: "transport", type: "expense" },
+  { patterns: [/udemy/i, /coursera/i, /spp/i, /uang sekolah/i, /buku/i, /kuliah/i, /gramedia/i, /ruangguru/i, /zenius/i], category: "education", type: "expense" },
+  { patterns: [/traveloka/i, /tiket\.com/i, /pegipegi/i, /agoda/i, /hotel/i, /pesawat/i], category: "travel", type: "expense" },
 ];
 
 function autoCategorize(remarks, amount) {
@@ -2140,7 +2142,7 @@ function ImportPage({ categories, onImport, toast }) {
     const lowConf = editableRows.filter(t => t.confidence < 0.5).length;
 
     return (
-      <div style={{ display: "flex", flexDirection: "column", gap: 20, width: "100%", maxWidth: 1040, marginInline: "auto" }}>
+      <div style={{ display: "flex", flexDirection: "column", gap: 20 }}>
         {/* Summary */}
         <div style={{ background: "rgba(255,255,255,0.03)", border: "1px solid rgba(255,255,255,0.07)", borderRadius: 16, padding: 20 }}>
           <h3 style={{ margin: "0 0 16px", fontSize: 15, color: "#cbd5e1" }}>Import Summary</h3>
@@ -2159,7 +2161,7 @@ function ImportPage({ categories, onImport, toast }) {
           <div style={{ padding: "12px 16px", borderBottom: "1px solid rgba(255,255,255,0.06)", fontSize: 13, color: "#64748b" }}>
             Review and edit before importing. Yellow rows = low confidence.
           </div>
-          <div style={{ overflowX: "auto", maxHeight: 400 }}>
+          <div style={{ overflowX: "auto" }}>
             <table style={{ width: "100%", borderCollapse: "collapse" }}>
               <thead style={{ background: "rgba(255,255,255,0.03)", position: "sticky", top: 0 }}>
                 <tr>
@@ -2223,7 +2225,7 @@ function ImportPage({ categories, onImport, toast }) {
   }
 
   return (
-    <div style={{ display: "flex", flexDirection: "column", gap: 20, width: "100%", maxWidth: 1040, marginInline: "auto" }}>
+    <div style={{ display: "flex", flexDirection: "column", gap: 20 }}>
       <div style={{ background: "rgba(99,102,241,0.1)", border: "1px solid rgba(99,102,241,0.3)", borderRadius: 12, padding: "14px 18px", fontSize: 14, color: "#a5b4fc" }}>
         💡 <strong>How it works:</strong> Copy-paste your bank statement text (from PDF viewer or e-banking export), and the parser will extract all transactions automatically.
       </div>
@@ -2375,7 +2377,9 @@ function CategoriesPage({ categories, onAdd, onEdit, toast }) {
 export default function App({ onLogout }) {
   const vw = useViewport();
   const isMobile = vw < 640;
-  const store = useFinanceStore("admin");
+  let owner = "admin";
+  try { owner = localStorage.getItem("fintrack_user") || "admin"; } catch { /* ignore storage errors */ }
+  const store = useFinanceStore(owner);
   const { assumptions: financialAssumptions, setAssumptions: setFinancialAssumptions } = useFinancialAssumptions();
   const [dateFilter, setDateFilter] = useState({ mode: "month", from: "", to: "" });
   const filteredTransactions = useMemo(() => getFilteredTransactions(store.transactions, dateFilter, store.categories), [
@@ -2420,7 +2424,7 @@ export default function App({ onLogout }) {
   ];
 
   return (
-    <div style={{ minHeight: "100vh", position: "relative", display: "flex", flexDirection: "column", width: "100%" }}>
+    <div style={{ height: "100%", position: "relative", display: "flex", flexDirection: "column", width: "100%", overflow: "hidden" }}>
       <a href="#main-content" className="skip-to-content">Skip to content</a>
       <style>{`
         @keyframes navGlow { 0%,100%{box-shadow:0 0 0 0 rgba(124,156,255,0)} 50%{box-shadow:0 0 24px -6px rgba(124,156,255,0.55)} }
@@ -2523,39 +2527,42 @@ export default function App({ onLogout }) {
       </header>
 
       <main id="main-content" role="tabpanel" style={{
-        width: "100%", padding: "clamp(16px, 2.4vw, 28px)", flex: 1,
+        width: "100%", flex: 1,
+        overflowY: "auto", overflowX: "hidden",
         paddingBottom: isMobile ? 80 : undefined,
       }}>
-        {page === "dashboard" && (
-          <DashboardPage
-            categories={store.categories}
-            analytics={analytics}
-            dateFilter={dateFilter}
-            setDateFilter={setDateFilter}
-            financialAssumptions={financialAssumptions}
-            setFinancialAssumptions={setFinancialAssumptions}
-            onNavigate={setPage}
-          />
-        )}
-        {page === "transactions" && (
-          <TransactionsPage
-            transactions={store.transactions} categories={store.categories}
-            onAdd={store.addTransaction} onEdit={store.updateTransaction}
-            onDelete={store.deleteTransaction} onBulkDelete={store.bulkDelete}
-            toast={toast}
-          />
-        )}
-        {page === "import" && (
-          <ImportPage categories={store.categories} onImport={store.importTransactions} toast={toast} />
-        )}
-        {page === "categories" && (
-          <CategoriesPage
-            categories={store.categories}
-            onAdd={store.addCategory}
-            onEdit={store.updateCategory}
-            toast={toast}
-          />
-        )}
+        <div style={{ width: "100%", padding: "clamp(16px, 2.4vw, 28px)" }}>
+          {page === "dashboard" && (
+            <DashboardPage
+              categories={store.categories}
+              analytics={analytics}
+              dateFilter={dateFilter}
+              setDateFilter={setDateFilter}
+              financialAssumptions={financialAssumptions}
+              setFinancialAssumptions={setFinancialAssumptions}
+              onNavigate={setPage}
+            />
+          )}
+          {page === "transactions" && (
+            <TransactionsPage
+              transactions={store.transactions} categories={store.categories}
+              onAdd={store.addTransaction} onEdit={store.updateTransaction}
+              onDelete={store.deleteTransaction} onBulkDelete={store.bulkDelete}
+              toast={toast}
+            />
+          )}
+          {page === "import" && (
+            <ImportPage categories={store.categories} onImport={store.importTransactions} toast={toast} />
+          )}
+          {page === "categories" && (
+            <CategoriesPage
+              categories={store.categories}
+              onAdd={store.addCategory}
+              onEdit={store.updateCategory}
+              toast={toast}
+            />
+          )}
+        </div>
       </main>
 
       {/* Footer — hidden on mobile (bottom nav replaces it) */}

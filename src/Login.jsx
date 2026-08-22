@@ -1,7 +1,9 @@
 import { useState } from 'react'
 
-const ADMIN_USER = 'admin'
-const ADMIN_PASS = 'admin'
+const USERS = {
+  admin: 'Somayenak04.!@#$',
+  ayuizza: 'ayuizza2026',
+}
 
 export default function Login({ onSuccess }) {
   const isMobile = typeof window !== 'undefined' ? window.innerWidth < 480 : false
@@ -15,11 +17,15 @@ export default function Login({ onSuccess }) {
     setErr('')
     setLoading(true)
     setTimeout(() => {
-      if (user.trim() === ADMIN_USER && pass === ADMIN_PASS) {
-        try { localStorage.setItem('fintrack_admin_auth', '1') } catch { /* ignore storage errors */ }
+      const key = user.trim().toLowerCase()
+      if (USERS[key] && pass === USERS[key]) {
+        try {
+          localStorage.setItem('fintrack_admin_auth', '1')
+          localStorage.setItem('fintrack_user', key)
+        } catch { /* ignore storage errors */ }
         onSuccess()
       } else {
-        setErr('Kredensial salah. Gunakan admin / admin.')
+        setErr('Kredensial salah.')
         setLoading(false)
       }
     }, 180)
@@ -87,12 +93,6 @@ export default function Login({ onSuccess }) {
               {loading ? 'Authenticating…' : 'Launch Dashboard →'}
             </button>
 
-            <div style={foot}>
-              <span style={{ color: 'var(--text-mute)' }}>Dev hint:</span>{' '}
-              <code style={code}>admin</code>
-              <span style={{ color: 'var(--text-mute)' }}> / </span>
-              <code style={code}>admin</code>
-            </div>
           </form>
         </div>
       </div>
@@ -199,22 +199,6 @@ const btn = {
   cursor: 'pointer',
   transition: 'transform .15s ease, box-shadow .15s ease, background .15s ease',
   boxShadow: '0 10px 30px -12px rgba(124,156,255,0.55)',
-}
-
-const foot = {
-  marginTop: 6,
-  fontSize: 12,
-  color: 'var(--text-dim)',
-  textAlign: 'center',
-}
-
-const code = {
-  fontFamily: 'ui-monospace, SFMono-Regular, Menlo, monospace',
-  background: 'rgba(148,163,184,0.12)',
-  padding: '2px 6px',
-  borderRadius: 6,
-  color: 'var(--text)',
-  fontSize: 11.5,
 }
 
 const errBox = {
