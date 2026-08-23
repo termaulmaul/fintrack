@@ -229,5 +229,22 @@ describe("transaction enrichment parser", () => {
     // Indonesian Dimsum
     const dimsumParsed = parseTransactionDescription("Pembayaran QR ke DIMSUM_BENHIL 605147127546");
     expect(inferCategory({ type: "expense", description: "Pembayaran QR ke DIMSUM_BENHIL 605147127546" }, CATEGORIES, dimsumParsed).categoryId).toBe("food");
+
+    // Indonesian Electronics & Gadget Retailers
+    const erafoneParsed = parseTransactionDescription("Transaksi di EDC ERAFONE SENAYAN CITY MALLJakarta PusatID");
+    expect(erafoneParsed.merchant).toBe("Erafone");
+    expect(inferCategory({ type: "expense", description: "Transaksi di EDC ERAFONE SENAYAN CITY MALLJakarta PusatID" }, CATEGORIES, erafoneParsed).categoryId).toBe("shopping");
+
+    const urbanParsed = parseTransactionDescription("Transaksi di EDC URBAN REPUBLIC SENAYAN CIJakarta PusatID");
+    expect(urbanParsed.merchant).toBe("Urban Republic");
+    expect(inferCategory({ type: "expense", description: "Transaksi di EDC URBAN REPUBLIC SENAYAN CIJakarta PusatID" }, CATEGORIES, urbanParsed).categoryId).toBe("shopping");
+
+    const iboxParsed = parseTransactionDescription("Pembayaran QR ke IBOX GRAND INDONESIA");
+    expect(iboxParsed.merchant).toBe("iBox");
+    expect(inferCategory({ type: "expense", description: "Pembayaran QR ke IBOX GRAND INDONESIA" }, CATEGORIES, iboxParsed).categoryId).toBe("shopping");
+
+    const iphoneParsed = parseTransactionDescription("Transfer ke BANK MANDIRI FLIPTECH LENTERA INS 1570006217393 16 pro");
+    expect(inferCategory({ type: "expense", description: "Transfer ke BANK MANDIRI FLIPTECH LENTERA INS 1570006217393 16 pro" }, CATEGORIES, iphoneParsed).categoryId).toBe("shopping");
   });
 });
+
