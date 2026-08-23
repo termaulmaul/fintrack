@@ -1441,17 +1441,28 @@ function CatBadge({ cat, size = "sm" }) {
 function Modal({ open, onClose, title, children, width = 560 }) {
   const dialogRef = useRef(null);
   const titleId = useRef(`modal-title-${Math.random().toString(36).slice(2, 7)}`);
+  const onCloseRef = useRef(onClose);
+  onCloseRef.current = onClose;
 
   useEffect(() => {
     if (!open) return;
     const prev = document.activeElement;
     const el = dialogRef.current;
     if (el) {
-      const focusable = el.querySelectorAll('button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])');
-      if (focusable.length) focusable[0].focus();
+      // Focus first input/select/textarea if available, or first focusable element
+      const inputEl = el.querySelector('input:not([type="hidden"]), select, textarea');
+      if (inputEl) {
+        inputEl.focus();
+      } else {
+        const focusable = el.querySelectorAll('button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])');
+        if (focusable.length) focusable[0].focus();
+      }
     }
     const handleKey = (e) => {
-      if (e.key === "Escape") { onClose(); return; }
+      if (e.key === "Escape") {
+        onCloseRef.current?.();
+        return;
+      }
       if (e.key === "Tab" && el) {
         const focusable = el.querySelectorAll('button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])');
         if (!focusable.length) return;
@@ -1467,7 +1478,7 @@ function Modal({ open, onClose, title, children, width = 560 }) {
       document.body.style.overflow = "";
       if (prev && typeof prev.focus === "function") prev.focus();
     };
-  }, [open, onClose]);
+  }, [open]);
 
   if (!open) return null;
   return (
