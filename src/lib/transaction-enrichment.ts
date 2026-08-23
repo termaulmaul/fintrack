@@ -381,19 +381,18 @@ function inferExpenseCategory(text: string, paymentMethod: PaymentMethodValue): 
   if (mFood) return { target: "Food & Groceries", confidence: "high", evidence: [`rule:food:${mFood.source}`] };
   const mShop = testAny(text, shopping);
   if (mShop) return { target: "Shopping", confidence: "high", evidence: [`rule:shopping:${mShop.source}`] };
-  if (!isQrisOrEdc) {
-    const mTransfer = testAny(text, transferOut);
-    if (mTransfer || paymentMethod === "bank_transfer") {
-      return { target: "Transfer Out", confidence: mTransfer ? "high" : "medium", evidence: ["rule:transfer-out"] };
-    }
+  const mTransfer = testAny(text, transferOut);
+  if (mTransfer || (!isQrisOrEdc && paymentMethod === "bank_transfer")) {
+    return { target: "Transfer Out", confidence: mTransfer ? "high" : "medium", evidence: ["rule:transfer-out"] };
   }
+
 
   if (paymentMethod === "debit_card") return { target: "Debit Transactions", confidence: "low", evidence: ["rule:debit-fallback"] };
   return { target: "Other", confidence: "unknown", evidence: ["rule:expense-fallback"] };
 }
 
 function inferIncomeCategory(text: string): { target: string; confidence: ParserConfidence; evidence: string[] } {
-  const salary = [/\b(GAJI|PAYROLL|SALARY|UPAH|HONOR|HONORARIUM|INCOME\s+BULANAN|PENGHASILAN|HRD|PAYSLIP)\b/i];
+  const salary = [/\b(GAJI\w*|PAYROLL\w*|SALARY\w*|UPAH\w*|HONOR\w*|HONORARIUM|INCOME\s+BULANAN|PENGHASILAN|HRD|PAYSLIP)\b/i];
   const bonus = [/\b(BONUS|THR\b|TUNJANGAN|INSENTIF|KOMISI|DIVIDEN|BAGI\s+HASIL|BUNGA\s+BANK|BUNGA\s+TABUNGAN|INTEREST|YIELD)\b/i];
   const cashback = [/\b(CASHBACK|SHOPBACK|PROMO\s+CASHBACK|REWARD|POIN\s+REWARD|DISKON|POTONGAN|TARIK\s+POIN)\b/i];
   const refund = [/\b(REFUND|REVERSAL|PENGEMBALIAN\s+DANA|PENGEMBALIAN|KOREKSI|RETUR|BATAL\s+TRANSAKSI)\b/i];

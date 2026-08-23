@@ -70,7 +70,7 @@ const DEFAULT_FINANCIAL_ASSUMPTIONS = {
 // Auto-categorization rules with rich Indonesian context
 const CATEGORIZATION_RULES = [
   // Income Rules
-  { patterns: [/\b(gaji|payroll|salary|upah|honor|honorarium|income\s+bulanan|penghasilan|hrd|payslip)\b/i], category: "salary", type: "income" },
+  { patterns: [/\b(gaji\w*|payroll\w*|salary\w*|upah\w*|honor\w*|honorarium|income\s+bulanan|penghasilan|hrd|payslip)\b/i], category: "salary", type: "income" },
   { patterns: [/\b(cashback|shopback|promo\s+cashback|reward|poin\s+reward|diskon|potongan|tarik\s+poin)\b/i], category: "cashback", type: "income" },
   { patterns: [/\b(refund|reversal|pengembalian\s+dana|pengembalian|koreksi|retur|batal\s+transaksi)\b/i], category: "refund", type: "income" },
   { patterns: [/\b(penjualan|sales|tokopedia\s+withdrawal|shopee\s+withdrawal|marketplace\s+payout|settlement|proyek|project|hasil\s+jualan|invoice\s+paid)\b/i], category: "sales", type: "income" },
@@ -1239,6 +1239,8 @@ function TransactionForm({ categories, onSave, initial = {}, onClose }) {
     description: "", merchant: "", notes: "", paymentMethod: "",
     ...initial,
   });
+  const [typeTouched, setTypeTouched] = useState(Boolean(initial.type && initial.id));
+  const [merchantTouched, setMerchantTouched] = useState(Boolean(initial.merchant && initial.id));
   const [paymentMethodTouched, setPaymentMethodTouched] = useState(Boolean(initial.paymentMethod && initial.paymentMethod !== "unknown"));
   const [categoryTouched, setCategoryTouched] = useState(Boolean(initial.category && initial.category !== "other_exp" && initial.category !== "other_inc") || Boolean(initial.categorySource === "user"));
 
@@ -1249,17 +1251,38 @@ function TransactionForm({ categories, onSave, initial = {}, onClose }) {
 
   const set = (k, v) => setForm(p => {
     const next = { ...p, [k]: v };
-    if (k === "type") { next.category = v === "expense" ? "other_exp" : "other_inc"; next.categorySource = undefined; setCategoryTouched(false); }
+    if (k === "type") {
+      setTypeTouched(true);
+      next.category = v === "expense" ? "other_exp" : "other_inc";
+      next.categorySource = undefined;
+      setCategoryTouched(false);
+    }
+    if (k === "merchant") setMerchantTouched(true);
     if (k === "paymentMethod") setPaymentMethodTouched(true);
     if (k === "category") { setCategoryTouched(true); next.categorySource = "user"; }
     if (k === "description") {
-      const inferred = inferPaymentMethod(v);
+      const parsed = parseTransactionDescription(v);
+      // 1. Auto-detect type if not manually toggled by user
+      if (!typeTouched) {
+        const isIncomeMatch = /\b(gaji\w*|payroll\w*|salary\w*|upah\w*|honor\w*|honorarium|income\s+bulanan|penghasilan|hrd|payslip|cashback|shopback|refund|reversal|penjualan|sales|dividen|bunga\s+bank|interest)\b/i.test(v);
+        if (isIncomeMatch) {
+          next.type = "income";
+        }
+      }
+      // 2. Auto-fill merchant if not manually edited
+      if (!merchantTouched && parsed.merchant) {
+        next.merchant = parsed.merchant;
+      }
+      // 3. Auto-fill payment method if not manually edited
       const isAutoEligible = !paymentMethodTouched || !next.paymentMethod || next.paymentMethod === "unknown";
-      if (isAutoEligible && inferred.value) next.paymentMethod = inferred.value;
+      if (isAutoEligible && parsed.paymentMethod && parsed.paymentMethod !== "unknown") {
+        next.paymentMethod = parsed.paymentMethod;
+      }
+      // 4. Auto-infer category in real-time
       const inferredCategory = inferCategory(
-        { ...next, description: v, paymentMethod: inferred.value || next.paymentMethod },
+        { ...next, description: v, type: next.type, paymentMethod: parsed.paymentMethod || next.paymentMethod },
         categories,
-        { paymentMethod: inferred.value || next.paymentMethod, paymentChannel: next.paymentChannel },
+        parsed,
       );
       const isCategoryAutoEligible = !categoryTouched || !next.category || next.category === "other_exp" || next.category === "other_inc";
       if (isCategoryAutoEligible && inferredCategory.categoryId) {
@@ -1271,6 +1294,7 @@ function TransactionForm({ categories, onSave, initial = {}, onClose }) {
     }
     return next;
   });
+
 
   const handleSave = async () => {
     if (!form.amount || !form.date || !form.description) return;

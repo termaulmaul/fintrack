@@ -187,9 +187,13 @@ describe("transaction enrichment parser", () => {
 
   it("category income salary/cashback/refund", () => {
     expect(inferCategory({ type: "income", description: "GAJI APRIL" }, CATEGORIES, parseTransactionDescription("GAJI APRIL")).categoryId).toBe("salary");
+    expect(inferCategory({ type: "income", description: "Transfer Payroll0626 PT MAJU JAYA" }, CATEGORIES, parseTransactionDescription("Transfer Payroll0626 PT MAJU JAYA")).categoryId).toBe("salary");
+    expect(inferCategory({ type: "income", description: "Payroll0626" }, CATEGORIES, parseTransactionDescription("Payroll0626")).categoryId).toBe("salary");
+    expect(inferCategory({ type: "income", description: "Gaji0626" }, CATEGORIES, parseTransactionDescription("Gaji0626")).categoryId).toBe("salary");
     expect(inferCategory({ type: "income", description: "Cashback QRIS" }, CATEGORIES, parseTransactionDescription("Cashback QRIS")).categoryId).toBe("cashback");
     expect(inferCategory({ type: "income", description: "Refund Shopee" }, CATEGORIES, parseTransactionDescription("Refund Shopee")).categoryId).toBe("refund");
   });
+
 
   it("category fallback unknown", () => {
     expect(inferCategory({ type: "expense", description: "xxx yyy zzz" }, CATEGORIES, parseTransactionDescription("xxx yyy zzz")).categoryId).toBe("other_exp");
