@@ -69,19 +69,120 @@ function canonicalizePaymentMethod(value: unknown): PaymentMethodValue | null {
 }
 
 const MERCHANT_ALIASES: Array<{ canonical: string; aliases: string[] }> = [
+  // E-commerce & Marketplaces
   { canonical: "Tokopedia", aliases: ["TOKOPEDIA", "TOKPED", "TOKOPEDIA VA"] },
-  { canonical: "Shopee", aliases: ["SHOPEE", "SPAY", "SHOPEEPAY"] },
-  { canonical: "Gojek", aliases: ["GOJEK", "GOFOOD"] },
-  { canonical: "GoPay", aliases: ["GOPAY"] },
-  { canonical: "Grab", aliases: ["GRAB", "GRABFOOD"] },
-  { canonical: "Indomaret", aliases: ["INDOMARET", "INDOMRT"] },
-  { canonical: "Alfamart", aliases: ["ALFAMART", "ALFA"] },
-  { canonical: "PLN", aliases: ["PLN", "PLN MOBILE"] },
-  { canonical: "Telkomsel", aliases: ["TELKOMSEL", "TSEL"] },
+  { canonical: "Shopee", aliases: ["SHOPEE", "SPAY", "SHOPEEPAY", "AIRPAY INTERNATIONAL"] },
+  { canonical: "Lazada", aliases: ["LAZADA"] },
+  { canonical: "Blibli", aliases: ["BLIBLI"] },
+  { canonical: "Bukalapak", aliases: ["BUKALAPAK"] },
+  { canonical: "TikTok Shop", aliases: ["TIKTOK SHOP", "TIKTOKSHOP", "TIKTOK"] },
+  { canonical: "Itemku", aliases: ["ITEMKU"] },
+  { canonical: "Zalora", aliases: ["ZALORA"] },
+
+  // Supermarkets & Minimarkets
+  { canonical: "Indomaret", aliases: ["INDOMARET", "INDOMRT", "IDM", "IDM QRIS"] },
+  { canonical: "Alfamart", aliases: ["ALFAMART", "ALFA", "SAT ALFAMART"] },
+  { canonical: "Alfamidi", aliases: ["ALFAMIDI", "MIDI"] },
+  { canonical: "Super Indo", aliases: ["SUPERINDO", "SUPER INDO"] },
+  { canonical: "Hypermart", aliases: ["HYPERMART"] },
+  { canonical: "Transmart", aliases: ["TRANSMART", "CARREFOUR"] },
+  { canonical: "FamilyMart", aliases: ["FAMILYMART", "FAMILY MART", "FMI GROGOL", "FMI QR", "FMI"] },
+  { canonical: "Lawson", aliases: ["LAWSON"] },
+  { canonical: "Farmers Market", aliases: ["FARMERS MARKET", "FARMERS"] },
+  { canonical: "Ranch Market", aliases: ["RANCH MARKET"] },
+  { canonical: "Grand Lucky", aliases: ["GRAND LUCKY"] },
+
+  // Food & Beverage Chains & Coffee
+  { canonical: "Kopi Kenangan", aliases: ["KOPI KENANGAN", "KENANGAN"] },
+  { canonical: "Fore Coffee", aliases: ["FORE COFFEE", "FORE"] },
+  { canonical: "Janji Jiwa", aliases: ["JANJI JIWA"] },
+  { canonical: "Point Coffee", aliases: ["POINT COFFEE"] },
+  { canonical: "Tomoro Coffee", aliases: ["TOMORO COFFEE", "TOMORO"] },
+  { canonical: "Kopi Nako", aliases: ["KOPI NAKO"] },
+  { canonical: "Starbucks", aliases: ["STARBUCKS", "SBX"] },
+  { canonical: "McDonald's", aliases: ["MCDONALD", "MCD"] },
+  { canonical: "KFC", aliases: ["KFC", "KENTUCKY FRIED CHICKEN"] },
+  { canonical: "Burger King", aliases: ["BURGER KING", "BK"] },
+  { canonical: "HokBen", aliases: ["HOKBEN", "HOKA HOKA BENTO"] },
+  { canonical: "Yoshinoya", aliases: ["YOSHINOYA"] },
+  { canonical: "Solaria", aliases: ["SOLARIA"] },
+  { canonical: "Bakmi GM", aliases: ["BAKMI GM"] },
+  { canonical: "Richeese Factory", aliases: ["RICHEESE", "RICHEESE FACTORY"] },
+  { canonical: "Mie Gacoan", aliases: ["MIE GACOAN", "GACOAN"] },
+  { canonical: "Chatime", aliases: ["CHATIME"] },
+  { canonical: "Mixue", aliases: ["MIXUE"] },
+  { canonical: "J.CO Donuts", aliases: ["J.CO", "JCO"] },
+  { canonical: "Pizza Hut", aliases: ["PIZZA HUT"] },
+  { canonical: "Domino's Pizza", aliases: ["DOMINO'S", "DOMINOS"] },
+  { canonical: "Marugame Udon", aliases: ["MARUGAME", "MARUGAME UDON"] },
+  { canonical: "D'Cost", aliases: ["D'COST", "DCOST"] },
+  { canonical: "Holland Bakery", aliases: ["HOLLAND BAKERY"] },
+  { canonical: "Elud Cake & Bakery", aliases: ["ELUD CAKE", "ELUD"] },
+
+  // Transport & Ride Hailing
+  { canonical: "Gojek", aliases: ["GOJEK", "GOFOOD", "GORIDE", "GOCAR"] },
+  { canonical: "GoPay", aliases: ["GOPAY", "DOMPET ANAK BANGSA", "PT DOMPET ANAK BANGSA"] },
+  { canonical: "Grab", aliases: ["GRAB", "GRABFOOD", "GRABBIKE", "GRABCAR"] },
+  { canonical: "Maxim", aliases: ["MAXIM"] },
+  { canonical: "inDrive", aliases: ["INDRIVE"] },
+  { canonical: "Bluebird", aliases: ["BLUEBIRD", "BLUE BIRD", "MYBLUEBIRD"] },
+  { canonical: "KAI", aliases: ["KAI", "KERETA API", "KAI ACCESS", "ACCESS BY KAI"] },
+  { canonical: "MRT Jakarta", aliases: ["MRT JAKARTA", "MRT"] },
+  { canonical: "Transjakarta", aliases: ["TRANSJAKARTA", "TJ"] },
+  { canonical: "Pertamina", aliases: ["PERTAMINA", "MYPERTAMINA", "SPBU PERTAMINA"] },
+  { canonical: "Shell", aliases: ["SHELL", "SPBU SHELL"] },
+  { canonical: "BP-AKR", aliases: ["BP-AKR", "BP AKR", "SPBU BP"] },
+
+  // Digital Wallets & Fintech
+  { canonical: "DANA", aliases: ["DANA", "ESPAY DEBIT INDONESIA", "PT ESPAY"] },
+  { canonical: "OVO", aliases: ["OVO", "VISIONET INTERNASIONAL"] },
+  { canonical: "LinkAja", aliases: ["LINKAJA", "FINTEK KARYA NUSANTARA"] },
+  { canonical: "Flip", aliases: ["FLIPTECH", "FLIPTECH LENTERA INS", "FLIP"] },
+  { canonical: "Xendit", aliases: ["SINAR DIGITAL TERDEPAN", "XENDIT"] },
+  { canonical: "Midtrans", aliases: ["MIDTRANS"] },
+  { canonical: "iPaymu", aliases: ["IPAYMU"] },
+  { canonical: "ShopBack", aliases: ["SHOPBACK", "CITIBANK PTSHOPBACKMITRASEJAHTERA"] },
+
+  // Telco & Utilities
+  { canonical: "PLN", aliases: ["PLN", "PLN MOBILE", "LISTRIK"] },
+  { canonical: "Telkomsel", aliases: ["TELKOMSEL", "TSEL", "BY.U", "BY U"] },
+  { canonical: "Indosat Ooredoo Hutchison", aliases: ["INDOSAT", "IM3", "IOH", "INDOSAT GSM", "TRI", "THREE"] },
+  { canonical: "XL Axiata", aliases: ["XL AXIATA", "XL", "AXIS"] },
+  { canonical: "Smartfren", aliases: ["SMARTFREN"] },
+  { canonical: "IndiHome", aliases: ["INDIHOME", "TELKOM"] },
+  { canonical: "Biznet", aliases: ["BIZNET"] },
+  { canonical: "First Media", aliases: ["FIRST MEDIA", "FIRSTMEDIA"] },
+  { canonical: "MyRepublic", aliases: ["MYREPUBLIC"] },
+  { canonical: "BPJS", aliases: ["BPJS KESEHATAN", "BPJS KETENAGAKERJAAN", "BPJS"] },
+
+  // Subscriptions & Tech
   { canonical: "Netflix", aliases: ["NETFLIX", "NETFLIX.COM"] },
-  { canonical: "Apple", aliases: ["APPLE", "APPLE.COM/BILL"] },
-  { canonical: "Google", aliases: ["GOOGLE", "GOOGLEPAY"] },
+  { canonical: "Apple", aliases: ["APPLE", "APPLE.COM/BILL", "APPLE BILL"] },
+  { canonical: "Google", aliases: ["GOOGLE", "GOOGLEPAY", "GOOGLE PLAY", "GOOGLE STORAGE"] },
   { canonical: "Spotify", aliases: ["SPOTIFY"] },
+  { canonical: "YouTube", aliases: ["YOUTUBE", "YOUTUBE PREMIUM"] },
+  { canonical: "Disney+ Hotstar", aliases: ["DISNEY", "HOTSTAR"] },
+  { canonical: "Vidio", aliases: ["VIDIO"] },
+  { canonical: "ChatGPT / OpenAI", aliases: ["CHATGPT", "OPENAI"] },
+  { canonical: "Claude / Anthropic", aliases: ["CLAUDE", "ANTHROPIC", "CLAUDE PRO"] },
+  { canonical: "Canva", aliases: ["CANVA"] },
+  { canonical: "GitHub", aliases: ["GITHUB"] },
+  { canonical: "Adobe", aliases: ["ADOBE"] },
+  { canonical: "Cursor", aliases: ["CURSOR"] },
+
+  // Health, Retail & Mall
+  { canonical: "Apotek K-24", aliases: ["APOTEK K-24", "APOTEK K24", "K-24", "K24"] },
+  { canonical: "Kimia Farma", aliases: ["KIMIA FARMA"] },
+  { canonical: "Century", aliases: ["CENTURY"] },
+  { canonical: "Halodoc", aliases: ["HALODOC"] },
+  { canonical: "Alodokter", aliases: ["ALODOKTER"] },
+  { canonical: "Guardian", aliases: ["GUARDIAN"] },
+  { canonical: "Watsons", aliases: ["WATSONS"] },
+  { canonical: "Uniqlo", aliases: ["UNIQLO"] },
+  { canonical: "H&M", aliases: ["H&M", "HENNES & MAURITZ"] },
+  { canonical: "Gramedia", aliases: ["GRAMEDIA", "TB GRAMEDIA"] },
+  { canonical: "Cinema XXI", aliases: ["CINEMA XXI", "XXI", "21 CINEPLEX", "MTIX"] },
+  { canonical: "CGV", aliases: ["CGV", "CGV CINEMAS"] },
 ];
 
 const CHANNEL_PATTERNS: Array<{ channel: string; pattern: RegExp; priority: number }> = [
@@ -89,12 +190,17 @@ const CHANNEL_PATTERNS: Array<{ channel: string; pattern: RegExp; priority: numb
   { channel: "BRI", pattern: /\bBRI\b/i, priority: 3 },
   { channel: "Mandiri", pattern: /\bMANDIRI\b/i, priority: 3 },
   { channel: "BNI", pattern: /\bBNI\b/i, priority: 3 },
+  { channel: "BSI", pattern: /\bBSI\b/i, priority: 3 },
+  { channel: "CIMB", pattern: /\bCIMB\b/i, priority: 3 },
+  { channel: "Permata", pattern: /\bPERMATA\b/i, priority: 3 },
+  { channel: "Jago", pattern: /\bJAGO\b/i, priority: 3 },
+  { channel: "SeaBank", pattern: /\bSEABANK\b/i, priority: 3 },
   { channel: "GoPay", pattern: /\bGOPAY\b/i, priority: 4 },
   { channel: "OVO", pattern: /\bOVO\b/i, priority: 4 },
   { channel: "DANA", pattern: /\bDANA\b/i, priority: 4 },
   { channel: "ShopeePay", pattern: /\bSHOPEEPAY|SPAY\b/i, priority: 4 },
   { channel: "LinkAja", pattern: /\bLINKAJA\b/i, priority: 4 },
-  { channel: "QRIS", pattern: /\bQRIS\b/i, priority: 1 },
+  { channel: "QRIS", pattern: /\b(QRIS|PEMBAYARAN\s+QR|QR\s+KE)\b/i, priority: 1 },
   { channel: "Visa", pattern: /\bVISA\b/i, priority: 2 },
   { channel: "Mastercard", pattern: /\bMASTERCARD\b/i, priority: 2 },
 ];
@@ -102,19 +208,63 @@ const CHANNEL_PATTERNS: Array<{ channel: string; pattern: RegExp; priority: numb
 function normalizeDesc(input: string): string {
   return input
     .toUpperCase()
-    .replace(/[^\w\s./-]+/g, " ")
+    .replace(/[^\w\s./-]+|_/g, " ")
     .replace(/\s+/g, " ")
     .trim();
 }
 
+
 function detectMerchant(normalized: string): { merchant: string | null; evidence: string | null } {
+  // If it's a bank statement header noise, return null
+  if (/\b(PT\s+BANK\s+MANDIRI|BANK\s+MANDIRI\s*\(PERSERO\)|MENARA\s+MANDIRI|KCP\s+CILACAP|SALDO\s+AWAL|SALDO\s+AKHIR)\b/i.test(normalized)) {
+    if (!/PEMBAYARAN\s+QR\s+KE|TRANSAKSI\s+DI\s+EDC/i.test(normalized)) {
+      return { merchant: null, evidence: null };
+    }
+  }
+
+  // 1. Alias lookup
   for (const entry of MERCHANT_ALIASES) {
-    if (entry.aliases.some((alias) => normalized.includes(alias))) {
+    const matched = entry.aliases.some((alias) => {
+      if (alias.length <= 4) {
+        return new RegExp(`\\b${alias.replace(/\./g, "\\.")}\\b`, "i").test(normalized);
+      }
+      return normalized.includes(alias);
+    });
+    if (matched) {
       return { merchant: entry.canonical, evidence: `merchant:${entry.canonical}` };
     }
   }
+
+  // 2. Indonesian QRIS merchant pattern: PEMBAYARAN QR KE <MERCHANT>
+  const qrMatch = normalized.match(/PEMBAYARAN\s+QR\s+KE\s+(.+?)(?:\s+\d{6,}|\s+NO\.|\s+REF\.|\s*$)/i);
+  if (qrMatch && qrMatch[1].trim().length >= 2) {
+    let clean = qrMatch[1].replace(/[-–*]/g, " ").replace(/\s+/g, " ").trim();
+    if (clean.length >= 2) {
+      return { merchant: clean, evidence: "merchant:qris-dynamic" };
+    }
+  }
+
+  // 3. Indonesian EDC merchant pattern: TRANSAKSI DI EDC <TERMINAL> <MERCHANT> <CITY> ID
+  const edcMatch = normalized.match(/TRANSAKSI\s+DI\s+EDC\s+(?:[A-Z0-9]+\s+)?(.+?)(?:\s+(?:BOGOR|JAKARTA|BANDUNG|SURABAYA|BEKASI|DEPOK|TANGERANG|SEMARANG|SUKABUMI|CILACAP)\b.*|\s+ID\b|\s*$)/i);
+  if (edcMatch && edcMatch[1].trim().length >= 2) {
+    let clean = edcMatch[1].replace(/[-–*]/g, " ").replace(/\s+/g, " ").trim();
+    if (clean.length >= 2) {
+      return { merchant: clean, evidence: "merchant:edc-dynamic" };
+    }
+  }
+
+  // 4. Indonesian Bill / Gateway Payment: PEMBAYARAN <MERCHANT>
+  const payMatch = normalized.match(/PEMBAYARAN\s+([^0-9\n\r]+?)(?:\s+\d{6,}|\s*$)/i);
+  if (payMatch && payMatch[1].trim().length >= 3) {
+    const clean = payMatch[1].replace(/\s+/g, " ").trim();
+    if (!/^(QR|DEBIT|KREDIT|KARTU|TRANSAKSI)/i.test(clean)) {
+      return { merchant: clean, evidence: "merchant:bill-dynamic" };
+    }
+  }
+
   return { merchant: null, evidence: null };
 }
+
 
 export function inferPaymentMethod(description: string): {
   value: PaymentMethodValue;
@@ -124,14 +274,14 @@ export function inferPaymentMethod(description: string): {
 } {
   const normalized = normalizeDesc(description);
   const rules: Array<{ value: PaymentMethodValue; pattern: RegExp; evidence: string; note?: string }> = [
-    { value: "qris", pattern: /\b(QRIS|PEMBAYARAN\s+QR|QR\s+KE)\b/i, evidence: "payment:qris" },
+    { value: "qris", pattern: /\b(QRIS|PEMBAYARAN\s+QR|QR\s+KE|TRF\s+QR|TRANSFER\s+QR)\b/i, evidence: "payment:qris" },
     { value: "debit_card", pattern: /\b(TRANSAKSI\s+DI\s+EDC|EDC\b|KARTU\s+DEBIT|DB\s*CRD)\b/i, evidence: "payment:debit_card" },
     { value: "credit_card", pattern: /\b(CREDIT\s+CARD|KARTU\s+KREDIT|CR\s*CRD|CC\b|VISA|MASTERCARD)\b/i, evidence: "payment:credit_card" },
     { value: "gopay", pattern: /\b(GOPAY|GO\s*PAY)\b/i, evidence: "payment:gopay" },
     { value: "ovo", pattern: /\bOVO\b/i, evidence: "payment:ovo" },
     { value: "unknown", pattern: /\b(DANA|SHOPEEPAY|SPAY)\b/i, evidence: "payment:unsupported_wallet", note: "unsupported wallet enum" },
     { value: "bank_transfer", pattern: /\b(TRANSFER\s+BI[-\s]*FAST|BI[-\s]*FAST|TRANSFER\s+DARI|TRANSFER\s+FROM|TRANSFER\s+KE|TRANSFER\s+ANTAR|TRF|SKN|RTGS|ANTAR\s+MANDIRI|VA|VIRTUAL\s+ACCOUNT)\b/i, evidence: "payment:bank_transfer" },
-    { value: "cash", pattern: /\b(CASH|TUNAI)\b/i, evidence: "payment:cash" },
+    { value: "cash", pattern: /\b(CASH|TUNAI|PENARIKAN\s+TUNAI|TARIK\s+TUNAI)\b/i, evidence: "payment:cash" },
   ];
   for (const r of rules) {
     if (r.pattern.test(normalized)) {
@@ -158,7 +308,7 @@ function detectChannel(normalized: string): string | null {
 }
 
 function extractCounterparty(normalized: string): string | null {
-  const match = normalized.match(/\b(?:TRANSFER FROM|TRF FROM|TRANSFER KE|TRF KE|KE|FROM)\s+([A-Z0-9 .&/-]{3,})/i);
+  const match = normalized.match(/\b(?:TRANSFER FROM|TRF FROM|TRANSFER KE|TRF KE|KE|FROM|DARI)\s+([A-Z0-9 .&/-]{3,})/i);
   if (!match) return null;
   return match[1].replace(/\s+/g, " ").trim();
 }
@@ -182,26 +332,28 @@ function testAny(text: string, patterns: RegExp[]): RegExp | null {
 }
 
 function inferExpenseCategory(text: string, paymentMethod: PaymentMethodValue): { target: string; confidence: ParserConfidence; evidence: string[] } {
-  const bills = [/\b(PLN|PDAM|PAM|TELKOM|INDIHOME|BIZNET|FIRST\s+MEDIA|MYREPUBLIC|ICONNET|BPJS|PAJAK|PBB|LISTRIK|AIR|INTERNET|PULSA|PAKET\s*DATA|TELKOMSEL|XL\b|INDOSAT|TRI\b|SMARTFREN|IOH|INDOSAT\s+GSM|AXIS)\b/i];
-  const housing = [/\b(KOS|KOST|KONTRAKAN|SEWA|RENT|APARTEMEN|IPL|MAINTENANCE\s*FEE|LAUNDRY|WASH|CUCI)\b/i];
-  const subscriptions = [/\b(APPLE\.COM\/BILL|GOOGLE\s*PLAY|NETFLIX|SPOTIFY|ICLOUD|CANVA|CHATGPT|OPENAI|GITHUB|ADOBE|MICROSOFT|DROPBOX|NOTION|RECURRING|SUBSCRIPTION|LANGGANAN|YOUTUBE\s+PREMIUM|DISNEY|PRIME\s+VIDEO|VIDIO|WETV|IQIYI|VIU)\b/i];
-  const entertainment = [/\b(XXI|CINEMA\s*XXI|21\s*CINEPLEX|CGV|CINEPOLIS|BIOSKOP|STEAM|PLAYSTATION|XBOX|NINTENDO|KARAOKE|TIMEZONE|GAME)\b/i];
-  const food = [/\b(ALFAMART|INDOMARET|IDM|ALFAMIDI|SUPERINDO|HYPERMART|TRANSMART|FARMERS?\s+MARKET|RANCH\s+MARKET|TIPTOP|YOGYA|FOODHALL|KOPI\s+KENANGAN|FORE\b|JANJI\s+JIWA|STARBUCKS|KFC|MCD|MCDONALD|BURGER\s+KING|HOKBEN|YOSHINOYA|SOLARIA|BAKMI\s+GM|RICHEESE|CHATIME|MIXUE|GOFOOD|GRABFOOD|SHOPEEFOOD|RESTORAN|CAFE|WARUNG|RUMAH\s+MAKAN|TOKO\s+SEMBAKO|MARTABAK|NASI|COFFEE|WARTEG)\b/i];
-  const shopping = [/\b(SHOPEE|TOKOPEDIA|LAZADA|BLIBLI|ZALORA|TIKTOK\s*SHOP|BUKALAPAK|MATAHARI|UNIQLO|H&M|ERIGO|SOCIOLLA|WATSONS|GUARDIAN|TOKO|STORE|MARKETPLACE|ITEMKU)\b/i];
-  const ewallet = [/\b(GOPAY|OVO|DANA|LINKAJA|SHOPEEPAY|SPAY|ISAKU|TOPUP|TOP\s+UP|DOKU|IPAYMU)\b/i];
-  const transport = [/\b(GORIDE|GOCAR|GRABBIKE|GRABCAR|GOJEK(?!.*GOFOOD)|BLUEBIRD|MAXIM|INDRIVE|MRT|KRL|COMMUTER|TRANSJAKARTA|TOL|E-?TOLL|PARKING|PARKIR|PERTAMINA|SHELL|BP\s*AKR|SPBU|MYPERTAMINA|TRAVELOKA|TIKET\.COM|KAI)\b/i];
-  const health = [/\b(APOTEK|KIMIA\s+FARMA|K24|HALODOC|ALODOKTER|KLINIK|RUMAH\s+SAKIT|RS\b|LAB|PRODIA|SILOAM|HERMINA|BPJS\s+KESEHATAN|DOKTER|OBAT|PUSKESMAS)\b/i];
-  const education = [/\b(SEKOLAH|KAMPUS|UNIVERSITAS|COURSE|KURSUS|UDEMY|COURSERA|DICODING|RUANGGURU|ZENIUS|SKILL\s+ACADEMY|BOOTCAMP|TUITION|SPP|KULIAH|BUKU|GRAMEDIA)\b/i];
-  const bankFees = [/\b(BIAYA\s+ADMIN|BIAYA\s+TRANSAKSI|ADMIN\s+BANK|TRANSFER\s+FEE|FEE|CHARGE|PAJAK\s+BUNGA|MATERAI|METERAI|TAX|BIAYA\s+LAYANAN|BIAYA\s+BI\s*FAST)\b/i];
-  const cashWithdrawal = [/\b(TARIK\s+TUNAI|CASH\s+WITHDRAWAL|ATM\s+WITHDRAWAL|PENARIKAN\s+TUNAI)\b/i];
-  const transferOut = [/\b(TRANSFER\s+KE|BI\s*FAST\s+KE|TRF\s+KE|TRANSFER\s+ANTAR|OUTGOING\s+TRANSFER|KIRIM\s+DANA)\b/i];
+  // Deep Indonesian Context Pattern Matchers
+  const bankFees = [/\b(BIAYA\s+ADMIN(?:ISTRASI)?|ADMIN(?:ISTRASI)?\s+BANK|ADMIN\s+FEE|BIAYA\s+KARTU|BIAYA\s+REKENING|BIAYA\s+BULANAN|TRANSFER\s+FEE|BIAYA\s+BI[-\s]*FAST|BIAYA\s+LAYANAN|MATERAI|METERAI|BEA\s+METERAI|PAJAK\s+BUNGA|BIAYA\s+TRANSFER)\b/i];
+  const cashWithdrawal = [/\b(PENARIKAN\s+TUNAI|TARIK\s+TUNAI|CASH\s+WITHDRAWAL|ATM\s+WITHDRAWAL)\b/i];
+  const subscriptions = [/\b(APPLE\.COM\/BILL|APPLE\s+BILL|GOOGLE\s*PLAY|GOOGLE\s+STORAGE|ICLOUD|CANVA|CHATGPT|OPENAI|ANTHROPIC|CLAUDE|CLAUDE\.AI|CLAUDE\s+PRO|GITHUB|ADOBE|MICROSOFT\s*365|OFFICE\s*365|DROPBOX|NOTION|MIDJOURNEY|CURSOR|VERCEL|SUPABASE|NETFLIX|SPOTIFY|YOUTUBE\s+PREMIUM|DISNEY|HOTSTAR|VIDIO|WETV|IQIYI|VIU|PRIME\s+VIDEO|AMAZON\s+PRIME|HBO|LANGGANAN|SUBSCRIPTION|MEMBERSHIP)\b/i];
+  const entertainment = [/\b(XXI|CINEMA\s*XXI|21\s*CINEPLEX|CGV|CINEPOLIS|FLIX|BIOSKOP|MTIX|M-TIX|STEAM|PLAYSTATION|PSN|XBOX|NINTENDO|GARENA|CODA\s*SHOP|CODASHOP|UNIPIN|MOBILE\s+LEGENDS|VALORANT|GENSHIN|ROBLOX|TIMEZONE|AMAZONE|KIDZANIA|KARAOKE|INUL\s+VIZTA|MASTERPIECE|HAPPY\s+PUPPY|BILLIARD|BOWLING|GAME)\b/i];
+  const bills = [/\b(PLN|LISTRIK|TOKEN\s+LISTRIK|PDAM|PAM\s+JAYA|TIRTA|GAS\s+BUMI|PGN|TELKOMSEL|TSEL|BY\.U|BY\s+U|INDOSAT|IM3|IOH|INDOSAT\s+GSM|XL\b|XL\s+AXIATA|AXIS\b|SMARTFREN|TRI\b|THREE\b|PULSA|PAKET\s*DATA|PASCA\s*BAYAR|PASCABAYAR|HALO|PRIO|INDIHOME|TELKOM\b|BIZNET|FIRST\s+MEDIA|MYREPUBLIC|CBN|OXYGEN|ICONNET|BPJS|BPJS\s+KESEHATAN|BPJS\s+KETENAGAKERJAAN|PAJAK|PBB|SAMSAT|PKB|JAVA\s+CELL|CELLULAR|KONTER\b|VOUCHER\b)\b/i];
+  const laundry = [/\b(LAUNDRY|LOUNDRY|CUCI\s+BAJU|CUCI\s+KILOAN|DRY\s+CLEAN|JASA\s+CUCI)\b/i];
+  const housing = [/\b(KOS\b|KOST\b|KOSAN\b|KONTRAKAN|SEWA\s+RUMAH|SEWA\s+KOS|SEWA\s+APARTEMEN|APARTEMEN|IPL\b|IURAN\s+WARGA|MAINTENANCE\s*FEE|TAGIHAN\s+KOS|PENGELOLA\s+GEDUNG)\b/i];
+  const transport = [/\b(GOJEK(?!.*GOFOOD)|GORIDE|GOCAR|GRAB(?!.*GRABFOOD)|GRABBIKE|GRABCAR|MAXIM|INDRIVE|BLUEBIRD|BLUE\s+BIRD|MYBLUEBIRD|TAXI|MRT|LRT|KRL|COMMUTER|KAI\b|KERETA|TRANSJAKARTA|BUSWAY|DAMRI|JAKLINGKO|SPBU|PERTAMINA|SHELL|BP[-\s]*AKR|VIVO\b|BENSIN|PERTALITE|PERTAMAX|SOLAR|DEXLITE|TOL\b|E-?TOLL|ETOLL|JASA\s+MARGA|PARKIR|PARKING|SKY\s+PARKING|SECURE\s+PARKING|BENGKEL|SERVIS\s+MOTOR|SERVICE\s+MOTOR|SERVIS\s+MOBIL|TAMBAL\s+BAN|CUCI\s+MOTOR|CUCI\s+MOBIL|AUTOGLAZE|SHOP\s*&\s*DRIVE|AHASS|YAMAHA|HONDA\s+MOTOR|JG\s+MOTOR)\b/i];
+  const health = [/\b(APOTEK|KIMIA\s+FARMA|K-?24|CENTURY|WATSONS\s+PHARMACY|APOTEK\s+ROXY|HALODOC|ALODOKTER|KLIKDOKTER|RUMAH\s+SAKIT|RS\b|RSUD|RSIA|KLINIK|PRODIA|PRAMITA|LAB\b|PUSKESMAS|DOKTER|DOKTER\s+GIGI|DENTAL|OPTIK|OPTIK\s+MELAWAI|OPTIK\s+SEIS|OPTIK\s+TUNGGAL|OBAT|VITAMIN|FARMA)\b/i];
+  const education = [/\b(SEKOLAH|UNIVERSITAS|KAMPUS|KULIAH|SPP\b|BIAYA\s+PENDIDIKAN|UANG\s+KULIAH|UKT\b|BIMBEL|KURSUS|LES\b|RUANGGURU|ZENIUS|PAHAMIFY|DICODING|UDEMY|COURSERA|GRAMEDIA|BUKU|TOKO\s+BUKU|FOTOCOPY|ATK\b|FOTO\s*KOPI|SOSOPAN)\b/i];
+  const travel = [/\b(TRAVELOKA|TIKET\.COM|PEGIPEGI|AGODA|BOOKING\.COM|AIRBNB|HOTEL|HOSTEL|HOMESTAY|GUESTHOUSE|VILLA|RESORT|TIKET\s+PESAWAT|GARUDA|LION\s+AIR|CITILINK|AIRASIA|BATIK\s+AIR|SUPER\s+AIR\s+JET|TOUR|TRAVEL|PASPOR)\b/i];
+  const ewallet = [/\b(GOPAY|OVO\b|DANA\b|LINKAJA|SHOPEEPAY|SPAY|ISAKU|I-SAKU|TOPUP|TOP\s+UP|ISI\s+SALDO|DOKU\b|IPAYMU|E-?MONEY|EMONEY|FLAZZ|BRIZZI|TAPCASH)\b/i];
+  const food = [/\b(ALFAMART|INDOMARET|IDM\b|ALFAMIDI|SUPERINDO|HYPERMART|TRANSMART|HERO\b|GRAND\s+LUCKY|LOTTE|FARMERS?\s+MARKET|RANCH\s+MARKET|TIPTOP|YOGYA|GRIYA|FOODHALL|SAYURBOX|ASTRO\b|SEGARI|FAMILYMART|LAWSON|CIRCLE\s*K|MIDI\b|FMI\b|KOPI|COFFEE|COFFE\b|KOPI\s+KENANGAN|FORE\b|JANJI\s+JIWA|STARBUCKS|POINT\s+COFFEE|TOMORO|CHATIME|MIXUE|KOI\s+THE|TEGUK|HAUS\b|KOPI\s+NAKO|EXCELSO|JCO|J\.CO|DUNKIN|KOPTE|KULO|STARLING|JUS\b|BOBA|ES\s+TEH|TEH\s+SOLO|MINUMAN|WARUNG|WARTEG|WR\b|WR\.|RUMAH\s+MAKAN|RM\b|RM\.|NASI\s+PADANG|AMPERA|SAMBAL|AYAM\s+GEPREK|AYAM\s+BAKAR|AYAM\s+PENYET|AYAM\s+GORENG|AYAM\b|SOTO|BAKSO|BASO|MIE\s+AYAM|MIE\b|MARTABAK|ROTI|BAKERY|CAKE|DIMSUM|SEAFOOD|KAFE|CAFE|RESTORAN|RESTAURANT|RESTO|KULINER|WARKOP|KEDAI|PECEL|GADO[- ]GADO|BUBUR|SATE|PEMPEK|SIOMAY|SOMAY|BATAGOR|CATERING|DAPUR|KITCHEN|KANTIN|FROZEN\s+FOOD|KELONTONG|SEMBAKO|BERAS|SAYUR|DAGING|IKAN|TELUR|SNACK|KUE\b|CIRENG|CIMOL|GORENGAN|MIE\s+GACOAN|SOLARIA|HOKBEN|KFC|MCD\b|MCDONALD|BURGER\s+KING|RICHEESE|YOSHINOYA|BAKMI\s+GM|PIZZA\s+HUT|DOMINOS|MARUGAME|MADANG|MAKAN|MKN|MAKSI|BUKAAN|TAKJIL|SARAPAN|GOFOOD|GRABFOOD|SHOPEEFOOD|ELUD|CHIKURO|CATERING|SNACK|MATCHURO|MATCHA|KEBAB|BENTO|SUSHI|RAMEN|STEAK|GRILL|BEBEK|LELE|DONAT|ESB\s+RESTAURANT|STARLINK\s+COFFE|MOONYO)\b/i];
+  const shopping = [/\b(SHOPEE|TOKOPEDIA|TOKPED|LAZADA|BLIBLI|TIKTOK\s*SHOP|TIKTOKSHOP|BUKALAPAK|ZALORA|ITEMKU|MATAHARI|UNIQLO|H&M|ZARA|PULL&BEAR|BERSHKA|STRADIVARIUS|ERIGO|RAMAYANA|METRO\b|SOGO|MINISO|USUPSO|KKV|SCOOP|MR\.?\s*DIY|ACE\s+HARDWARE|INFORMA|IKEA|DEKORUMA|MITRA\s*10|ERAFONE|IBOX|DIGIMAP|ELEKTRONIK|ELECTRONIC\s+CITY|HARTONO|AGRES|ENTERKOMPUTER|WATSONS|GUARDIAN|SOCIOLLA|SEPHORA|MAKE\s+OVER|WARDAH|TOKO|STORE|SHOP\b|BUTIK|DISTRO|FASHION|CLOTHING|VAPE|VAPEXPRESS|HIPSTERWEEDS|BOTANI\s+SQUARE|MALL|PLAZA|BARBER|SALON|PANGKAS|MIDTRANS|GOOD\s+FELLAS)\b/i];
+  const transferOut = [/\b(TRANSFER\s+KE|TRANSFER\s+ANTAR|TRANSFER\s+QR|BI\s*FAST\s+KE|TRF\s+KE|TRF\s+QR|KIRIM\s+DANA|KIRIM\s+UANG|PEMINDAHBUKUAN\s+KE|FLIPTECH|FLIP\b|OUTGOING\s+TRANSFER)\b/i];
 
   const isQrisOrEdc = paymentMethod === "qris" || paymentMethod === "debit_card";
 
-  if (!isQrisOrEdc) {
-    const mFee = testAny(text, bankFees);
-    if (mFee) return { target: "Bank Fees", confidence: "high", evidence: [`rule:bank-fees:${mFee.source}`] };
-  }
+  // Bank Fees (Admin fee, Biaya kartu debit, etc.) always take high priority
+  const mFee = testAny(text, bankFees);
+  if (mFee) return { target: "Bank Fees", confidence: "high", evidence: [`rule:bank-fees:${mFee.source}`] };
 
   const mSubs = testAny(text, subscriptions);
   if (mSubs) return { target: "Subscriptions", confidence: "high", evidence: [`rule:subscriptions:${mSubs.source}`] };
@@ -209,6 +361,8 @@ function inferExpenseCategory(text: string, paymentMethod: PaymentMethodValue): 
   if (mEnt) return { target: "Entertainment", confidence: "high", evidence: [`rule:entertainment:${mEnt.source}`] };
   const mBill = testAny(text, bills);
   if (mBill) return { target: "Bills & Utilities", confidence: "high", evidence: [`rule:bills:${mBill.source}`] };
+  const mLaundry = testAny(text, laundry);
+  if (mLaundry) return { target: "Laundry", confidence: "high", evidence: [`rule:laundry:${mLaundry.source}`] };
   const mHousing = testAny(text, housing);
   if (mHousing) return { target: "Housing & Rent", confidence: "high", evidence: [`rule:housing:${mHousing.source}`] };
   const mCash = testAny(text, cashWithdrawal);
@@ -219,6 +373,8 @@ function inferExpenseCategory(text: string, paymentMethod: PaymentMethodValue): 
   if (mHealth) return { target: "Health", confidence: "high", evidence: [`rule:health:${mHealth.source}`] };
   const mEdu = testAny(text, education);
   if (mEdu) return { target: "Education", confidence: "high", evidence: [`rule:education:${mEdu.source}`] };
+  const mTravel = testAny(text, travel);
+  if (mTravel) return { target: "Travel", confidence: "high", evidence: [`rule:travel:${mTravel.source}`] };
   const mEwallet = testAny(text, ewallet);
   if (mEwallet) return { target: "E-Wallet Topup", confidence: "high", evidence: [`rule:ewallet:${mEwallet.source}`] };
   const mFood = testAny(text, food);
@@ -237,12 +393,13 @@ function inferExpenseCategory(text: string, paymentMethod: PaymentMethodValue): 
 }
 
 function inferIncomeCategory(text: string): { target: string; confidence: ParserConfidence; evidence: string[] } {
-  const salary = [/\b(GAJI|PAYROLL|SALARY|UPAH|HONOR|HRD)\b/i];
-  const bonus = [/\b(BONUS|THR|INSENTIF|TUNJANGAN|REWARD\s+KERJA|DIVIDEN|BUNGA|INTEREST)\b/i];
-  const cashback = [/\b(CASHBACK|REWARDS?|PROMO\s+CASHBACK|SHOPBACK|DISKON)\b/i];
-  const refund = [/\b(REFUND|REVERSAL|PENGEMBALIAN|KOREKSI|CHARGEBACK)\b/i];
-  const sales = [/\b(PENJUALAN|SALES|INVOICE\s+PAID|PEMBAYARAN\s+CUSTOMER|MARKETPLACE\s+PAYOUT|SETTLEMENT|TOKOPEDIA\s+WITHDRAWAL)\b/i];
-  const transferIn = [/\b(TRANSFER\s+DARI|BI\s*FAST\s+DARI|TRF\s+DARI|INCOMING\s+TRANSFER|DARI\s+BANK|TRANSFER\s+ANTAR|TERIMA\s+DANA)\b/i];
+  const salary = [/\b(GAJI|PAYROLL|SALARY|UPAH|HONOR|HONORARIUM|INCOME\s+BULANAN|PENGHASILAN|HRD|PAYSLIP)\b/i];
+  const bonus = [/\b(BONUS|THR\b|TUNJANGAN|INSENTIF|KOMISI|DIVIDEN|BAGI\s+HASIL|BUNGA\s+BANK|BUNGA\s+TABUNGAN|INTEREST|YIELD)\b/i];
+  const cashback = [/\b(CASHBACK|SHOPBACK|PROMO\s+CASHBACK|REWARD|POIN\s+REWARD|DISKON|POTONGAN|TARIK\s+POIN)\b/i];
+  const refund = [/\b(REFUND|REVERSAL|PENGEMBALIAN\s+DANA|PENGEMBALIAN|KOREKSI|RETUR|BATAL\s+TRANSAKSI)\b/i];
+  const sales = [/\b(PENJUALAN|SALES|TOKOPEDIA\s+WITHDRAWAL|SHOPEE\s+WITHDRAWAL|MARKETPLACE\s+PAYOUT|SETTLEMENT|PROYEK|PROJECT|HASIL\s+JUALAN|INVOICE\s+PAID)\b/i];
+  const transferIn = [/\b(TRANSFER\s+DARI|TRANSFER\s+ANTAR|BI\s*FAST\s+DARI|TRF\s+DARI|MASUK\s+DARI|TERIMA\s+DANA|INCOMING\s+TRANSFER|DARI\s+BANK|DARI\s+DOMPET\s+ANAK\s+BANGSA|DARI\s+ESPAY|DARI\s+AIRPAY|DARI\s+SINAR\s+DIGITAL)\b/i];
+
   const mSalary = testAny(text, salary);
   if (mSalary) return { target: "Salary", confidence: "high", evidence: [`rule:salary:${mSalary.source}`] };
   const mBonus = testAny(text, bonus);

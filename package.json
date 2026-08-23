@@ -10,6 +10,8 @@
     "preview": "vite preview"
   },
   "dependencies": {
+    "@firecrawl/pdf-inspector": "^1.17.0",
+    "@firecrawl/pdf-inspector-wasm": "^1.17.0",
     "@supabase/supabase-js": "^2.104.0",
     "pdfjs-dist": "^5.6.205",
     "react": "^19.2.5",

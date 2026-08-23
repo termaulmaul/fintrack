@@ -67,24 +67,32 @@ const DEFAULT_FINANCIAL_ASSUMPTIONS = {
 };
 
 // Auto-categorization rules
+// Auto-categorization rules with rich Indonesian context
 const CATEGORIZATION_RULES = [
-  { patterns: [/transfer dari/i, /^dari /i, /bi fast dari/i, /masuk dari/i, /terima dana/i], category: "transfer_in", type: "income" },
-  { patterns: [/transfer ke/i, /bi fast ke/i, /keluar ke/i, /kirim dana/i], category: "transfer", type: "expense" },
-  { patterns: [/pembayaran qr/i, /qris/i, /shopee/i, /tokopedia/i, /lazada/i, /blibli/i, /bukalapak/i, /itemku/i, /tiktok shop/i], category: "shopping", type: "expense" },
-  { patterns: [/gopay/i, /ovo/i, /dana/i, /doku/i, /ipaymu/i, /linkaja/i, /shopeepay/i, /spay/i, /isaku/i, /top ?up/i], category: "ewallet", type: "expense" },
-  { patterns: [/indosat/i, /telkomsel/i, /xl /i, /tri /i, /ioh/i, /by\.u/i, /smartfren/i, /axis/i, /pulsa/i, /paket data/i], category: "bills", type: "expense" },
-  { patterns: [/pln /i, /listrik/i, /pdam/i, /gas bumi/i, /bpjs/i, /indihome/i, /biznet/i, /first media/i, /air/i], category: "bills", type: "expense" },
-  { patterns: [/kos/i, /kost/i, /kontrakan/i, /sewa/i, /rent/i, /apartemen/i, /laundry/i, /wash/i, /cuci/i], category: "housing", type: "expense" },
-  { patterns: [/alfamart/i, /indomaret/i, /idm /i, /alfamidi/i, /superindo/i, /hypermart/i, /transmart/i, /sembako/i, /warung/i, /bakery/i, /coffee/i, /restoran/i, /makan/i, /cafe/i, /gofood/i, /grabfood/i, /shopeefood/i, /mcdonald/i, /kfc/i, /starbucks/i, /kopi kenangan/i, /janji jiwa/i, /chatime/i, /mixue/i, /warteg/i, /nasi padang/i], category: "food", type: "expense" },
-  { patterns: [/guardian/i, /apotek/i, /kimia farma/i, /k24/i, /klinik/i, /rs /i, /rumah sakit/i, /halodoc/i, /alodokter/i, /puskesmas/i], category: "health", type: "expense" },
-  { patterns: [/biaya administrasi/i, /biaya transaksi/i, /transfer fee/i, /admin fee/i, /biaya admin/i, /pajak/i, /tax/i, /meterai/i], category: "fees", type: "expense" },
-  { patterns: [/penarikan tunai/i, /tarik tunai/i, /atm/i, /cash withdrawal/i], category: "cash", type: "expense" },
-  { patterns: [/cashback/i, /shopback/i, /refund/i, /pengembalian/i, /kembali/i, /promo/i, /diskon/i], category: "cashback", type: "income" },
-  { patterns: [/gaji/i, /salary/i, /payroll/i, /thr/i, /bonus/i, /dividen/i, /bunga/i, /interest/i], category: "salary", type: "income" },
-  { patterns: [/netflix/i, /spotify/i, /youtube premium/i, /disney/i, /vidio/i, /we tv/i, /viu/i], category: "subscriptions", type: "expense" },
-  { patterns: [/grab/i, /gojek/i, /ojek/i, /taxi/i, /transjakarta/i, /kereta/i, /bus /i, /maxim/i, /indrive/i, /bluebird/i, /krl/i, /mrt/i, /lrt/i, /kai/i, /tol/i, /parkir/i, /bensin/i, /pertamina/i, /shell/i], category: "transport", type: "expense" },
-  { patterns: [/udemy/i, /coursera/i, /spp/i, /uang sekolah/i, /buku/i, /kuliah/i, /gramedia/i, /ruangguru/i, /zenius/i], category: "education", type: "expense" },
-  { patterns: [/traveloka/i, /tiket\.com/i, /pegipegi/i, /agoda/i, /hotel/i, /pesawat/i], category: "travel", type: "expense" },
+  // Income Rules
+  { patterns: [/\b(gaji|payroll|salary|upah|honor|honorarium|income\s+bulanan|penghasilan|hrd|payslip)\b/i], category: "salary", type: "income" },
+  { patterns: [/\b(cashback|shopback|promo\s+cashback|reward|poin\s+reward|diskon|potongan|tarik\s+poin)\b/i], category: "cashback", type: "income" },
+  { patterns: [/\b(refund|reversal|pengembalian\s+dana|pengembalian|koreksi|retur|batal\s+transaksi)\b/i], category: "refund", type: "income" },
+  { patterns: [/\b(penjualan|sales|tokopedia\s+withdrawal|shopee\s+withdrawal|marketplace\s+payout|settlement|proyek|project|hasil\s+jualan|invoice\s+paid)\b/i], category: "sales", type: "income" },
+  { patterns: [/\b(bonus|thr\b|tunjangan|insentif|komisi|dividen|bagi\s+hasil|bunga\s+bank|bunga\s+tabungan|interest|yield)\b/i], category: "bonus", type: "income" },
+  { patterns: [/\b(transfer\s+dari|transfer\s+antar|bi\s*fast\s+dari|trf\s+dari|masuk\s+dari|terima\s+dana|incoming\s+transfer|dari\s+bank|dari\s+dompet\s+anak\s+bangsa|dari\s+espay|dari\s+airpay|dari\s+sinar\s+digital)\b/i, /^dari\s+/i], category: "transfer_in", type: "income" },
+
+  // Expense Rules
+  { patterns: [/\b(biaya\s+admin(?:istrasi)?|admin(?:istrasi)?\s+bank|admin\s+fee|biaya\s+kartu|biaya\s+rekening|biaya\s+bulanan|transfer\s+fee|biaya\s+bi[-\s]*fast|biaya\s+layanan|materai|meterai|bea\s+meterai|pajak\s+bunga|biaya\s+transfer)\b/i], category: "fees", type: "expense" },
+  { patterns: [/\b(penarikan\s+tunai|tarik\s+tunai|cash\s+withdrawal|atm\s+withdrawal|penarikan\s+atm)\b/i], category: "cash", type: "expense" },
+  { patterns: [/\b(apple\.com\/bill|apple\s+bill|google\s*play|google\s+storage|icloud|canva|chatgpt|openai|anthropic|claude|claude\.ai|claude\s+pro|github|adobe|microsoft\s*365|office\s*365|dropbox|notion|midjourney|cursor|vercel|supabase|netflix|spotify|youtube\s+premium|disney|hotstar|vidio|wetv|iqiyi|viu|prime\s+video|amazon\s+prime|hbo|langganan|subscription|membership)\b/i], category: "subscriptions", type: "expense" },
+  { patterns: [/\b(xxi|cinema\s*xxI|21\s*cineplex|cgv|cinepolis|flix|bioskop|mtix|m-tix|steam|playstation|psn|xbox|nintendo|garena|coda\s*shop|codashop|unipin|mobile\s+legends|valorant|genshin|roblox|timezone|amazone|kidzania|karaoke|inul\s+vizta|masterpiece|happy\s+puppy|billiard|bowling|game)\b/i], category: "entertainment", type: "expense" },
+  { patterns: [/\b(pln|listrik|token\s+listrik|pdam|pam\s+jaya|tirta|gas\s+bumi|pgn|telkomsel|tsel|by\.u|by\s+u|indosat|im3|ioh|indosat\s+gsm|xl\b|xl\s+axiata|axis\b|smartfren|tri\b|three\b|pulsa|paket\s*data|pasca\s*bayar|pascabayar|halo|prio|indihome|telkom\b|biznet|first\s+media|myrepublic|cbn|oxygen|iconnet|bpjs|bpjs\s+kesehatan|bpjs\s+ketenagakerjaan|pajak|pbb|samsat|pkb|java\s+cell|cellular|konter\b|voucher\b)\b/i], category: "bills", type: "expense" },
+  { patterns: [/\b(laundry|loundry|cuci\s+baju|cuci\s+kiloan|dry\s+clean|jasa\s+cuci)\b/i], category: "laundry", type: "expense" },
+  { patterns: [/\b(kos\b|kost\b|kosan\b|kontrakan|sewa\s+rumah|sewa\s+kos|sewa\s+apartemen|apartemen|ipl\b|iuran\s+warga|maintenance\s*fee|tagihan\s+kos|pengelola\s+gedung)\b/i], category: "housing", type: "expense" },
+  { patterns: [/\b(gojek(?!.*gofood)|goride|gocar|grab(?!.*grabfood)|grabbike|grabcar|maxim|indrive|bluebird|blue\s+bird|mybluebird|taxi|mrt|lrt|krl|commuter|kai\b|kereta|transjakarta|busway|damri|jaklingko|spbu|pertamina|shell|bp[-\s]*akr|vivo\b|bensin|pertalite|pertamax|solar|dexlite|tol\b|e-?toll|etoll|jasa\s+marga|parkir|parking|sky\s+parking|secure\s+parking|bengkel|servis\s+motor|service\s+motor|servis\s+mobil|tambal\s+ban|cuci\s+motor|cuci\s+mobil|autoglaze|shop\s*&\s*drive|ahass|yamaha|honda\s+motor|jg\s+motor)\b/i], category: "transport", type: "expense" },
+  { patterns: [/\b(apotek|kimia\s+farma|k-?24|century|watsons\s+pharmacy|apotek\s+roxy|halodoc|alodokter|klikdokter|rumah\s+sakit|rs\b|rsud|rsia|klinik|prodia|pramita|lab\b|puskesmas|dokter|dokter\s+gigi|dental|optik|optik\s+melawai|optik\s+seis|optik\s+tunggal|obat|vitamin|farma)\b/i], category: "health", type: "expense" },
+  { patterns: [/\b(sekolah|universitas|kampus|kuliah|spp\b|biaya\s+pendidikan|uang\s+kuliah|ukt\b|bimbel|kursus|les\b|ruangguru|zenius|pahamify|dicoding|udemy|coursera|gramedia|buku|toko\s+buku|fotocopy|atk\b|foto\s*kopi|sosopan)\b/i], category: "education", type: "expense" },
+  { patterns: [/\b(traveloka|tiket\.com|pegipegi|agoda|booking\.com|airbnb|hotel|hostel|homestay|guesthouse|villa|resort|tiket\s+pesawat|garuda|lion\s+air|citilink|airasia|batik\s+air|super\s+air\s+jet|tour|travel|paspor)\b/i], category: "travel", type: "expense" },
+  { patterns: [/\b(gopay|ovo\b|dana\b|linkaja|shopeepay|spay|isaku|i-saku|topup|top\s+up|isi\s+saldo|doku\b|ipaymu|e-?money|emoney|flazz|brizzi|tapcash)\b/i], category: "ewallet", type: "expense" },
+  { patterns: [/\b(alfamart|indomaret|idm\b|alfamidi|superindo|hypermart|transmart|hero\b|grand\s+lucky|lotte|farmers?\s+market|ranch\s+market|tiptop|yogya|griya|foodhall|sayurbox|astro\b|segari|familymart|lawson|circle\s*k|midi\b|fmi\b|kopi|coffee|coffe\b|kopi\s+kenangan|fore\b|janji\s+jiwa|starbucks|point\s+coffee|tomoro|chatime|mixue|koi\s+the|teguk|haus\b|kopi\s+nako|excelso|jco|j\.co|dunkin|kopte|kulo|starling|jus\b|boba|es\s+teh|teh\s+solo|minuman|warung|warteg|wr\b|wr\.|rumah\s+makan|rm\b|rm\.|nasi\s+padang|ampera|sambal|ayam\s+geprek|ayam\s+bakar|ayam\s+penyet|ayam\s+goreng|ayam\b|soto|bakso|baso|mie\s+ayam|mie\b|martabak|roti|bakery|cake|dimsum|seafood|kafe|cafe|restoran|restaurant|resto|kuliner|warkop|kedai|pecel|gado[- ]gado|bubur|sate|pempek|siomay|somay|batagor|catering|dapur|kitchen|kantin|frozen\s+food|kelontong|sembako|beras|sayur|daging|ikan|telur|snack|kue\b|cireng|cimol|gorengan|mie\s+gacoan|solaria|hokben|kfc|mcd\b|mcdonald|burger\s+king|richeese|yoshinoya|bakmi\s+gm|pizza\s+hut|dominos|marugame|madang|makan|mkn|maksi|bukaan|takjil|sarapan|gofood|grabfood|shopeefood|elud|alwi\s*mewing|chikuro|catering|snack|matchuro|matcha|kebab|bento|sushi|ramen|steak|grill|bebek|lele|donat|esb\s+restaurant|starlink\s+coffe|moonyo)\b/i], category: "food", type: "expense" },
+  { patterns: [/\b(shopee|tokopedia|tokped|lazada|blibli|tiktok\s*shop|tiktokshop|bukalapak|zalora|itemku|matahari|uniqlo|h&m|zara|pull&bear|bershka|stradivarius|erigo|ramayana|metro\b|sogo|miniso|usupso|kkv|scoop|mr\.?\s*diy|ace\s+hardware|informa|ikea|dekoruma|mitra\s*10|erafone|ibox|digimap|elektronik|electronic\s+city|hartono|agres|enterkomputer|watsons|guardian|sociolla|sephora|make\s+over|wardah|toko|store|shop\b|butik|distro|fashion|clothing|vape|vapexpress|hipsterweeds|botani\s+square|mall|plaza|barber|salon|pangkas|midtrans|good\s+fellas)\b/i], category: "shopping", type: "expense" },
+  { patterns: [/\b(transfer\s+ke|transfer\s+antar|transfer\s+qr|bi\s*fast\s+ke|trf\s+ke|trf\s+qr|kirim\s+dana|kirim\s+uang|pemindahbukuan\s+ke|fliptech|flip\b|outgoing\s+transfer)\b/i], category: "transfer", type: "expense" },
 ];
 
 function autoCategorize(remarks, amount) {
@@ -2047,8 +2055,16 @@ function TransactionsPage({ transactions, categories, onAdd, onEdit, onDelete, o
 }
 
 // ============================================================
-// IMPORT PAGE
 // ============================================================
+// IMPORT PAGE (Multiple PDF / TXT statements support)
+// ============================================================
+function formatFileSize(bytes) {
+  if (!bytes) return "0 B";
+  if (bytes < 1024) return bytes + " B";
+  if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + " KB";
+  return (bytes / (1024 * 1024)).toFixed(1) + " MB";
+}
+
 function ImportPage({ categories, onImport, toast }) {
   const vw = useViewport();
   const isMobile = vw < 640;
@@ -2058,49 +2074,193 @@ function ImportPage({ categories, onImport, toast }) {
   const [editableRows, setEditableRows] = useState([]);
   const [rawText, setRawText] = useState("");
   const [dragging, setDragging] = useState(false);
-  const [loadingFile, setLoadingFile] = useState(false);
+  const [loadingFiles, setLoadingFiles] = useState(false);
+  const [loadingProgress, setLoadingProgress] = useState({ current: 0, total: 0, fileName: "" });
+  const [uploadedFiles, setUploadedFiles] = useState([]); // [{ id, name, size, count, text, status, error, transactions, header }]
   const fileRef = useRef();
 
   const handleParse = () => {
-    if (!rawText.trim()) { toast("Paste some statement text first!", "error"); return; }
+    if (!rawText.trim() && !editableRows.length) {
+      toast("Paste some statement text or upload PDF files first!", "error");
+      return;
+    }
     setStage("parsing");
     setTimeout(() => {
+      if (editableRows.length > 0 && uploadedFiles.length > 0 && !rawText.trim()) {
+        setStage("preview");
+        return;
+      }
       const result = parseMandiriStatement(rawText);
       setParsedData(result);
       setEditableRows(result.transactions.map(t => ({ ...t })));
       setStage("preview");
-    }, 600);
+    }, 500);
   };
 
-  const handleFile = async (file) => {
-    if (!file) return;
-    try {
-      setLoadingFile(true);
-      if (file.type === "application/pdf" || file.name.toLowerCase().endsWith(".pdf")) {
-        const text = await extractTextFromPDF(file);
-        setRawText(text);
-        toast(`PDF loaded: ${file.name}`, "success");
-        return;
-      }
-      if (file.type === "text/plain" || file.name.toLowerCase().endsWith(".txt")) {
-        const text = await file.text();
-        setRawText(text);
-        toast(`Text loaded: ${file.name}`, "success");
-        return;
-      }
-      toast("Unsupported file type. Use PDF or TXT.", "error");
-    } catch (err) {
-      toast("Failed parsing PDF. Try paste text mode.", "error");
-    } finally {
-      setLoadingFile(false);
+  const processFileList = async (fileList) => {
+    if (!fileList || !fileList.length) return;
+    const files = Array.from(fileList);
+    const validFiles = files.filter(f =>
+      f.type === "application/pdf" ||
+      f.name.toLowerCase().endsWith(".pdf") ||
+      f.type === "text/plain" ||
+      f.name.toLowerCase().endsWith(".txt")
+    );
+
+    if (!validFiles.length) {
+      toast("Unsupported file type(s). Please use PDF or TXT files.", "error");
+      return;
     }
+
+    try {
+      setLoadingFiles(true);
+      const newProcessed = [];
+
+      for (let i = 0; i < validFiles.length; i++) {
+        const file = validFiles[i];
+        setLoadingProgress({ current: i + 1, total: validFiles.length, fileName: file.name });
+        try {
+          let text = "";
+          if (file.type === "application/pdf" || file.name.toLowerCase().endsWith(".pdf")) {
+            text = await extractTextFromPDF(file);
+          } else {
+            text = await file.text();
+          }
+
+          const parsed = parseMandiriStatement(text);
+          newProcessed.push({
+            id: `file-${Date.now()}-${i}-${Math.random().toString(36).slice(2, 6)}`,
+            name: file.name,
+            size: file.size,
+            count: parsed.transactions.length,
+            header: parsed.header || {},
+            transactions: parsed.transactions || [],
+            text,
+            status: "success",
+          });
+        } catch (fileErr) {
+          console.error(`Error processing file ${file.name}:`, fileErr);
+          newProcessed.push({
+            id: `file-${Date.now()}-${i}-${Math.random().toString(36).slice(2, 6)}`,
+            name: file.name,
+            size: file.size,
+            count: 0,
+            header: {},
+            transactions: [],
+            text: "",
+            status: "error",
+            error: String(fileErr.message || fileErr),
+          });
+        }
+      }
+
+      // Merge with existing files without duplicate name+size
+      const allFiles = [...uploadedFiles];
+      for (const item of newProcessed) {
+        const existingIdx = allFiles.findIndex(f => f.name === item.name && f.size === item.size);
+        if (existingIdx >= 0) {
+          allFiles[existingIdx] = item;
+        } else {
+          allFiles.push(item);
+        }
+      }
+      setUploadedFiles(allFiles);
+
+      // Aggregate all transactions
+      const allTxs = allFiles.flatMap(f => f.transactions || []);
+      const seen = new Set();
+      const uniqueTxs = [];
+      for (const tx of allTxs) {
+        const key = fingerprint(tx);
+        if (!seen.has(key)) {
+          seen.add(key);
+          uniqueTxs.push(tx);
+        }
+      }
+      uniqueTxs.sort((a, b) => (b.date || "").localeCompare(a.date || ""));
+
+      // Aggregate headers
+      const validHeaders = allFiles.filter(f => f.status === "success").map(f => f.header || {});
+      const opening = validHeaders.find(h => h.openingBalance != null)?.openingBalance;
+      const closing = validHeaders.slice().reverse().find(h => h.closingBalance != null)?.closingBalance;
+
+      const combinedData = {
+        header: {
+          openingBalance: opening,
+          closingBalance: closing,
+          filesCount: allFiles.filter(f => f.status === "success").length,
+        },
+        transactions: uniqueTxs,
+      };
+
+      setParsedData(combinedData);
+      setEditableRows(uniqueTxs.map(t => ({ ...t })));
+
+      const combinedRaw = allFiles.filter(f => f.text).map(f => `/* === FILE: ${f.name} === */\n${f.text}`).join("\n\n");
+      setRawText(combinedRaw);
+
+      const successCount = newProcessed.filter(p => p.status === "success").length;
+      const errorCount = newProcessed.filter(p => p.status === "error").length;
+
+      if (successCount > 0) {
+        if (validFiles.length === 1) {
+          toast(`PDF loaded: ${validFiles[0].name} (${newProcessed[0].count} transactions)`, "success");
+        } else {
+          toast(`Loaded ${successCount} files (${uniqueTxs.length} total transactions)`, "success");
+        }
+      }
+      if (errorCount > 0) {
+        toast(`${errorCount} file(s) failed to parse`, "error");
+      }
+    } catch (err) {
+      console.error("Batch parse error:", err);
+      toast("Failed parsing files: " + String(err.message || err), "error");
+    } finally {
+      setLoadingFiles(false);
+      setLoadingProgress({ current: 0, total: 0, fileName: "" });
+    }
+  };
+
+  const removeFile = (fileId) => {
+    const updated = uploadedFiles.filter(f => f.id !== fileId);
+    setUploadedFiles(updated);
+
+    const allTxs = updated.flatMap(f => f.transactions || []);
+    const seen = new Set();
+    const uniqueTxs = [];
+    for (const tx of allTxs) {
+      const key = fingerprint(tx);
+      if (!seen.has(key)) {
+        seen.add(key);
+        uniqueTxs.push(tx);
+      }
+    }
+    uniqueTxs.sort((a, b) => (b.date || "").localeCompare(a.date || ""));
+
+    const combinedRaw = updated.filter(f => f.text).map(f => `/* === FILE: ${f.name} === */\n${f.text}`).join("\n\n");
+    setRawText(combinedRaw);
+    setEditableRows(uniqueTxs.map(t => ({ ...t })));
+    setParsedData(updated.length ? {
+      header: { filesCount: updated.length },
+      transactions: uniqueTxs,
+    } : null);
+    toast("File removed", "info");
+  };
+
+  const clearAllFiles = () => {
+    setUploadedFiles([]);
+    setRawText("");
+    setParsedData(null);
+    setEditableRows([]);
+    if (fileRef.current) fileRef.current.value = "";
+    toast("All files cleared", "info");
   };
 
   const handleDrop = async (e) => {
     e.preventDefault();
     setDragging(false);
-    const file = e.dataTransfer.files[0];
-    await handleFile(file);
+    const files = Array.from(e.dataTransfer.files || []);
+    await processFileList(files);
   };
 
   const updateRow = (i, key, val) => {
@@ -2115,8 +2275,10 @@ function ImportPage({ categories, onImport, toast }) {
       setRawText("");
       setParsedData(null);
       setEditableRows([]);
+      setUploadedFiles([]);
     } catch (err) {
-      toast("Import failed: " + String(err.message || err), "error"); console.error(err);
+      toast("Import failed: " + String(err.message || err), "error");
+      console.error(err);
     }
   };
 
@@ -2125,45 +2287,54 @@ function ImportPage({ categories, onImport, toast }) {
       <div style={{ fontSize: 64, marginBottom: 16 }}>✅</div>
       <h2 style={{ color: "#22c55e", margin: "0 0 8px" }}>Import Complete!</h2>
       <p style={{ color: "#64748b" }}>All transactions saved.</p>
-      <Btn onClick={() => setStage("upload")} style={{ marginTop: 16 }}>Import Another</Btn>
+      <Btn onClick={() => { setStage("upload"); setUploadedFiles([]); setRawText(""); setParsedData(null); setEditableRows([]); }} style={{ marginTop: 16 }}>Import More</Btn>
     </div>
   );
 
   if (stage === "parsing") return (
     <div style={{ textAlign: "center", padding: 60 }}>
       <div style={{ fontSize: 48, marginBottom: 16 }}>⚙️</div>
-      <p style={{ color: "#94a3b8" }}>Parsing statement...</p>
+      <p style={{ color: "#94a3b8" }}>Parsing statement transactions...</p>
     </div>
   );
 
-  if (stage === "preview" && parsedData) {
+  if (stage === "preview" && (parsedData || editableRows.length > 0)) {
     const totalIncome = editableRows.filter(t => t.type === "income").reduce((s, t) => s + t.amount, 0);
     const totalExpense = editableRows.filter(t => t.type === "expense").reduce((s, t) => s + t.amount, 0);
     const lowConf = editableRows.filter(t => t.confidence < 0.5).length;
+    const filesList = uploadedFiles.filter(f => f.status === "success");
 
     return (
       <div style={{ display: "flex", flexDirection: "column", gap: 20 }}>
         {/* Summary */}
         <div style={{ background: "rgba(255,255,255,0.03)", border: "1px solid rgba(255,255,255,0.07)", borderRadius: 16, padding: 20 }}>
-          <h3 style={{ margin: "0 0 16px", fontSize: 15, color: "#cbd5e1" }}>Import Summary</h3>
+          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 10, marginBottom: 16 }}>
+            <h3 style={{ margin: 0, fontSize: 15, color: "#cbd5e1" }}>Import Summary</h3>
+            {filesList.length > 0 && (
+              <span style={{ fontSize: 12, color: "#a5b4fc", background: "rgba(99,102,241,0.15)", padding: "4px 10px", borderRadius: 99, border: "1px solid rgba(99,102,241,0.3)" }}>
+                📁 {filesList.length} file{filesList.length > 1 ? "s" : ""}: {filesList.map(f => f.name).join(", ")}
+              </span>
+            )}
+          </div>
           <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(160px, 1fr))", gap: 12 }}>
             <StatCard label="Transactions" value={editableRows.length} icon="📋" color="#6366f1" />
             <StatCard label="Total Income" value={formatIDR(totalIncome)} icon="💰" color="#22c55e" />
             <StatCard label="Total Expense" value={formatIDR(totalExpense)} icon="💸" color="#ef4444" />
             <StatCard label="Low Confidence" value={lowConf} icon="⚠️" color="#f59e0b" sub="Need review" />
-            {parsedData.header.openingBalance && <StatCard label="Opening Balance" value={formatIDR(parsedData.header.openingBalance)} icon="🏦" color="#94a3b8" />}
-            {parsedData.header.closingBalance && <StatCard label="Closing Balance" value={formatIDR(parsedData.header.closingBalance)} icon="🏦" color="#94a3b8" />}
+            {parsedData?.header?.openingBalance && <StatCard label="Opening Balance" value={formatIDR(parsedData.header.openingBalance)} icon="🏦" color="#94a3b8" />}
+            {parsedData?.header?.closingBalance && <StatCard label="Closing Balance" value={formatIDR(parsedData.header.closingBalance)} icon="🏦" color="#94a3b8" />}
           </div>
         </div>
 
         {/* Editable preview */}
         <div style={{ background: "rgba(255,255,255,0.02)", border: "1px solid rgba(255,255,255,0.07)", borderRadius: 16, overflow: "hidden" }}>
-          <div style={{ padding: "12px 16px", borderBottom: "1px solid rgba(255,255,255,0.06)", fontSize: 13, color: "#64748b" }}>
-            Review and edit before importing. Yellow rows = low confidence.
+          <div style={{ padding: "12px 16px", borderBottom: "1px solid rgba(255,255,255,0.06)", fontSize: 13, color: "#64748b", display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+            <span>Review and edit before importing. Yellow rows = low confidence.</span>
+            <span style={{ fontSize: 12, color: "#94a3b8" }}>{editableRows.length} rows</span>
           </div>
-          <div style={{ overflowX: "auto" }}>
+          <div style={{ overflowX: "auto", maxHeight: "65vh" }}>
             <table style={{ width: "100%", borderCollapse: "collapse" }}>
-              <thead style={{ background: "rgba(255,255,255,0.03)", position: "sticky", top: 0 }}>
+              <thead style={{ background: "#0f172a", position: "sticky", top: 0, zIndex: 1 }}>
                 <tr>
                   {["Date", "Type", "Amount", "Category", "Description", "Confidence"].map(h => (
                     <th key={h} style={{ padding: "10px 12px", color: "#64748b", fontSize: 12, fontWeight: 600, textAlign: "left" }}>{h}</th>
@@ -2174,7 +2345,7 @@ function ImportPage({ categories, onImport, toast }) {
                 {editableRows.map((row, i) => {
                   const isLow = row.confidence < 0.5;
                   return (
-                    <tr key={i} style={{ background: isLow ? "rgba(245, 158, 11, 0.06)" : "transparent" }}>
+                    <tr key={row.id || i} style={{ background: isLow ? "rgba(245, 158, 11, 0.06)" : "transparent" }}>
                       <td style={{ padding: "8px 12px" }}>
                         <input type="date" value={row.date} onChange={e => updateRow(i, "date", e.target.value)}
                           style={{ background: "rgba(255,255,255,0.05)", border: "1px solid rgba(255,255,255,0.08)", borderRadius: 6, padding: "4px 8px", color: "#f1f5f9", fontSize: 12, fontFamily: "inherit" }} />
@@ -2195,7 +2366,7 @@ function ImportPage({ categories, onImport, toast }) {
                           {categories.map(c => <option key={c.id} value={c.id}>{c.icon} {c.name}</option>)}
                         </select>
                       </td>
-                      <td style={{ padding: "8px 12px", maxWidth: 220 }}>
+                      <td style={{ padding: "8px 12px", maxWidth: 260 }}>
                         <input value={row.description} onChange={e => updateRow(i, "description", e.target.value)}
                           style={{ background: "rgba(255,255,255,0.05)", border: "1px solid rgba(255,255,255,0.08)", borderRadius: 6, padding: "4px 8px", color: "#f1f5f9", fontSize: 12, width: "100%", fontFamily: "inherit" }} />
                       </td>
@@ -2216,8 +2387,8 @@ function ImportPage({ categories, onImport, toast }) {
           </div>
         </div>
 
-        <div style={{ display: "flex", gap: 12, justifyContent: "flex-end" }}>
-          <Btn variant="ghost" onClick={() => setStage("upload")}>← Back</Btn>
+        <div style={{ display: "flex", gap: 12, justifyContent: "flex-end", flexWrap: "wrap" }}>
+          <Btn variant="ghost" onClick={() => setStage("upload")}>← Back to Upload</Btn>
           <Btn variant="success" onClick={confirmImport}>✓ Import {editableRows.length} Transactions</Btn>
         </div>
       </div>
@@ -2227,7 +2398,7 @@ function ImportPage({ categories, onImport, toast }) {
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 20 }}>
       <div style={{ background: "rgba(99,102,241,0.1)", border: "1px solid rgba(99,102,241,0.3)", borderRadius: 12, padding: "14px 18px", fontSize: 14, color: "#a5b4fc" }}>
-        💡 <strong>How it works:</strong> Copy-paste your bank statement text (from PDF viewer or e-banking export), and the parser will extract all transactions automatically.
+        💡 <strong>Multi-Statement Import:</strong> Upload one or multiple bank statement PDF/TXT files (e.g. statements from multiple months) at once, or copy-paste statement text directly.
       </div>
 
       {/* Drop zone */}
@@ -2235,28 +2406,88 @@ function ImportPage({ categories, onImport, toast }) {
         onDragOver={e => { e.preventDefault(); setDragging(true); }}
         onDragLeave={() => setDragging(false)}
         onDrop={handleDrop}
-        onClick={() => fileRef.current?.click()}
+        onClick={() => !loadingFiles && fileRef.current?.click()}
         style={{
           border: `2px dashed ${dragging ? "#6366f1" : "rgba(255,255,255,0.15)"}`,
-          borderRadius: 16, padding: isMobile ? "24px 14px" : "32px 24px", textAlign: "center", cursor: "pointer",
+          borderRadius: 16, padding: isMobile ? "24px 14px" : "32px 24px", textAlign: "center", cursor: loadingFiles ? "wait" : "pointer",
           background: dragging ? "rgba(99,102,241,0.08)" : "rgba(255,255,255,0.02)",
           transition: "all 0.2s",
         }}>
-        <div style={{ fontSize: 40, marginBottom: 12 }}>📄</div>
-        <div style={{ color: "#94a3b8", fontSize: 14 }}>Drop PDF here (requires browser PDF.js support)</div>
-        <div style={{ color: "#475569", fontSize: 12, marginTop: 4 }}>or use text paste below</div>
+        <div style={{ fontSize: 40, marginBottom: 12 }}>{loadingFiles ? "⏳" : "📄"}</div>
+        <div style={{ color: "#94a3b8", fontSize: 14, fontWeight: 600 }}>
+          {loadingFiles
+            ? `Processing ${loadingProgress.current} of ${loadingProgress.total}: ${loadingProgress.fileName}...`
+            : "Drop PDF(s) or TXT here (multiple files supported)"}
+        </div>
+        <div style={{ color: "#475569", fontSize: 12, marginTop: 4 }}>
+          {loadingFiles ? "Extracting and parsing statement text..." : "Click or drop one or multiple PDF files (e.g. Jan, Feb, Mar statements)"}
+        </div>
         <input
           ref={fileRef}
           type="file"
           accept=".pdf,.txt"
+          multiple
           style={{ display: "none" }}
           onChange={async (e) => {
-            const file = e.target.files?.[0];
-            await handleFile(file);
+            const files = Array.from(e.target.files || []);
+            await processFileList(files);
             e.target.value = "";
           }}
         />
       </div>
+
+      {/* Uploaded files card list */}
+      {uploadedFiles.length > 0 && (
+        <div style={{ background: "rgba(255,255,255,0.02)", border: "1px solid rgba(255,255,255,0.08)", borderRadius: 14, padding: 16 }}>
+          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 12, flexWrap: "wrap", gap: 8 }}>
+            <span style={{ fontSize: 13, fontWeight: 600, color: "#cbd5e1" }}>
+              Uploaded Files ({uploadedFiles.length}) — {editableRows.length} total transactions found
+            </span>
+            <div style={{ display: "flex", gap: 8 }}>
+              <Btn variant="ghost" onClick={(e) => { e.stopPropagation(); fileRef.current?.click(); }} style={{ padding: "6px 12px", fontSize: 12 }}>
+                + Add More Files
+              </Btn>
+              <Btn variant="ghost" onClick={(e) => { e.stopPropagation(); clearAllFiles(); }} style={{ padding: "6px 12px", fontSize: 12, color: "#f87171" }}>
+                🗑️ Clear All
+              </Btn>
+            </div>
+          </div>
+
+          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(240px, 1fr))", gap: 10 }}>
+            {uploadedFiles.map(f => (
+              <div key={f.id} style={{
+                background: f.status === "error" ? "rgba(239,68,68,0.08)" : "rgba(255,255,255,0.04)",
+                border: `1px solid ${f.status === "error" ? "rgba(239,68,68,0.3)" : "rgba(255,255,255,0.08)"}`,
+                borderRadius: 10, padding: "10px 12px", display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8,
+              }}>
+                <div style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
+                  <div style={{ fontSize: 13, fontWeight: 600, color: "#e2e8f0", overflow: "hidden", textOverflow: "ellipsis" }} title={f.name}>
+                    📄 {f.name}
+                  </div>
+                  <div style={{ fontSize: 11, color: f.status === "error" ? "#f87171" : "#94a3b8", marginTop: 2 }}>
+                    {formatFileSize(f.size)} • {f.status === "error" ? "⚠️ Failed to parse" : `✓ ${f.count} transactions`}
+                  </div>
+                </div>
+                <button
+                  onClick={(e) => { e.stopPropagation(); removeFile(f.id); }}
+                  style={{ background: "none", border: "none", color: "#64748b", cursor: "pointer", fontSize: 16, padding: "2px 6px" }}
+                  title="Remove file"
+                >
+                  ✕
+                </button>
+              </div>
+            ))}
+          </div>
+
+          {editableRows.length > 0 && (
+            <div style={{ marginTop: 14, display: "flex", justifyContent: "flex-end" }}>
+              <Btn variant="primary" onClick={() => setStage("preview")} style={{ padding: "8px 18px", fontSize: 13 }}>
+                Review & Import ({editableRows.length} Transactions) →
+              </Btn>
+            </div>
+          )}
+        </div>
+      )}
 
       <div style={{ position: "relative", display: "flex", alignItems: "center", gap: 12 }}>
         <div style={{ flex: 1, height: 1, background: "rgba(255,255,255,0.08)" }} />
@@ -2268,7 +2499,7 @@ function ImportPage({ categories, onImport, toast }) {
         value={rawText}
         onChange={e => setRawText(e.target.value)}
         placeholder={`Paste your bank statement text here...\n\nExample:\n01/01/2024  +8.500.000,00  9.000.000,00  GAJI BULANAN PT ANUGERAH\n02/01/2024  -150.000,00  8.850.000,00  Alfamart sembako\n03/01/2024  -75.000,00  8.775.000,00  INDOSAT IOH...`}
-        rows={isDesktop ? 12 : 10}
+        rows={isDesktop ? 10 : 8}
         style={{
           background: "rgba(255,255,255,0.03)", border: "1px solid rgba(255,255,255,0.1)",
           borderRadius: 12, padding: 16, color: "#e2e8f0", fontSize: 13, fontFamily: "monospace",
@@ -2276,9 +2507,11 @@ function ImportPage({ categories, onImport, toast }) {
         }}
       />
 
-      <Btn onClick={handleParse} style={{ alignSelf: isMobile ? "stretch" : "flex-start", justifyContent: "center" }}>
-        {loadingFile ? "Loading file..." : "⚙️ Parse Statement"}
-      </Btn>
+      <div style={{ display: "flex", gap: 12, flexWrap: "wrap" }}>
+        <Btn onClick={handleParse} style={{ alignSelf: isMobile ? "stretch" : "flex-start", justifyContent: "center" }}>
+          {loadingFiles ? "Loading files..." : editableRows.length > 0 ? `⚙️ Parse & Review (${editableRows.length} Transactions)` : "⚙️ Parse Statement"}
+        </Btn>
+      </div>
     </div>
   );
 }

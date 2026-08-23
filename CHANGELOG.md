@@ -3,6 +3,19 @@
 All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
+### Added
+- **Multi-Statement PDF / TXT Import**: Support uploading and parsing multiple bank statement PDFs (or TXT files) simultaneously in batch mode.
+  - Added `multiple` file input and multi-file drag-and-drop handler.
+  - Implemented per-file asynchronous text extraction and parsing with real-time loading progress (`Processing file X of Y`).
+  - Added multi-file card list UI showing file names, sizes, transaction counts, and individual remove (✕) / clear all actions.
+  - Automatic transaction aggregation and deduplication across multiple statement files based on content fingerprint.
+  - Combined import summary and review table supporting bulk preview and import to Supabase.
+- **Indonesian Context Auto-Categorization & Merchant Parsing**:
+  - Expanded merchant aliases and dynamic pattern extraction for QRIS (`Pembayaran QR ke ...`), EDC (`Transaksi di EDC ...`), bill payments, and fintech transfer gateways (`Flip`, `Xendit`, `Midtrans`, `iPaymu`, `ShopBack`).
+  - Added rich coverage for Indonesian merchants (F&B chains, minimarkets/supermarkets, street food / warung / warteg, coffee shops, telco, fuel/SPBU, digital services, subscriptions, and logistics).
+  - Prioritized Bank Fees (`Biaya administrasi rekening`, `Biaya kartu debit`, `Biaya transaksi bank`) and accurate type mapping (income vs expense).
+  - Unified auto-categorization rules across UI runtime (`CATEGORIZATION_RULES` in `finance-dashboard.jsx`) and backend enrichment engine (`src/lib/transaction-enrichment.ts`).
+
 ### Fixed
 - **Vercel MCP Auth**: Fixed invalid `bearer_token_env_var` format in `.codex/config.toml` that was causing MCP auth failures. Token is now correctly passed via `http_headers`.
 - **Category Dropdown Sync**: Fixed a UI bug in the `TransactionForm` where editing a transaction with a category source other than `"user"` (e.g. from the PDF parser) would cause the form to overwrite the user's category selection upon save.

@@ -22,5 +22,9 @@ supabase/.temp
 *.suo
 *.ntvs*
 *.njsproj
-*.sln
 *.sw?
+.playwright-mcp
+.playwright-cli
+.agents
+.claude
+test-*.ts

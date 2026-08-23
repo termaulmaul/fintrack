@@ -5,6 +5,8 @@
     "": {
       "name": "fintrack",
       "dependencies": {
+        "@firecrawl/pdf-inspector": "^1.17.0",
+        "@firecrawl/pdf-inspector-wasm": "^1.17.0",
         "@supabase/supabase-js": "^2.104.0",
         "pdfjs-dist": "^5.6.205",
         "react": "^19.2.5",
@@ -81,6 +83,22 @@
     "@eslint/object-schema": ["@eslint/object-schema@2.1.7", "", {}, "sha512-VtAOaymWVfZcmZbp6E2mympDIHvyjXs/12LqWYjVw6qjrfF+VK+fyG33kChz3nnK+SU5/NeHOqrTEHS8sXO3OA=="],
 
     "@eslint/plugin-kit": ["@eslint/plugin-kit@0.4.1", "", { "dependencies": { "@eslint/core": "^0.17.0", "levn": "^0.4.1" } }, "sha512-43/qtrDUokr7LJqoF2c3+RInu/t4zfrpYdoSDfYyhg52rwLV6TnOvdG4fXm7IkSB3wErkcmJS9iEhjVtOSEjjA=="],
+
+    "@firecrawl/pdf-inspector": ["@firecrawl/pdf-inspector@1.17.0", "", { "optionalDependencies": { "@firecrawl/pdf-inspector-darwin-arm64": "1.17.0", "@firecrawl/pdf-inspector-linux-arm64-gnu": "1.17.0", "@firecrawl/pdf-inspector-linux-arm64-musl": "1.17.0", "@firecrawl/pdf-inspector-linux-x64-gnu": "1.17.0", "@firecrawl/pdf-inspector-linux-x64-musl": "1.17.0", "@firecrawl/pdf-inspector-win32-x64-msvc": "1.17.0" }, "bin": { "pdf-inspector": "bin/pdf-inspector.mjs" } }, "sha512-qSXKbJ6s3psJSjwFopssxUzUfpdwwTJ0f0IFj8xqzF/ZeO4dDTpZG0mpo+D8iLlfH+ks3CEIC72dedzevnoohQ=="],
+
+    "@firecrawl/pdf-inspector-darwin-arm64": ["@firecrawl/pdf-inspector-darwin-arm64@1.17.0", "", { "os": "darwin", "cpu": "arm64" }, "sha512-1Bbri4vHGAmsCot/wHHku9BiXO1DQMy3N2aSEK4vDpWrkV/n7hyuSt/0ErE1k/3952/Ng4Z7Dxrw5gsYFxDXAw=="],
+
+    "@firecrawl/pdf-inspector-linux-arm64-gnu": ["@firecrawl/pdf-inspector-linux-arm64-gnu@1.17.0", "", { "os": "linux", "cpu": "arm64" }, "sha512-ssduGacOBq1MoZJANAovcb6wLQFqnIx7bvnkZ64ZgUxK6tXPwZoW0JWVb2EKjB/EnHNrEplAGs/GNE36Hl68Vw=="],
+
+    "@firecrawl/pdf-inspector-linux-arm64-musl": ["@firecrawl/pdf-inspector-linux-arm64-musl@1.17.0", "", { "os": "linux", "cpu": "arm64" }, "sha512-bR/crKWcJZWT7bZfMC9+GWEWrbfrE8m2x3azMUUAFWwpRChNJzHCMQeat8X6/JHilWJKMABV2aghwilgTU1Gqw=="],
+
+    "@firecrawl/pdf-inspector-linux-x64-gnu": ["@firecrawl/pdf-inspector-linux-x64-gnu@1.17.0", "", { "os": "linux", "cpu": "x64" }, "sha512-S38w/sigwvTPk57hGBPjYyogPdmHvUCdsi4OU6xzOo3pyJVjvXO7lCpywU1QhzDH1l5a3weCzgK3+zZPiIb3kQ=="],
+
+    "@firecrawl/pdf-inspector-linux-x64-musl": ["@firecrawl/pdf-inspector-linux-x64-musl@1.17.0", "", { "os": "linux", "cpu": "x64" }, "sha512-Ow1zQgS0vroLXxXdvDq4KMXhqE5n9TtqnQ8O2SQxTqi/o8WEzDdFAylGQ95WMZg/Nbddyi89eEFTpOdfn1P7nA=="],
+
+    "@firecrawl/pdf-inspector-wasm": ["@firecrawl/pdf-inspector-wasm@1.17.0", "", {}, "sha512-ExFOZYKwIamKyO9nRFgKq0g+xJNpuvgxv/GlAL877xNol5TNu55DZz/Ow+hdlRZXPTxjfQVrfJ7y58gtNBYNhg=="],
+
+    "@firecrawl/pdf-inspector-win32-x64-msvc": ["@firecrawl/pdf-inspector-win32-x64-msvc@1.17.0", "", { "os": "win32", "cpu": "x64" }, "sha512-P4Z9s34DHoG6g/b9zcvmCGhg1RB7yilLRo1+p1GVSW9RBh+IN4ZWqZpgBDErcQ0eHjPKw0spzZ9mGex8tHewKA=="],
 
     "@humanfs/core": ["@humanfs/core@0.19.2", "", { "dependencies": { "@humanfs/types": "^0.15.0" } }, "sha512-UhXNm+CFMWcbChXywFwkmhqjs3PRCmcSa/hfBgLIb7oQ5HNb1wS0icWsGtSAUNgefHeI+eBrA8I1fxmbHsGdvA=="],
 

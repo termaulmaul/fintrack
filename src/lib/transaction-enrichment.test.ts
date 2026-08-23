@@ -195,4 +195,35 @@ describe("transaction enrichment parser", () => {
     expect(inferCategory({ type: "expense", description: "xxx yyy zzz" }, CATEGORIES, parseTransactionDescription("xxx yyy zzz")).categoryId).toBe("other_exp");
     expect(inferCategory({ type: "income", description: "xxx yyy zzz" }, CATEGORIES, parseTransactionDescription("xxx yyy zzz")).categoryId).toBe("other_inc");
   });
+
+  it("parses Indonesian QRIS merchants and infers categories accurately", () => {
+    // FamilyMart FMI
+    const fmiParsed = parseTransactionDescription("Pembayaran QR ke FMI GROGOL 605152685149");
+    expect(fmiParsed.merchant).toBe("FamilyMart");
+    expect(inferCategory({ type: "expense", description: "Pembayaran QR ke FMI GROGOL 605152685149" }, CATEGORIES, fmiParsed).categoryId).toBe("food");
+
+    // Indonesian Warung / Street Food
+    const warungParsed = parseTransactionDescription("Pembayaran QR ke Wr Nasi Umi Nyai 603460326311");
+    expect(inferCategory({ type: "expense", description: "Pembayaran QR ke Wr Nasi Umi Nyai 603460326311" }, CATEGORIES, warungParsed).categoryId).toBe("food");
+
+    // Indonesian Cell / Pulsa Konter
+    const cellParsed = parseTransactionDescription("Pembayaran QR ke JAVA CELL SUKAHATI 601067789602");
+    expect(inferCategory({ type: "expense", description: "Pembayaran QR ke JAVA CELL SUKAHATI 601067789602" }, CATEGORIES, cellParsed).categoryId).toBe("bills");
+
+    // Indonesian Bank Fee
+    const feeParsed = parseTransactionDescription("Biaya administrasi kartu debit");
+    expect(inferCategory({ type: "expense", description: "Biaya administrasi kartu debit" }, CATEGORIES, feeParsed).categoryId).toBe("fees");
+
+    // Indonesian Martabak & Kebab
+    const martabakParsed = parseTransactionDescription("Pembayaran QR ke MARTABAK S'JUNJUNG JAYA");
+    expect(inferCategory({ type: "expense", description: "Pembayaran QR ke MARTABAK S'JUNJUNG JAYA" }, CATEGORIES, martabakParsed).categoryId).toBe("food");
+
+    // Indonesian Kebab
+    const kebabParsed = parseTransactionDescription("Pembayaran QR ke AROFAH KEBAB 0397 605154116247");
+    expect(inferCategory({ type: "expense", description: "Pembayaran QR ke AROFAH KEBAB 0397 605154116247" }, CATEGORIES, kebabParsed).categoryId).toBe("food");
+
+    // Indonesian Dimsum
+    const dimsumParsed = parseTransactionDescription("Pembayaran QR ke DIMSUM_BENHIL 605147127546");
+    expect(inferCategory({ type: "expense", description: "Pembayaran QR ke DIMSUM_BENHIL 605147127546" }, CATEGORIES, dimsumParsed).categoryId).toBe("food");
+  });
 });
