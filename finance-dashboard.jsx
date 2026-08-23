@@ -972,8 +972,10 @@ function buildDashboardAnalytics(transactions, options = {}) {
     net: byMonth[mk].income - byMonth[mk].expense,
   }));
 
-  const totalIncome = transactions.filter((t) => t.type === "income").reduce((s, t) => s + t.amount, 0);
-  const totalExpense = transactions.filter((t) => t.type === "expense").reduce((s, t) => s + t.amount, 0);
+  const incomeTxs = transactions.filter((t) => t.type === "income");
+  const expenseTxs = transactions.filter((t) => t.type === "expense");
+  const totalIncome = incomeTxs.reduce((s, t) => s + t.amount, 0);
+  const totalExpense = expenseTxs.reduce((s, t) => s + t.amount, 0);
 
   const catBreakdown = {};
   transactions
@@ -982,6 +984,28 @@ function buildDashboardAnalytics(transactions, options = {}) {
   const pieData = Object.entries(catBreakdown)
     .map(([id, value]) => ({ id, value }))
     .sort((a, b) => b.value - a.value);
+
+  const merchantMap = {};
+  transactions
+    .filter((t) => t.type === "expense")
+    .forEach((t) => {
+      let name = t.merchant && t.merchant !== "—" && t.merchant.trim() ? t.merchant.trim() : null;
+      if (!name && t.counterparty && t.counterparty !== "—" && !/^(NO\s*NO|TANGGAL|TRANSAKSI|SALDO|DEBIT|KREDIT)/i.test(t.counterparty)) {
+        name = `Transfer ${t.counterparty.trim()}`;
+      } else if (!name && t.category === "transfer") {
+        name = "Transfer Bank";
+      } else if (!name && t.category === "cash") {
+        name = "Tarik Tunai Mandiri";
+      }
+      if (name) {
+        merchantMap[name] = (merchantMap[name] || 0) + t.amount;
+      }
+    });
+  const topMerchants = Object.entries(merchantMap)
+    .map(([name, amount]) => ({ name, amount }))
+    .sort((a, b) => b.amount - a.amount)
+    .slice(0, 5);
+
 
   const freedom = calculateFinancialFreedom({
     transactions,
@@ -996,6 +1020,13 @@ function buildDashboardAnalytics(transactions, options = {}) {
     targetYears,
     usdIdrRate: options.usdIdrRate ?? null,
   });
+
+  const observedDays = Math.max(1, freedom.observedDays || 1);
+  const avgDailyExpense = totalExpense / observedDays;
+  const savingsRate = totalIncome > 0
+    ? ((totalIncome - totalExpense) / totalIncome) * 100
+    : (totalExpense > 0 ? -100 : 0);
+
   return {
     monthlyData,
     totalIncome,
@@ -1004,6 +1035,11 @@ function buildDashboardAnalytics(transactions, options = {}) {
     periodIncome: totalIncome,
     periodExpense: totalExpense,
     periodTxCount: transactions.length,
+    incomeTxCount: incomeTxs.length,
+    expenseTxCount: expenseTxs.length,
+    savingsRate,
+    avgDailyExpense,
+    topMerchants,
     pieData,
     recentTransactions: transactions.slice(0, 8),
     ...freedom,
@@ -1018,6 +1054,7 @@ function buildDashboardAnalytics(transactions, options = {}) {
       targetYears,
     },
   };
+
 }
 
 // ============================================================
@@ -1501,17 +1538,38 @@ function DashboardPage({ categories, analytics, dateFilter, setDateFilter, finan
       </div>
       {/* Stat Cards */}
       <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(180px, 1fr))", gap: 14 }}>
-        <StatCard label="Total Income" value={formatIDR(analytics.totalIncome)} icon="💰" color="#22c55e" />
-        <StatCard label="Total Expense" value={formatIDR(analytics.totalExpense)} icon="💸" color="#ef4444" />
-        <StatCard label="Net Cashflow" value={formatIDR(analytics.netCashflow)} icon="📊"
-          color={analytics.netCashflow >= 0 ? "#22c55e" : "#ef4444"} />
-        <StatCard label={rangeLabel} value={formatIDR(analytics.periodIncome - analytics.periodExpense)}
-          icon="📅" color="#6366f1"
-          sub={`In: ${formatIDR(analytics.periodIncome)} | Out: ${formatIDR(analytics.periodExpense)}`} />
+        <StatCard
+          label="Total Income"
+          value={formatIDR(analytics.totalIncome)}
+          icon="💰"
+          color="#22c55e"
+          sub={`${analytics.incomeTxCount || 0} transaksi pemasukan`}
+        />
+        <StatCard
+          label="Total Expense"
+          value={formatIDR(analytics.totalExpense)}
+          icon="💸"
+          color="#ef4444"
+          sub={`Rata-rata: ${formatIDR(analytics.avgDailyExpense)} / hari`}
+        />
+        <StatCard
+          label="Net Cashflow"
+          value={formatIDR(analytics.netCashflow)}
+          icon={analytics.netCashflow >= 0 ? "📈" : "📉"}
+          color={analytics.netCashflow >= 0 ? "#22c55e" : "#ef4444"}
+          sub={analytics.netCashflow >= 0 ? "Surplus arus kas positif" : "Defisit pengeluaran periode ini"}
+        />
+        <StatCard
+          label={`Savings Rate (${rangeLabel})`}
+          value={`${analytics.savingsRate >= 0 ? "+" : ""}${analytics.savingsRate.toFixed(1)}%`}
+          icon={analytics.savingsRate >= 20 ? "🛡️" : analytics.savingsRate >= 0 ? "⚠️" : "🚨"}
+          color={analytics.savingsRate >= 20 ? "#22c55e" : analytics.savingsRate >= 0 ? "#f59e0b" : "#ef4444"}
+          sub={analytics.savingsRate >= 30 ? "🟢 Sangat Sehat (Ideal FIRE)" : analytics.savingsRate >= 15 ? "🟢 Sehat (Rekomendasi)" : analytics.savingsRate >= 0 ? "🟡 Waspada (Tabungan Tipis)" : "🔴 Arus Kas Defisit"}
+        />
       </div>
 
-      {/* Charts row */}
-      <div style={{ display: "grid", gridTemplateColumns: `repeat(auto-fit, minmax(${isMobile ? 260 : 320}px, 1fr))`, gap: 16 }}>
+      {/* Charts & Insights Row 1: Monthly Trend & Category Breakdown */}
+      <div style={{ display: "grid", gridTemplateColumns: `repeat(auto-fit, minmax(${isMobile ? 260 : 380}px, 1fr))`, gap: 16 }}>
         {/* Bar chart */}
         <div style={{ background: "rgba(255,255,255,0.03)", border: "1px solid rgba(255,255,255,0.07)", borderRadius: 16, padding: 20 }}>
           <h3 style={{ margin: "0 0 16px", fontSize: 15, color: "#cbd5e1", fontWeight: 600 }}>Monthly Income vs Expense</h3>
@@ -1530,28 +1588,34 @@ function DashboardPage({ categories, analytics, dateFilter, setDateFilter, finan
         {/* Donut chart */}
         <div style={{ background: "rgba(255,255,255,0.03)", border: "1px solid rgba(255,255,255,0.07)", borderRadius: 16, padding: 20 }}>
           <h3 style={{ margin: "0 0 16px", fontSize: 15, color: "#cbd5e1", fontWeight: 600 }}>{`Expense by Category (${rangeLabel})`}</h3>
-          <div style={{ display: "flex", flexDirection: isTablet ? "column" : "row", alignItems: "center", gap: 16 }}>
-            <div style={{ width: isTablet ? "100%" : 180, maxWidth: isTablet ? 260 : 180, height: 180 }}>
+          <div style={{ display: "flex", flexDirection: isTablet ? "column" : "row", alignItems: "center", gap: 20 }}>
+            <div style={{ width: isTablet ? "100%" : 160, maxWidth: isTablet ? 220 : 160, height: 160, flexShrink: 0 }}>
               <ResponsiveContainer width="100%" height="100%">
-              <PieChart>
-                <Pie data={analytics.pieData} cx="50%" cy="50%" innerRadius={45} outerRadius={72}
-                  dataKey="value" paddingAngle={2}>
-                  {analytics.pieData.map((entry, i) => {
-                    const cat = getCat(entry.id);
-                    return <Cell key={i} fill={cat?.color || COLORS[i % COLORS.length]} />;
-                  })}
-                </Pie>
-                <Tooltip formatter={(v) => formatIDR(v)} />
-              </PieChart>
-            </ResponsiveContainer>
+                <PieChart>
+                  <Pie data={analytics.pieData} cx="50%" cy="50%" innerRadius={42} outerRadius={70}
+                    dataKey="value" paddingAngle={2}>
+                    {analytics.pieData.map((entry, i) => {
+                      const cat = getCat(entry.id);
+                      return <Cell key={i} fill={cat?.color || COLORS[i % COLORS.length]} />;
+                    })}
+                  </Pie>
+                  <Tooltip formatter={(v) => formatIDR(v)} />
+                </PieChart>
+              </ResponsiveContainer>
             </div>
-            <div style={{ flex: 1, display: "flex", flexDirection: "column", gap: 6, maxHeight: 200, overflowY: "auto" }}>
+            <div style={{ flex: 1, display: "flex", flexDirection: "column", gap: 7, maxHeight: 190, overflowY: "auto", minWidth: 0, width: "100%" }}>
               {analytics.pieData.map(entry => {
                 const cat = getCat(entry.id);
+                const pct = analytics.totalExpense > 0 ? ((entry.value / analytics.totalExpense) * 100).toFixed(1) : "0.0";
                 return (
-                  <div key={entry.id} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", fontSize: 12 }}>
-                    <span style={{ color: cat?.color || "#fff" }}>{cat?.icon} {cat?.name || entry.id}</span>
-                    <span style={{ color: "#94a3b8", fontWeight: 600 }}>{formatIDR(entry.value)}</span>
+                  <div key={entry.id} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", fontSize: 12.5, gap: 10 }}>
+                    <span style={{ color: cat?.color || "#fff", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", flex: 1, minWidth: 0 }}>
+                      {cat?.icon} {cat?.name || entry.id}
+                    </span>
+                    <div style={{ display: "flex", alignItems: "center", gap: 8, flexShrink: 0 }}>
+                      <span style={{ fontSize: 11, color: "#64748b" }}>{pct}%</span>
+                      <span style={{ color: "#cbd5e1", fontWeight: 600, fontVariantNumeric: "tabular-nums" }}>{formatIDR(entry.value)}</span>
+                    </div>
                   </div>
                 );
               })}
@@ -1560,19 +1624,59 @@ function DashboardPage({ categories, analytics, dateFilter, setDateFilter, finan
         </div>
       </div>
 
-      {/* Cashflow line chart */}
-      <div style={{ background: "rgba(255,255,255,0.03)", border: "1px solid rgba(255,255,255,0.07)", borderRadius: 16, padding: 20 }}>
-        <h3 style={{ margin: "0 0 16px", fontSize: 15, color: "#cbd5e1", fontWeight: 600 }}>Net Cashflow Trend</h3>
-        <ResponsiveContainer width="100%" height={180}>
-          <LineChart data={analytics.monthlyData} margin={{ top: 0, right: 0, left: -20, bottom: 0 }}>
-            <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.05)" />
-            <XAxis dataKey="month" stroke="#475569" tick={{ fill: "#64748b", fontSize: 12 }} />
-            <YAxis stroke="#475569" tick={{ fill: "#64748b", fontSize: 11 }} tickFormatter={v => `${(v / 1e6).toFixed(1)}M`} />
-            <Tooltip content={<ChartTooltip />} />
-            <Line type="monotone" dataKey="net" stroke="#6366f1" strokeWidth={2.5} dot={{ r: 4, fill: "#6366f1" }} name="Net" />
-          </LineChart>
-        </ResponsiveContainer>
+      {/* Charts & Insights Row 2: Top Merchants & Net Cashflow Trend */}
+      <div style={{ display: "grid", gridTemplateColumns: `repeat(auto-fit, minmax(${isMobile ? 260 : 380}px, 1fr))`, gap: 16 }}>
+        {/* Top Merchants Widget */}
+        <div style={{ background: "rgba(255,255,255,0.03)", border: "1px solid rgba(255,255,255,0.07)", borderRadius: 16, padding: 20 }}>
+          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 14 }}>
+            <h3 style={{ margin: 0, fontSize: 15, color: "#cbd5e1", fontWeight: 600, display: "flex", alignItems: "center", gap: 6 }}>
+              🏪 Top Merchants ({rangeLabel})
+            </h3>
+            <span style={{ fontSize: 11, color: "#64748b", fontWeight: 600 }}>Pengeluaran Terbesar</span>
+          </div>
+          {analytics.topMerchants && analytics.topMerchants.length > 0 ? (
+            <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
+              {analytics.topMerchants.map((m, idx) => {
+                const pct = analytics.totalExpense > 0 ? (m.amount / analytics.totalExpense) * 100 : 0;
+                return (
+                  <div key={m.name} style={{ display: "flex", flexDirection: "column", gap: 3 }}>
+                    <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", fontSize: 12.5 }}>
+                      <div style={{ display: "flex", alignItems: "center", gap: 6, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", maxWidth: "65%" }}>
+                        <span style={{ fontSize: 10, fontWeight: 700, color: "#64748b", width: 16 }}>#{idx + 1}</span>
+                        <span style={{ color: "#e2e8f0", fontWeight: 500, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{m.name}</span>
+                      </div>
+                      <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
+                        <span style={{ fontSize: 11, color: "#94a3b8" }}>{pct.toFixed(1)}%</span>
+                        <span style={{ color: "#f87171", fontWeight: 600, fontVariantNumeric: "tabular-nums" }}>{formatIDR(m.amount)}</span>
+                      </div>
+                    </div>
+                    <div style={{ height: 4, background: "rgba(255,255,255,0.06)", borderRadius: 99, overflow: "hidden" }}>
+                      <div style={{ height: "100%", width: `${pct}%`, background: "linear-gradient(90deg, #ec4899, #f43f5e)", borderRadius: 99 }} />
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          ) : (
+            <div style={{ color: "#64748b", fontSize: 13, textAlign: "center", padding: "30px 0" }}>Belum ada merchant di periode ini</div>
+          )}
+        </div>
+
+        {/* Cashflow line chart */}
+        <div style={{ background: "rgba(255,255,255,0.03)", border: "1px solid rgba(255,255,255,0.07)", borderRadius: 16, padding: 20 }}>
+          <h3 style={{ margin: "0 0 16px", fontSize: 15, color: "#cbd5e1", fontWeight: 600 }}>Net Cashflow Trend</h3>
+          <ResponsiveContainer width="100%" height={180}>
+            <LineChart data={analytics.monthlyData} margin={{ top: 0, right: 0, left: -20, bottom: 0 }}>
+              <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.05)" />
+              <XAxis dataKey="month" stroke="#475569" tick={{ fill: "#64748b", fontSize: 12 }} />
+              <YAxis stroke="#475569" tick={{ fill: "#64748b", fontSize: 11 }} tickFormatter={v => `${(v / 1e6).toFixed(1)}M`} />
+              <Tooltip content={<ChartTooltip />} />
+              <Line type="monotone" dataKey="net" stroke="#6366f1" strokeWidth={2.5} dot={{ r: 4, fill: "#6366f1" }} name="Net" />
+            </LineChart>
+          </ResponsiveContainer>
+        </div>
       </div>
+
 
       {/* Financial Freedom card — Progressive Disclosure */}
       <div style={{ background: "rgba(99,102,241,0.08)", border: "1px solid rgba(99,102,241,0.24)", borderRadius: 16, padding: 20 }}>
