@@ -1,0 +1,1826 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet" />
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#05070d;color:#f1f5f9;font-family:Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+a{color:#a5b4fc;text-decoration:none}
+a:hover{color:#c7d2fe}
+input,button,select,textarea{font-family:inherit}
+::selection{background:rgba(99,102,241,.35)}
+::-webkit-scrollbar{width:10px;height:10px}
+::-webkit-scrollbar-thumb{background:#1e293b;border-radius:8px}
+@keyframes dcFade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@keyframes dcPop{from{opacity:0;transform:translateY(14px) scale(.985)}to{opacity:1;transform:none}}
+@keyframes dcPulse{0%,100%{opacity:.5}50%{opacity:1}}
+</style>
+</helmet>
+
+<div style="minHeight:100vh;background:radial-gradient(1200px 600px at 15% -10%, rgba(99,102,241,.13), transparent 60%), radial-gradient(900px 500px at 95% 0%, rgba(168,85,247,.10), transparent 55%), #05070d">
+
+  <header style="position:sticky;top:0;zIndex:40;backdropFilter:blur(18px);background:rgba(5,7,13,.82);borderBottom:1px solid rgba(255,255,255,0.08)">
+    <div style="maxWidth:1480px;margin:0 auto;padding:14px clamp(16px,3vw,32px);display:flex;alignItems:center;gap:20px;flexWrap:wrap">
+      <div style="display:flex;alignItems:center;gap:10px;marginRight:auto">
+        <div style="width:34px;height:34px;borderRadius:10px;background:linear-gradient(135deg,#6366f1,#a855f7);display:flex;alignItems:center;justifyContent:center;fontSize:15px;fontWeight:700;boxShadow:0 0 22px rgba(99,102,241,.55)">₣</div>
+        <div style="display:flex;alignItems:baseline;gap:7px">
+          <span style="fontSize:17px;fontWeight:700;letterSpacing:-0.02em">FinTrack</span>
+          <span style="fontFamily:'JetBrains Mono',monospace;fontSize:10px;fontWeight:700;color:#a5b4fc;background:rgba(99,102,241,.14);border:1px solid rgba(99,102,241,.32);borderRadius:6px;padding:2px 6px">/ID</span>
+        </div>
+      </div>
+
+      <nav role="tablist" aria-label="Navigasi utama" style="display:flex;gap:6px;padding:4px;background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.07);borderRadius:12px">
+        <sc-for list="{{ navItems }}" as="n" hint-placeholder-count="4">
+          <button role="tab" aria-selected="{{ n.active }}" onClick="{{ n.onClick }}" style="display:flex;alignItems:center;gap:7px;padding:8px 13px;borderRadius:9px;border:1px solid {{ n.border }};background:{{ n.bg }};color:{{ n.color }};fontSize:13px;fontWeight:600;cursor:pointer;transition:all .18s ease;boxShadow:{{ n.shadow }}" style-hover="color:#f1f5f9;background:rgba(255,255,255,0.06)">
+            <span style="fontFamily:'JetBrains Mono',monospace;fontSize:12px;opacity:.9">{{ n.glyph }}</span>
+            <span>{{ n.label }}</span>
+          </button>
+        </sc-for>
+      </nav>
+
+      <div style="display:flex;alignItems:center;gap:10px">
+        <div style="display:flex;alignItems:center;gap:7px;padding:7px 11px;borderRadius:9px;border:1px solid rgba(34,197,94,.25);background:rgba(34,197,94,.08)">
+          <span style="width:6px;height:6px;borderRadius:50%;background:#22c55e;animation:dcPulse 2.4s ease-in-out infinite;boxShadow:0 0 8px #22c55e"></span>
+          <span style="fontFamily:'JetBrains Mono',monospace;fontSize:12px;fontWeight:500;color:#86efac;fontVariantNumeric:tabular-nums">{{ txCount }} txs</span>
+        </div>
+
+        <div style="position:relative">
+          <button aria-haspopup="listbox" aria-expanded="{{ rangeOpen }}" onClick="{{ onToggleRange }}" style="display:flex;alignItems:center;gap:8px;padding:8px 12px;borderRadius:9px;border:1px solid rgba(255,255,255,0.09);background:rgba(255,255,255,0.03);color:#f1f5f9;fontSize:13px;fontWeight:500;cursor:pointer;transition:all .18s" style-hover="background:rgba(255,255,255,0.07);borderColor:rgba(99,102,241,.4)">
+            <span>{{ rangeLabel }}</span>
+            <span style="fontSize:9px;color:#94a3b8">▾</span>
+          </button>
+          <sc-if value="{{ rangeOpen }}" hint-placeholder-val="{{ false }}">
+            <div role="listbox" style="position:absolute;top:calc(100% + 8px);right:0;minWidth:200px;padding:6px;background:#0b0f19;border:1px solid rgba(255,255,255,0.1);borderRadius:12px;boxShadow:0 24px 60px rgba(0,0,0,.65);zIndex:50;animation:dcFade .16s ease">
+              <sc-for list="{{ ranges }}" as="r" hint-placeholder-count="5">
+                <button role="option" aria-selected="{{ r.active }}" onClick="{{ r.onClick }}" style="display:flex;alignItems:center;justifyContent:space-between;width:100%;padding:9px 10px;borderRadius:8px;border:none;background:{{ r.bg }};color:{{ r.color }};fontSize:13px;textAlign:left;cursor:pointer" style-hover="background:rgba(255,255,255,0.06)">
+                  <span>{{ r.label }}</span>
+                  <span style="color:#818cf8;fontSize:11px">{{ r.check }}</span>
+                </button>
+              </sc-for>
+            </div>
+          </sc-if>
+        </div>
+
+        <button aria-label="Akun" style="display:flex;alignItems:center;gap:8px;padding:5px 11px 5px 5px;borderRadius:9px;border:1px solid rgba(255,255,255,0.09);background:rgba(255,255,255,0.03);color:#94a3b8;fontSize:13px;cursor:pointer" style-hover="color:#f1f5f9;borderColor:rgba(255,255,255,0.18)">
+          <span style="width:24px;height:24px;borderRadius:7px;background:linear-gradient(135deg,#334155,#1e293b);border:1px solid rgba(255,255,255,0.1);display:flex;alignItems:center;justifyContent:center;fontSize:11px;fontWeight:700;color:#e2e8f0">RA</span>
+          <span>Keluar</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <sc-if value="{{ isTransactions }}" hint-placeholder-val="{{ false }}">
+    <main style="maxWidth:1480px;margin:0 auto;padding:clamp(20px,3vw,34px) clamp(16px,3vw,32px) {{ mainPadBottom }};display:grid;gap:16px">
+      <div style="display:flex;alignItems:flex-end;justifyContent:space-between;gap:16px;flexWrap:wrap">
+        <div>
+          <h2 style="margin:0;fontSize:clamp(19px,2.2vw,23px);fontWeight:700;letterSpacing:-0.025em">Transactions</h2>
+          <p style="margin:7px 0 0;fontSize:13px;color:#94a3b8;fontFamily:'JetBrains Mono',monospace;fontVariantNumeric:tabular-nums">{{ txSummary }}</p>
+        </div>
+        <div style="display:flex;gap:9px;flexWrap:wrap">
+          <button onClick="{{ onExport }}" style="padding:10px 15px;borderRadius:10px;border:1px solid rgba(255,255,255,0.1);background:rgba(255,255,255,0.03);color:#cbd5e1;fontSize:13px;fontWeight:500;cursor:pointer;minHeight:44px;whiteSpace:nowrap" style-hover="borderColor:rgba(255,255,255,0.22);color:#f1f5f9">⬇ Export CSV</button>
+          <button onClick="{{ onAddTx }}" style="padding:10px 17px;borderRadius:10px;border:1px solid rgba(99,102,241,.45);background:linear-gradient(135deg,#6366f1,#7c3aed);color:#fff;fontSize:13px;fontWeight:600;cursor:pointer;minHeight:44px;whiteSpace:nowrap;boxShadow:0 8px 24px -10px rgba(99,102,241,.9)" style-hover="boxShadow:0 0 22px rgba(99,102,241,.55)">+ Tambah Transaksi</button>
+        </div>
+      </div>
+
+      <div style="padding:16px;borderRadius:16px;background:#0b0f19;border:1px solid rgba(255,255,255,0.08);display:grid;gap:12px">
+        <div style="display:flex;gap:10px;flexWrap:wrap;alignItems:center">
+          <input type="search" placeholder="Cari deskripsi, merchant, catatan…" value="{{ txSearch }}" onChange="{{ onTxSearch }}" style="flex:1 1 260px;minWidth:0;padding:11px 14px;borderRadius:10px;border:1px solid rgba(255,255,255,0.1);background:#05070d;color:#f1f5f9;fontSize:13.5px;outline:none;transition:all .18s" style-focus="borderColor:#6366f1;boxShadow:0 0 0 3px rgba(99,102,241,.18)" />
+          <div style="display:flex;gap:6px;padding:4px;borderRadius:11px;background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.07)">
+            <sc-for list="{{ txTypePills }}" as="p" hint-placeholder-count="3">
+              <button onClick="{{ p.onClick }}" style="padding:8px 14px;borderRadius:8px;border:1px solid {{ p.border }};background:{{ p.bg }};color:{{ p.color }};fontSize:12.5px;fontWeight:600;cursor:pointer;transition:all .18s">{{ p.label }}</button>
+            </sc-for>
+          </div>
+        </div>
+        <div style="display:flex;gap:10px;flexWrap:wrap;alignItems:center">
+          <select value="{{ txCat }}" onChange="{{ onTxCat }}" aria-label="Filter kategori" style="flex:1 1 200px;padding:10px 12px;borderRadius:10px;border:1px solid rgba(255,255,255,0.1);background:#05070d;color:#f1f5f9;fontSize:13px;cursor:pointer;outline:none">
+            <option value="all">Semua Kategori</option>
+            <sc-for list="{{ catOptions }}" as="c" hint-placeholder-count="8">
+              <option value="{{ c.id }}">{{ c.label }}</option>
+            </sc-for>
+          </select>
+          <select value="{{ txPm }}" onChange="{{ onTxPm }}" aria-label="Filter metode pembayaran" style="flex:1 1 180px;padding:10px 12px;borderRadius:10px;border:1px solid rgba(255,255,255,0.1);background:#05070d;color:#f1f5f9;fontSize:13px;cursor:pointer;outline:none">
+            <option value="all">Semua Metode</option>
+            <sc-for list="{{ pmOptions }}" as="p" hint-placeholder-count="6">
+              <option value="{{ p.id }}">{{ p.label }}</option>
+            </sc-for>
+          </select>
+          <input type="date" aria-label="Dari tanggal" value="{{ txFrom }}" onChange="{{ onTxFrom }}" style="padding:10px 12px;borderRadius:10px;border:1px solid rgba(255,255,255,0.1);background:#05070d;color:#cbd5e1;fontFamily:'JetBrains Mono',monospace;fontSize:12.5px;outline:none" />
+          <input type="date" aria-label="Sampai tanggal" value="{{ txTo }}" onChange="{{ onTxTo }}" style="padding:10px 12px;borderRadius:10px;border:1px solid rgba(255,255,255,0.1);background:#05070d;color:#cbd5e1;fontFamily:'JetBrains Mono',monospace;fontSize:12.5px;outline:none" />
+          <sc-if value="{{ hasFilters }}" hint-placeholder-val="{{ false }}">
+            <button onClick="{{ onClearFilters }}" style="padding:10px 13px;borderRadius:10px;border:1px solid rgba(244,63,94,.3);background:transparent;color:#fda4af;fontSize:12.5px;fontWeight:600;cursor:pointer;whiteSpace:nowrap">✕ Reset Filter</button>
+          </sc-if>
+          <span style="marginLeft:auto;fontFamily:'JetBrains Mono',monospace;fontSize:11.5px;color:#64748b;whiteSpace:nowrap">{{ txActiveFilters }}</span>
+        </div>
+      </div>
+
+      <sc-if value="{{ txHasSel }}" hint-placeholder-val="{{ false }}">
+        <div style="display:flex;alignItems:center;gap:12px;flexWrap:wrap;padding:12px 16px;borderRadius:13px;background:rgba(99,102,241,.1);border:1px solid rgba(99,102,241,.32)">
+          <span style="fontFamily:'JetBrains Mono',monospace;fontSize:13px;color:#c7d2fe;fontVariantNumeric:tabular-nums">{{ txSelCount }} baris dipilih</span>
+          <button onClick="{{ onExport }}" style="padding:8px 13px;borderRadius:9px;border:1px solid rgba(255,255,255,0.12);background:transparent;color:#cbd5e1;fontSize:12.5px;cursor:pointer;whiteSpace:nowrap">Export CSV / JSON</button>
+          <button onClick="{{ onBulkDelete }}" style="marginLeft:auto;padding:8px 13px;borderRadius:9px;border:1px solid rgba(244,63,94,.4);background:rgba(244,63,94,.12);color:#fda4af;fontSize:12.5px;fontWeight:600;cursor:pointer;whiteSpace:nowrap">🗑 Hapus Terpilih</button>
+        </div>
+      </sc-if>
+
+      <div style="borderRadius:16px;background:#0b0f19;border:1px solid rgba(255,255,255,0.08);overflow:hidden">
+        <div style="overflowX:auto">
+          <table style="width:100%;borderCollapse:collapse;minWidth:900px">
+            <thead>
+              <tr style="background:rgba(255,255,255,0.025)">
+                <th style="width:42px;padding:11px 14px;borderBottom:1px solid rgba(255,255,255,0.07)">
+                  <input type="checkbox" aria-label="Pilih semua" checked="{{ txAllChecked }}" onChange="{{ onTxSelectAll }}" style="width:15px;height:15px;accentColor:#6366f1;cursor:pointer" />
+                </th>
+                <sc-for list="{{ txCols }}" as="c" hint-placeholder-count="5">
+                  <th onClick="{{ c.onClick }}" style="padding:11px 12px;textAlign:{{ c.align }};fontSize:10.5px;fontWeight:700;letterSpacing:.1em;textTransform:uppercase;color:#64748b;borderBottom:1px solid rgba(255,255,255,0.07);cursor:pointer;userSelect:none;whiteSpace:nowrap" style-hover="color:#cbd5e1">
+                    {{ c.label }} <span style="opacity:{{ c.arrowOpacity }};fontSize:9px">{{ c.arrow }}</span>
+                  </th>
+                </sc-for>
+                <th style="padding:11px 14px;textAlign:right;fontSize:10.5px;fontWeight:700;letterSpacing:.1em;textTransform:uppercase;color:#64748b;borderBottom:1px solid rgba(255,255,255,0.07)">Aksi</th>
+              </tr>
+            </thead>
+            <tbody>
+              <sc-for list="{{ txRows }}" as="t" hint-placeholder-count="10">
+                <tr style="background:{{ t.rowBg }};transition:background .14s" style-hover="background:rgba(255,255,255,0.03)">
+                  <td style="padding:12px 14px;borderBottom:1px solid rgba(255,255,255,0.05)">
+                    <input type="checkbox" aria-label="Pilih baris" checked="{{ t.checked }}" onChange="{{ t.onToggle }}" style="width:15px;height:15px;accentColor:#6366f1;cursor:pointer" />
+                  </td>
+                  <td style="padding:12px;borderBottom:1px solid rgba(255,255,255,0.05);fontFamily:'JetBrains Mono',monospace;fontSize:12px;color:#94a3b8;whiteSpace:nowrap;fontVariantNumeric:tabular-nums">{{ t.date }}</td>
+                  <td style="padding:12px;borderBottom:1px solid rgba(255,255,255,0.05)">
+                    <span style="display:inline-flex;alignItems:center;gap:6px;padding:4px 9px;borderRadius:7px;background:{{ t.catBg }};border:1px solid {{ t.catColor }};fontSize:11.5px;fontWeight:500;color:#e2e8f0;whiteSpace:nowrap">
+                      <span aria-hidden="true">{{ t.catIcon }}</span>
+                      <span>{{ t.catName }}</span>
+                    </span>
+                  </td>
+                  <td style="padding:12px;borderBottom:1px solid rgba(255,255,255,0.05);maxWidth:300px">
+                    <span style="display:grid;gap:3px">
+                      <span style="fontSize:12.5px;fontWeight:500;color:#e2e8f0;whiteSpace:nowrap;overflow:hidden;textOverflow:ellipsis">{{ t.merchant }}</span>
+                      <span style="fontFamily:'JetBrains Mono',monospace;fontSize:10.5px;color:#64748b;whiteSpace:nowrap;overflow:hidden;textOverflow:ellipsis">{{ t.desc }}</span>
+                    </span>
+                  </td>
+                  <td style="padding:12px;borderBottom:1px solid rgba(255,255,255,0.05)">
+                    <span style="display:grid;gap:4px">
+                      <span style="fontSize:11px;padding:3px 7px;borderRadius:6px;background:rgba(99,102,241,.14);color:#c7d2fe;whiteSpace:nowrap;justifySelf:start">{{ t.pm }}</span>
+                      <span style="fontFamily:'JetBrains Mono',monospace;fontSize:10px;color:#475569;whiteSpace:nowrap">{{ t.source }}</span>
+                    </span>
+                  </td>
+                  <td style="padding:12px;textAlign:right;borderBottom:1px solid rgba(255,255,255,0.05)">
+                    <span style="display:grid;gap:4px;justifyItems:end">
+                      <span style="fontFamily:'JetBrains Mono',monospace;fontSize:13px;fontWeight:700;color:{{ t.amountColor }};whiteSpace:nowrap;fontVariantNumeric:tabular-nums">{{ t.amount }}</span>
+                      <span style="fontSize:9.5px;fontWeight:700;letterSpacing:.08em;padding:2px 6px;borderRadius:5px;background:{{ t.typeBg }};color:{{ t.typeColor }}">{{ t.typeLabel }}</span>
+                    </span>
+                  </td>
+                  <td style="padding:12px 14px;borderBottom:1px solid rgba(255,255,255,0.05)">
+                    <span style="display:flex;gap:6px;justifyContent:flex-end">
+                      <button aria-label="Edit transaksi" onClick="{{ t.onEdit }}" style="padding:6px 9px;borderRadius:7px;border:1px solid rgba(255,255,255,0.09);background:transparent;color:#94a3b8;fontSize:12px;whiteSpace:nowrap;cursor:pointer" style-hover="color:#c7d2fe;borderColor:rgba(99,102,241,.4)">✏️</button>
+                      <button aria-label="Hapus transaksi" onClick="{{ t.onDelete }}" style="padding:6px 9px;borderRadius:7px;border:1px solid rgba(255,255,255,0.09);background:transparent;color:#94a3b8;fontSize:12px;whiteSpace:nowrap;cursor:pointer" style-hover="color:#fda4af;borderColor:rgba(244,63,94,.4)">🗑️</button>
+                    </span>
+                  </td>
+                </tr>
+              </sc-for>
+            </tbody>
+          </table>
+        </div>
+        <sc-if value="{{ txEmpty }}" hint-placeholder-val="{{ false }}">
+          <div style="padding:44px 20px;textAlign:center;color:#64748b;fontSize:13.5px">Tidak ada transaksi yang cocok. Coba longgarkan filter.</div>
+        </sc-if>
+        <div style="padding:13px 16px;borderTop:1px solid rgba(255,255,255,0.06);display:flex;alignItems:center;justifyContent:space-between;gap:12px;flexWrap:wrap">
+          <div style="display:flex;alignItems:center;gap:8px">
+            <span style="fontSize:11.5px;color:#64748b">Baris / halaman</span>
+            <sc-for list="{{ perPageBtns }}" as="p" hint-placeholder-count="3">
+              <button onClick="{{ p.onClick }}" style="padding:6px 11px;borderRadius:8px;border:1px solid {{ p.border }};background:{{ p.bg }};color:{{ p.color }};fontFamily:'JetBrains Mono',monospace;fontSize:11.5px;cursor:pointer">{{ p.label }}</button>
+            </sc-for>
+          </div>
+          <div style="display:flex;alignItems:center;gap:9px">
+            <button onClick="{{ onTxPrev }}" style="padding:7px 13px;borderRadius:9px;border:1px solid rgba(255,255,255,0.1);background:transparent;color:#cbd5e1;fontSize:12.5px;cursor:pointer;whiteSpace:nowrap">← Prev</button>
+            <span style="fontFamily:'JetBrains Mono',monospace;fontSize:12.5px;color:#94a3b8;fontVariantNumeric:tabular-nums">{{ txPageLabel }}</span>
+            <button onClick="{{ onTxNext }}" style="padding:7px 13px;borderRadius:9px;border:1px solid rgba(255,255,255,0.1);background:transparent;color:#cbd5e1;fontSize:12.5px;cursor:pointer;whiteSpace:nowrap">Next →</button>
+          </div>
+        </div>
+      </div>
+    </main>
+  </sc-if>
+
+  <sc-if value="{{ isImport }}" hint-placeholder-val="{{ false }}">
+    <main style="maxWidth:1480px;margin:0 auto;padding:clamp(20px,3vw,34px) clamp(16px,3vw,32px) {{ mainPadBottom }};display:grid;gap:16px">
+      <div>
+        <h2 style="margin:0;fontSize:clamp(19px,2.2vw,23px);fontWeight:700;letterSpacing:-0.025em">Statement Import &amp; Parser</h2>
+        <p style="margin:7px 0 0;fontSize:13px;color:#94a3b8;maxWidth:640px;lineHeight:1.6;textWrap:pretty">Unggah beberapa e-statement sekaligus (Mandiri, BCA, GoPay, ShopeePay). Header dan footer bank dibuang otomatis, merchant QRIS dikenali, kategori diusulkan sebelum masuk database.</p>
+      </div>
+
+      <div role="button" tabindex="0" onDragOver="{{ onImpDragOver }}" onDragLeave="{{ onImpDragLeave }}" onDrop="{{ onImpDrop }}" onClick="{{ onImpPick }}" style="padding:clamp(28px,5vw,48px) 24px;borderRadius:18px;border:2px dashed {{ impZoneBorder }};background:{{ impZoneBg }};textAlign:center;cursor:pointer;transition:all .2s">
+        <div style="fontSize:38px" aria-hidden="true">📄</div>
+        <div style="marginTop:12px;fontSize:14.5px;fontWeight:600;color:#e2e8f0">Tarik PDF / TXT ke sini — beberapa berkas sekaligus</div>
+        <div style="marginTop:6px;fontSize:12.5px;color:#64748b">Mandiri · BCA · GoPay · ShopeePay · QRIS · maks 20 MB per berkas</div>
+      </div>
+
+      <sc-if value="{{ impHasFiles }}" hint-placeholder-val="{{ true }}">
+        <div style="padding:16px;borderRadius:16px;background:#0b0f19;border:1px solid rgba(255,255,255,0.08)">
+          <div style="display:flex;alignItems:center;justifyContent:space-between;gap:12px;flexWrap:wrap">
+            <span style="fontFamily:'JetBrains Mono',monospace;fontSize:12.5px;color:#cbd5e1;fontVariantNumeric:tabular-nums">{{ impFileCount }}</span>
+            <span style="display:flex;gap:8px">
+              <button onClick="{{ onImpPick }}" style="padding:8px 13px;borderRadius:9px;border:1px solid rgba(99,102,241,.35);background:rgba(99,102,241,.13);color:#c7d2fe;fontSize:12.5px;fontWeight:600;cursor:pointer;whiteSpace:nowrap">+ Tambah Berkas</button>
+              <button onClick="{{ onImpClear }}" style="padding:8px 13px;borderRadius:9px;border:1px solid rgba(255,255,255,0.1);background:transparent;color:#fda4af;fontSize:12.5px;cursor:pointer;whiteSpace:nowrap">🗑️ Bersihkan</button>
+            </span>
+          </div>
+          <div style="marginTop:13px;display:grid;gridTemplateColumns:repeat(auto-fill,minmax(250px,1fr));gap:10px">
+            <sc-for list="{{ impFiles }}" as="f" hint-placeholder-count="8">
+              <div style="display:flex;alignItems:center;gap:10px;padding:11px 13px;borderRadius:12px;background:{{ f.bg }};border:1px solid {{ f.border }}">
+                <span aria-hidden="true" style="fontSize:16px">📄</span>
+                <span style="flex:1;display:grid;gap:3px;minWidth:0">
+                  <span style="fontSize:12.5px;fontWeight:600;color:#e2e8f0;whiteSpace:nowrap;overflow:hidden;textOverflow:ellipsis">{{ f.name }}</span>
+                  <span style="fontFamily:'JetBrains Mono',monospace;fontSize:10.5px;color:{{ f.color }};whiteSpace:nowrap;overflow:hidden;textOverflow:ellipsis">{{ f.size }} · {{ f.status }}</span>
+                </span>
+                <button aria-label="Hapus berkas" onClick="{{ f.onRemove }}" style="border:none;background:transparent;color:#64748b;fontSize:14px;cursor:pointer;padding:4px" style-hover="color:#f1f5f9">✕</button>
+              </div>
+            </sc-for>
+          </div>
+        </div>
+      </sc-if>
+
+      <div style="borderRadius:14px;border:1px solid rgba(255,255,255,0.09);background:rgba(255,255,255,0.02);overflow:hidden">
+        <button aria-expanded="{{ impRawOpen }}" onClick="{{ onImpRawToggle }}" style="width:100%;display:flex;alignItems:center;gap:11px;padding:14px 17px;border:none;background:transparent;color:#f1f5f9;cursor:pointer;textAlign:left" style-hover="background:rgba(255,255,255,0.03)">
+          <span aria-hidden="true">⌨️</span>
+          <span style="flex:1;fontSize:13.5px;fontWeight:600">Tempel teks e-statement manual</span>
+          <span style="fontSize:11px;color:#818cf8;transform:{{ impRawCaret }};transition:transform .25s">▼</span>
+        </button>
+        <sc-if value="{{ impRawOpen }}" hint-placeholder-val="{{ false }}">
+          <div style="padding:0 17px 17px;animation:dcFade .2s ease">
+            <textarea rows="7" placeholder="01/08/2026  -150.000,00  8.850.000,00  QR 936 ALFAMART CIKINI" style="width:100%;padding:14px;borderRadius:11px;border:1px solid rgba(255,255,255,0.1);background:#05070d;color:#cbd5e1;fontFamily:'JetBrains Mono',monospace;fontSize:12px;lineHeight:1.6;resize:vertical;outline:none" style-focus="borderColor:#6366f1"></textarea>
+          </div>
+        </sc-if>
+      </div>
+
+      <div style="display:grid;gridTemplateColumns:repeat(auto-fit,minmax(180px,1fr));gap:12px">
+        <div style="padding:15px;borderRadius:14px;background:#0b0f19;border:1px solid rgba(255,255,255,0.08)">
+          <div style="fontSize:10.5px;fontWeight:700;letterSpacing:.1em;textTransform:uppercase;color:#64748b">Baris Siap Simpan</div>
+          <div style="marginTop:9px;fontFamily:'JetBrains Mono',monospace;fontSize:20px;fontWeight:700;fontVariantNumeric:tabular-nums">{{ impRowCount }}</div>
+        </div>
+        <div style="padding:15px;borderRadius:14px;background:#0b0f19;border:1px solid rgba(255,255,255,0.08)">
+          <div style="fontSize:10.5px;fontWeight:700;letterSpacing:.1em;textTransform:uppercase;color:#64748b">Total Pemasukan</div>
+          <div style="marginTop:9px;fontFamily:'JetBrains Mono',monospace;fontSize:16px;fontWeight:700;color:#86efac;fontVariantNumeric:tabular-nums">{{ impIncome }}</div>
+        </div>
+        <div style="padding:15px;borderRadius:14px;background:#0b0f19;border:1px solid rgba(255,255,255,0.08)">
+          <div style="fontSize:10.5px;fontWeight:700;letterSpacing:.1em;textTransform:uppercase;color:#64748b">Total Pengeluaran</div>
+          <div style="marginTop:9px;fontFamily:'JetBrains Mono',monospace;fontSize:16px;fontWeight:700;color:#fda4af;fontVariantNumeric:tabular-nums">{{ impExpense }}</div>
+        </div>
+        <div style="padding:15px;borderRadius:14px;background:rgba(245,158,11,.06);border:1px solid rgba(245,158,11,.22)">
+          <div style="fontSize:10.5px;fontWeight:700;letterSpacing:.1em;textTransform:uppercase;color:#a16207">Perlu Review</div>
+          <div style="marginTop:9px;fontFamily:'JetBrains Mono',monospace;fontSize:20px;fontWeight:700;color:#fcd34d;fontVariantNumeric:tabular-nums">{{ impLowConf }}</div>
+        </div>
+      </div>
+
+      <div style="borderRadius:16px;background:#0b0f19;border:1px solid rgba(255,255,255,0.08);overflow:hidden">
+        <div style="padding:14px 17px;borderBottom:1px solid rgba(255,255,255,0.07);fontSize:13px;color:#94a3b8">Tinjau dan perbaiki sebelum disimpan. Baris kuning berarti keyakinan parser rendah.</div>
+        <div style="overflowX:auto">
+          <table style="width:100%;borderCollapse:collapse;minWidth:940px">
+            <thead>
+              <tr style="background:rgba(255,255,255,0.025)">
+                <th style="padding:11px 16px;textAlign:left;fontSize:10.5px;fontWeight:700;letterSpacing:.1em;textTransform:uppercase;color:#64748b;borderBottom:1px solid rgba(255,255,255,0.07)">Tanggal</th>
+                <th style="padding:11px 12px;textAlign:left;fontSize:10.5px;fontWeight:700;letterSpacing:.1em;textTransform:uppercase;color:#64748b;borderBottom:1px solid rgba(255,255,255,0.07)">Baris Mentah &amp; Sanitasi</th>
+                <th style="padding:11px 12px;textAlign:left;fontSize:10.5px;fontWeight:700;letterSpacing:.1em;textTransform:uppercase;color:#64748b;borderBottom:1px solid rgba(255,255,255,0.07)">Merchant (koreksi)</th>
+                <th style="padding:11px 12px;textAlign:left;fontSize:10.5px;fontWeight:700;letterSpacing:.1em;textTransform:uppercase;color:#64748b;borderBottom:1px solid rgba(255,255,255,0.07)">Kategori</th>
+                <th style="padding:11px 12px;textAlign:right;fontSize:10.5px;fontWeight:700;letterSpacing:.1em;textTransform:uppercase;color:#64748b;borderBottom:1px solid rgba(255,255,255,0.07)">Jumlah</th>
+                <th style="padding:11px 16px;textAlign:right;fontSize:10.5px;fontWeight:700;letterSpacing:.1em;textTransform:uppercase;color:#64748b;borderBottom:1px solid rgba(255,255,255,0.07)">Keyakinan</th>
+              </tr>
+            </thead>
+            <tbody>
+              <sc-for list="{{ impStageRows }}" as="r" hint-placeholder-count="8">
+                <tr style="background:{{ r.rowBg }}">
+                  <td style="padding:12px 16px;borderBottom:1px solid rgba(255,255,255,0.05);fontFamily:'JetBrains Mono',monospace;fontSize:12px;color:#94a3b8;whiteSpace:nowrap;fontVariantNumeric:tabular-nums">{{ r.date }}</td>
+                  <td style="padding:12px;borderBottom:1px solid rgba(255,255,255,0.05);maxWidth:320px">
+                    <span style="display:grid;gap:6px">
+                      <span style="fontFamily:'JetBrains Mono',monospace;fontSize:11px;color:#64748b;whiteSpace:nowrap;overflow:hidden;textOverflow:ellipsis">{{ r.raw }}</span>
+                      <span style="display:flex;gap:5px;flexWrap:wrap">
+                        <sc-for list="{{ r.tags }}" as="tg" hint-placeholder-count="1">
+                          <span style="fontSize:9.5px;fontWeight:600;letterSpacing:.04em;padding:2px 6px;borderRadius:5px;background:rgba(56,189,248,.1);border:1px solid rgba(56,189,248,.24);color:#7dd3fc;whiteSpace:nowrap">{{ tg.label }}</span>
+                        </sc-for>
+                      </span>
+                    </span>
+                  </td>
+                  <td style="padding:12px;borderBottom:1px solid rgba(255,255,255,0.05)">
+                    <input value="{{ r.merchant }}" onChange="{{ r.onDesc }}" aria-label="Koreksi merchant" style="width:100%;minWidth:130px;padding:7px 10px;borderRadius:8px;border:1px solid rgba(255,255,255,0.09);background:#05070d;color:#e2e8f0;fontSize:12px;outline:none" style-focus="borderColor:#6366f1" />
+                  </td>
+                  <td style="padding:12px;borderBottom:1px solid rgba(255,255,255,0.05)">
+                    <select value="{{ r.category }}" onChange="{{ r.onCat }}" aria-label="Koreksi kategori" style="width:100%;minWidth:150px;padding:7px 10px;borderRadius:8px;border:1px solid rgba(255,255,255,0.09);background:#05070d;color:#e2e8f0;fontSize:12px;cursor:pointer;outline:none">
+                      <sc-for list="{{ catOptions }}" as="c" hint-placeholder-count="8">
+                        <option value="{{ c.id }}">{{ c.label }}</option>
+                      </sc-for>
+                    </select>
+                  </td>
+                  <td style="padding:12px;textAlign:right;borderBottom:1px solid rgba(255,255,255,0.05);fontFamily:'JetBrains Mono',monospace;fontSize:12.5px;fontWeight:700;color:{{ r.amountColor }};whiteSpace:nowrap;fontVariantNumeric:tabular-nums">{{ r.amount }}</td>
+                  <td style="padding:12px 16px;textAlign:right;borderBottom:1px solid rgba(255,255,255,0.05)">
+                    <span style="display:inline-flex;alignItems:center;gap:5px;padding:3px 9px;borderRadius:99px;background:{{ r.confBg }};color:{{ r.confColor }};fontFamily:'JetBrains Mono',monospace;fontSize:11px;fontWeight:700;whiteSpace:nowrap">{{ r.confIcon }} {{ r.conf }}</span>
+                  </td>
+                </tr>
+              </sc-for>
+            </tbody>
+          </table>
+        </div>
+        <div style="padding:15px 17px;borderTop:1px solid rgba(255,255,255,0.07);display:flex;alignItems:center;justifyContent:flex-end;gap:10px;flexWrap:wrap">
+          <span style="marginRight:auto;fontSize:12px;color:#64748b">Duplikat dideteksi via fingerprint tanggal + nominal + deskripsi.</span>
+          <button onClick="{{ onImpCommit }}" style="padding:12px 20px;borderRadius:11px;border:1px solid rgba(34,197,94,.45);background:linear-gradient(135deg,#16a34a,#22c55e);color:#04140a;fontSize:13.5px;fontWeight:700;cursor:pointer;minHeight:44px;whiteSpace:nowrap;boxShadow:0 10px 26px -12px rgba(34,197,94,.9)" style-hover="boxShadow:0 0 24px rgba(34,197,94,.5)">{{ impCommitLabel }}</button>
+        </div>
+      </div>
+    </main>
+  </sc-if>
+
+  <sc-if value="{{ isCategories }}" hint-placeholder-val="{{ false }}">
+    <main style="maxWidth:1480px;margin:0 auto;padding:clamp(20px,3vw,34px) clamp(16px,3vw,32px) {{ mainPadBottom }};display:grid;gap:22px">
+      <div style="display:flex;alignItems:flex-end;justifyContent:space-between;gap:16px;flexWrap:wrap">
+        <div>
+          <h2 style="margin:0;fontSize:clamp(19px,2.2vw,23px);fontWeight:700;letterSpacing:-0.025em">Categories &amp; Klasifikasi Budget</h2>
+          <p style="margin:7px 0 0;fontSize:13px;color:#94a3b8;maxWidth:600px;lineHeight:1.6;textWrap:pretty">Kategori menentukan bagaimana transaksi masuk ke donut pengeluaran dan alokasi 50/30/20 di dashboard.</p>
+        </div>
+        <button onClick="{{ onAddCat }}" style="padding:10px 17px;borderRadius:10px;border:1px solid rgba(99,102,241,.45);background:linear-gradient(135deg,#6366f1,#7c3aed);color:#fff;fontSize:13px;fontWeight:600;cursor:pointer;minHeight:44px;whiteSpace:nowrap;boxShadow:0 8px 24px -10px rgba(99,102,241,.9)" style-hover="boxShadow:0 0 22px rgba(99,102,241,.55)">+ Tambah Kategori</button>
+      </div>
+
+      <div>
+        <div style="display:flex;alignItems:baseline;gap:10px;marginBottom:12px">
+          <h3 style="margin:0;fontSize:14.5px;fontWeight:600">Expense Categories</h3>
+          <span style="fontFamily:'JetBrains Mono',monospace;fontSize:11.5px;color:#64748b">{{ expCatCount }}</span>
+        </div>
+        <div style="display:grid;gridTemplateColumns:repeat(auto-fill,minmax(230px,1fr));gap:11px">
+          <sc-for list="{{ expCats }}" as="c" hint-placeholder-count="16">
+            <button onClick="{{ c.onEdit }}" style="display:grid;gap:11px;padding:15px;borderRadius:14px;background:#0b0f19;border:1px solid rgba(255,255,255,0.08);borderLeft:2px solid {{ c.color }};color:#f1f5f9;textAlign:left;cursor:pointer;transition:all .18s" style-hover="borderColor:rgba(255,255,255,0.2);transform:translateY(-2px)">
+              <span style="display:flex;alignItems:center;gap:10px">
+                <span aria-hidden="true" style="width:32px;height:32px;borderRadius:10px;background:{{ c.bg }};display:flex;alignItems:center;justifyContent:center;fontSize:15px">{{ c.icon }}</span>
+                <span style="flex:1;fontSize:13px;fontWeight:600;lineHeight:1.35">{{ c.name }}</span>
+              </span>
+              <span style="display:flex;alignItems:center;justifyContent:space-between;gap:8px">
+                <span style="fontFamily:'JetBrains Mono',monospace;fontSize:10.5px;color:#64748b;whiteSpace:nowrap">{{ c.count }}</span>
+                <span style="fontFamily:'JetBrains Mono',monospace;fontSize:12px;fontWeight:600;color:#e2e8f0;whiteSpace:nowrap;fontVariantNumeric:tabular-nums">{{ c.total }}</span>
+              </span>
+            </button>
+          </sc-for>
+        </div>
+      </div>
+
+      <div>
+        <div style="display:flex;alignItems:baseline;gap:10px;marginBottom:12px">
+          <h3 style="margin:0;fontSize:14.5px;fontWeight:600">Income Categories</h3>
+          <span style="fontFamily:'JetBrains Mono',monospace;fontSize:11.5px;color:#64748b">{{ incCatCount }}</span>
+        </div>
+        <div style="display:grid;gridTemplateColumns:repeat(auto-fill,minmax(230px,1fr));gap:11px">
+          <sc-for list="{{ incCats }}" as="c" hint-placeholder-count="7">
+            <button onClick="{{ c.onEdit }}" style="display:grid;gap:11px;padding:15px;borderRadius:14px;background:#0b0f19;border:1px solid rgba(255,255,255,0.08);borderLeft:2px solid {{ c.color }};color:#f1f5f9;textAlign:left;cursor:pointer;transition:all .18s" style-hover="borderColor:rgba(255,255,255,0.2);transform:translateY(-2px)">
+              <span style="display:flex;alignItems:center;gap:10px">
+                <span aria-hidden="true" style="width:32px;height:32px;borderRadius:10px;background:{{ c.bg }};display:flex;alignItems:center;justifyContent:center;fontSize:15px">{{ c.icon }}</span>
+                <span style="flex:1;fontSize:13px;fontWeight:600;lineHeight:1.35">{{ c.name }}</span>
+              </span>
+              <span style="display:flex;alignItems:center;justifyContent:space-between;gap:8px">
+                <span style="fontFamily:'JetBrains Mono',monospace;fontSize:10.5px;color:#64748b;whiteSpace:nowrap">{{ c.count }}</span>
+                <span style="fontFamily:'JetBrains Mono',monospace;fontSize:12px;fontWeight:600;color:#86efac;whiteSpace:nowrap;fontVariantNumeric:tabular-nums">{{ c.total }}</span>
+              </span>
+            </button>
+          </sc-for>
+        </div>
+      </div>
+    </main>
+  </sc-if>
+
+  <sc-if value="{{ txModalOpen }}" hint-placeholder-val="{{ false }}">
+    <div role="dialog" aria-modal="true" aria-label="Tambah atau edit transaksi" style="position:fixed;inset:0;zIndex:60;display:flex;alignItems:center;justifyContent:center;padding:18px;background:rgba(2,3,8,.72);backdropFilter:blur(6px);animation:dcFade .18s ease">
+      <div style="width:100%;maxWidth:520px;maxHeight:90vh;overflowY:auto;borderRadius:20px;background:#0b0f19;border:1px solid rgba(255,255,255,0.11);boxShadow:0 40px 100px rgba(0,0,0,.7);animation:dcPop .24s cubic-bezier(.2,.8,.2,1)">
+        <div style="padding:18px 20px;borderBottom:1px solid rgba(255,255,255,0.07);display:flex;alignItems:center;gap:10px">
+          <span style="flex:1;fontSize:15px;fontWeight:600">{{ txModalTitle }}</span>
+          <button aria-label="Tutup" onClick="{{ onTxmClose }}" style="width:30px;height:30px;borderRadius:9px;border:1px solid rgba(255,255,255,0.09);background:transparent;color:#94a3b8;fontSize:14px;cursor:pointer" style-hover="color:#f1f5f9">×</button>
+        </div>
+        <div style="padding:20px;display:grid;gap:15px">
+          <div style="display:flex;gap:6px;padding:4px;borderRadius:11px;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.07)">
+            <sc-for list="{{ txmTypeBtns }}" as="b" hint-placeholder-count="2">
+              <button aria-pressed="{{ b.active }}" onClick="{{ b.onClick }}" style="flex:1;padding:10px;borderRadius:8px;border:none;background:{{ b.bg }};color:{{ b.color }};fontSize:12.5px;fontWeight:600;cursor:pointer;transition:all .18s">{{ b.label }}</button>
+            </sc-for>
+          </div>
+          <div style="display:grid;gridTemplateColumns:repeat(auto-fit,minmax(150px,1fr));gap:12px">
+            <div>
+              <label for="txDate" style="display:block;fontSize:11px;fontWeight:700;letterSpacing:.09em;textTransform:uppercase;color:#64748b">Tanggal</label>
+              <input id="txDate" type="date" value="{{ txmDate }}" onChange="{{ onTxmDate }}" style="marginTop:7px;width:100%;padding:11px 12px;borderRadius:10px;border:1px solid rgba(255,255,255,0.1);background:#05070d;color:#f1f5f9;fontFamily:'JetBrains Mono',monospace;fontSize:13px;outline:none" style-focus="borderColor:#6366f1" />
+            </div>
+            <div>
+              <label for="txAmt" style="display:block;fontSize:11px;fontWeight:700;letterSpacing:.09em;textTransform:uppercase;color:#64748b">Nominal (IDR)</label>
+              <input id="txAmt" type="text" inputMode="numeric" placeholder="150000" value="{{ txmAmount }}" onChange="{{ onTxmAmount }}" style="marginTop:7px;width:100%;padding:11px 12px;borderRadius:10px;border:1px solid rgba(255,255,255,0.1);background:#05070d;color:#f1f5f9;fontFamily:'JetBrains Mono',monospace;fontSize:13px;fontVariantNumeric:tabular-nums;outline:none" style-focus="borderColor:#6366f1" />
+            </div>
+            <div>
+              <label for="txCatSel" style="display:block;fontSize:11px;fontWeight:700;letterSpacing:.09em;textTransform:uppercase;color:#64748b">Kategori</label>
+              <select id="txCatSel" value="{{ txmCategory }}" onChange="{{ onTxmCategory }}" style="marginTop:7px;width:100%;padding:11px 12px;borderRadius:10px;border:1px solid rgba(255,255,255,0.1);background:#05070d;color:#f1f5f9;fontSize:13px;cursor:pointer;outline:none">
+                <sc-for list="{{ catOptions }}" as="c" hint-placeholder-count="8">
+                  <option value="{{ c.id }}">{{ c.label }}</option>
+                </sc-for>
+              </select>
+            </div>
+            <div>
+              <label for="txPmSel" style="display:block;fontSize:11px;fontWeight:700;letterSpacing:.09em;textTransform:uppercase;color:#64748b">Metode Pembayaran</label>
+              <select id="txPmSel" value="{{ txmPm }}" onChange="{{ onTxmPm }}" style="marginTop:7px;width:100%;padding:11px 12px;borderRadius:10px;border:1px solid rgba(255,255,255,0.1);background:#05070d;color:#f1f5f9;fontSize:13px;cursor:pointer;outline:none">
+                <sc-for list="{{ pmOptions }}" as="p" hint-placeholder-count="6">
+                  <option value="{{ p.id }}">{{ p.label }}</option>
+                </sc-for>
+              </select>
+            </div>
+          </div>
+          <div>
+            <label for="txDesc" style="display:block;fontSize:11px;fontWeight:700;letterSpacing:.09em;textTransform:uppercase;color:#64748b">Deskripsi</label>
+            <input id="txDesc" type="text" placeholder="QR ALFAMART CIKINI" value="{{ txmDesc }}" onChange="{{ onTxmDesc }}" style="marginTop:7px;width:100%;padding:11px 12px;borderRadius:10px;border:1px solid rgba(255,255,255,0.1);background:#05070d;color:#f1f5f9;fontSize:13.5px;outline:none" style-focus="borderColor:#6366f1" />
+          </div>
+          <div>
+            <label for="txNotes" style="display:block;fontSize:11px;fontWeight:700;letterSpacing:.09em;textTransform:uppercase;color:#64748b">Catatan (Opsional)</label>
+            <textarea id="txNotes" rows="2" value="{{ txmNotes }}" onChange="{{ onTxmNotes }}" style="marginTop:7px;width:100%;padding:11px 12px;borderRadius:10px;border:1px solid rgba(255,255,255,0.1);background:#05070d;color:#f1f5f9;fontSize:13px;resize:vertical;outline:none" style-focus="borderColor:#6366f1"></textarea>
+          </div>
+        </div>
+        <div style="padding:16px 20px;borderTop:1px solid rgba(255,255,255,0.07);display:flex;justifyContent:flex-end;gap:9px">
+          <button onClick="{{ onTxmClose }}" style="padding:11px 18px;borderRadius:10px;border:1px solid rgba(255,255,255,0.11);background:transparent;color:#94a3b8;fontSize:13px;cursor:pointer;minHeight:44px">Batal</button>
+          <button onClick="{{ onTxmSave }}" style="padding:11px 20px;borderRadius:10px;border:1px solid rgba(99,102,241,.45);background:linear-gradient(135deg,#6366f1,#7c3aed);color:#fff;fontSize:13px;fontWeight:600;cursor:pointer;minHeight:44px">Simpan Transaksi</button>
+        </div>
+      </div>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ catModalOpen }}" hint-placeholder-val="{{ false }}">
+    <div role="dialog" aria-modal="true" aria-label="Tambah atau edit kategori" style="position:fixed;inset:0;zIndex:60;display:flex;alignItems:center;justifyContent:center;padding:18px;background:rgba(2,3,8,.72);backdropFilter:blur(6px);animation:dcFade .18s ease">
+      <div style="width:100%;maxWidth:440px;maxHeight:90vh;overflowY:auto;borderRadius:20px;background:#0b0f19;border:1px solid rgba(255,255,255,0.11);boxShadow:0 40px 100px rgba(0,0,0,.7);animation:dcPop .24s cubic-bezier(.2,.8,.2,1)">
+        <div style="padding:18px 20px;borderBottom:1px solid rgba(255,255,255,0.07);display:flex;alignItems:center;gap:10px">
+          <span style="flex:1;fontSize:15px;fontWeight:600">{{ catModalTitle }}</span>
+          <button aria-label="Tutup" onClick="{{ onCmClose }}" style="width:30px;height:30px;borderRadius:9px;border:1px solid rgba(255,255,255,0.09);background:transparent;color:#94a3b8;fontSize:14px;cursor:pointer" style-hover="color:#f1f5f9">×</button>
+        </div>
+        <div style="padding:20px;display:grid;gap:16px">
+          <div style="display:flex;alignItems:center;gap:12px;padding:13px;borderRadius:13px;background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.07);borderLeft:2px solid {{ cmPreviewColor }}">
+            <span aria-hidden="true" style="width:34px;height:34px;borderRadius:10px;background:{{ cmPreviewBg }};display:flex;alignItems:center;justifyContent:center;fontSize:16px">{{ cmIcon }}</span>
+            <span style="fontSize:13.5px;fontWeight:600;color:#e2e8f0">{{ cmName }}</span>
+          </div>
+          <div>
+            <label for="cmName" style="display:block;fontSize:11px;fontWeight:700;letterSpacing:.09em;textTransform:uppercase;color:#64748b">Nama Kategori</label>
+            <input id="cmName" type="text" placeholder="Belanja Bulanan" value="{{ cmName }}" onChange="{{ onCmName }}" style="marginTop:7px;width:100%;padding:11px 12px;borderRadius:10px;border:1px solid rgba(255,255,255,0.1);background:#05070d;color:#f1f5f9;fontSize:13.5px;outline:none" style-focus="borderColor:#6366f1" />
+          </div>
+          <div>
+            <label for="cmType" style="display:block;fontSize:11px;fontWeight:700;letterSpacing:.09em;textTransform:uppercase;color:#64748b">Tipe</label>
+            <select id="cmType" value="{{ cmType }}" onChange="{{ onCmType }}" style="marginTop:7px;width:100%;padding:11px 12px;borderRadius:10px;border:1px solid rgba(255,255,255,0.1);background:#05070d;color:#f1f5f9;fontSize:13.5px;cursor:pointer;outline:none">
+              <option value="expense">Expense</option>
+              <option value="income">Income</option>
+            </select>
+          </div>
+          <div>
+            <div style="fontSize:11px;fontWeight:700;letterSpacing:.09em;textTransform:uppercase;color:#64748b">Warna</div>
+            <div style="marginTop:9px;display:flex;gap:8px;flexWrap:wrap">
+              <sc-for list="{{ cmSwatches }}" as="s" hint-placeholder-count="8">
+                <button aria-label="Pilih warna" onClick="{{ s.onClick }}" style="width:30px;height:30px;borderRadius:9px;border:1px solid rgba(255,255,255,0.14);background:{{ s.color }};cursor:pointer;boxShadow:{{ s.ring }};transition:all .16s"></button>
+              </sc-for>
+            </div>
+          </div>
+          <div>
+            <div style="fontSize:11px;fontWeight:700;letterSpacing:.09em;textTransform:uppercase;color:#64748b">Icon Emoji</div>
+            <div style="marginTop:9px;display:flex;gap:7px;flexWrap:wrap">
+              <sc-for list="{{ cmEmojis }}" as="e" hint-placeholder-count="12">
+                <button aria-label="Pilih ikon" onClick="{{ e.onClick }}" style="width:34px;height:34px;borderRadius:9px;border:1px solid {{ e.border }};background:{{ e.bg }};fontSize:15px;cursor:pointer;transition:all .16s">{{ e.icon }}</button>
+              </sc-for>
+            </div>
+          </div>
+        </div>
+        <div style="padding:16px 20px;borderTop:1px solid rgba(255,255,255,0.07);display:flex;justifyContent:flex-end;gap:9px">
+          <button onClick="{{ onCmClose }}" style="padding:11px 18px;borderRadius:10px;border:1px solid rgba(255,255,255,0.11);background:transparent;color:#94a3b8;fontSize:13px;cursor:pointer;minHeight:44px">Batal</button>
+          <button onClick="{{ onCmSave }}" style="padding:11px 20px;borderRadius:10px;border:1px solid rgba(99,102,241,.45);background:linear-gradient(135deg,#6366f1,#7c3aed);color:#fff;fontSize:13px;fontWeight:600;cursor:pointer;minHeight:44px">Simpan Kategori</button>
+        </div>
+      </div>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ toastOpen }}" hint-placeholder-val="{{ false }}">
+    <div role="status" style="position:fixed;bottom:clamp(20px,4vh,36px);left:50%;transform:translateX(-50%);zIndex:70;padding:12px 20px;borderRadius:12px;background:rgba(11,15,25,.96);border:1px solid rgba(99,102,241,.35);boxShadow:0 20px 50px rgba(0,0,0,.6);fontSize:13px;fontWeight:500;color:#e2e8f0;animation:dcPop .2s ease;whiteSpace:nowrap">{{ toast }}</div>
+  </sc-if>
+
+  <sc-if value="{{ isDashboard }}" hint-placeholder-val="{{ true }}">
+  <main style="maxWidth:1480px;margin:0 auto;padding:clamp(20px,3vw,34px) clamp(16px,3vw,32px) {{ mainPadBottom }}">
+
+    <div style="display:grid;gridTemplateColumns:repeat(auto-fit,minmax(230px,1fr));gap:14px">
+      <sc-for list="{{ kpis }}" as="k" hint-placeholder-count="4">
+        <div style="position:relative;overflow:hidden;padding:18px;borderRadius:16px;background:linear-gradient(180deg,rgba(255,255,255,0.045),rgba(255,255,255,0.015));border:1px solid rgba(255,255,255,0.08);transition:all .2s ease" style-hover="borderColor:rgba(255,255,255,0.16);transform:translateY(-2px)">
+          <div style="display:flex;alignItems:center;gap:8px">
+            <span style="width:22px;height:22px;borderRadius:7px;display:flex;alignItems:center;justifyContent:center;fontSize:11px;background:{{ k.iconBg }};color:{{ k.accent }}">{{ k.glyph }}</span>
+            <span style="fontSize:11.5px;fontWeight:600;letterSpacing:.09em;textTransform:uppercase;color:#94a3b8">{{ k.label }}</span>
+          </div>
+          <div style="marginTop:12px;fontFamily:'JetBrains Mono',monospace;fontSize:24px;fontWeight:700;letterSpacing:-0.03em;fontVariantNumeric:tabular-nums;color:{{ k.valueColor }}">{{ k.value }}</div>
+          <div style="marginTop:8px;display:flex;alignItems:center;justifyContent:space-between;gap:10px">
+            <span style="fontSize:12px;color:{{ k.subColor }};fontWeight:500">{{ k.sub }}</span>
+            <svg width="62" height="20" viewBox="0 0 62 20" aria-hidden="true" style="overflow:visible">
+              <polyline points="{{ k.spark }}" fill="none" stroke="{{ k.accent }}" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" opacity="0.85"></polyline>
+            </svg>
+          </div>
+          <div style="position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,{{ k.accent }},transparent);opacity:.5"></div>
+        </div>
+      </sc-for>
+    </div>
+
+    <section aria-labelledby="fire-title" style="marginTop:16px;borderRadius:22px;background:linear-gradient(180deg,rgba(99,102,241,.07),rgba(11,15,25,.9) 45%),#0b0f19;border:1px solid rgba(99,102,241,.22);boxShadow:0 30px 80px -40px rgba(99,102,241,.5);overflow:hidden">
+      <div style="padding:clamp(18px,2.4vw,28px)">
+        <div style="display:flex;alignItems:flex-start;gap:18px;flexWrap:wrap">
+          <div style="flex:1 1 420px;minWidth:280px">
+            <h2 id="fire-title" style="margin:0;fontSize:clamp(19px,2.2vw,24px);fontWeight:700;letterSpacing:-0.025em;display:flex;alignItems:center;gap:9px">
+              <span aria-hidden="true">🎯</span>
+              <span>Target Bebas Finansial &amp; FIRE</span>
+            </h2>
+            <p style="margin:9px 0 0;fontSize:13.5px;color:#94a3b8;lineHeight:1.6;textWrap:pretty">
+              Biaya Hidup Target (<b style="color:#e2e8f0;fontFamily:'JetBrains Mono',monospace;fontWeight:500">{{ monthlyTargetFmt }}</b>) · Surplus Menabung: <b style="color:#86efac;fontFamily:'JetBrains Mono',monospace;fontWeight:500">{{ surplusFmt }}/bln</b> ({{ savingsRateFmt }} dari Gaji <span style="fontFamily:'JetBrains Mono',monospace">{{ salaryFmt }}</span>)
+            </p>
+          </div>
+          <div style="display:flex;gap:9px;flexWrap:wrap">
+            <div style="display:flex;alignItems:center;gap:7px;padding:8px 12px;borderRadius:10px;background:rgba(99,102,241,.12);border:1px solid rgba(99,102,241,.3)">
+              <span aria-hidden="true" style="fontSize:12px">⏱️</span>
+              <span style="fontFamily:'JetBrains Mono',monospace;fontSize:12.5px;fontWeight:500;color:#c7d2fe;fontVariantNumeric:tabular-nums">Proyeksi FIRE: {{ yearsRangeLabel }} ({{ fireYear }})</span>
+            </div>
+            <div style="display:flex;alignItems:center;gap:7px;padding:8px 12px;borderRadius:10px;background:rgba(34,197,94,.1);border:1px solid rgba(34,197,94,.28)">
+              <span aria-hidden="true" style="fontSize:12px">⚡</span>
+              <span style="fontFamily:'JetBrains Mono',monospace;fontSize:12.5px;fontWeight:500;color:#86efac;fontVariantNumeric:tabular-nums">Net Compound: {{ netAprFmt }} p.a.</span>
+            </div>
+          </div>
+        </div>
+
+        <div style="marginTop:22px;display:grid;gap:16px">
+          <div>
+            <div style="fontSize:11px;fontWeight:700;letterSpacing:.12em;textTransform:uppercase;color:#64748b;marginBottom:9px">Basis Biaya</div>
+            <div style="display:flex;gap:9px;flexWrap:wrap">
+              <sc-for list="{{ basisBtns }}" as="b" hint-placeholder-count="2">
+                <button aria-pressed="{{ b.active }}" onClick="{{ b.onClick }}" style="flex:1 1 240px;display:flex;alignItems:center;gap:10px;padding:12px 14px;borderRadius:12px;border:1px solid {{ b.border }};background:{{ b.bg }};color:#f1f5f9;cursor:pointer;textAlign:left;transition:all .2s;boxShadow:{{ b.shadow }}" style-hover="borderColor:rgba(99,102,241,.5)">
+                  <span aria-hidden="true" style="fontSize:15px">{{ b.icon }}</span>
+                  <span style="display:grid;gap:2px">
+                    <span style="fontSize:13.5px;fontWeight:600">{{ b.label }}</span>
+                    <span style="fontFamily:'JetBrains Mono',monospace;fontSize:11.5px;color:{{ b.subColor }};fontVariantNumeric:tabular-nums">{{ b.sub }}</span>
+                  </span>
+                </button>
+              </sc-for>
+            </div>
+          </div>
+
+          <div>
+            <div style="fontSize:11px;fontWeight:700;letterSpacing:.12em;textTransform:uppercase;color:#64748b;marginBottom:9px">Gaya Hidup FIRE</div>
+            <div style="display:grid;gridTemplateColumns:repeat(auto-fit,minmax(140px,1fr));gap:9px">
+              <sc-for list="{{ lifeBtns }}" as="l" hint-placeholder-count="4">
+                <button aria-pressed="{{ l.active }}" onClick="{{ l.onClick }}" style="display:flex;alignItems:center;justifyContent:center;gap:8px;padding:11px 12px;borderRadius:11px;border:1px solid {{ l.border }};background:{{ l.bg }};color:{{ l.color }};fontSize:13px;fontWeight:600;cursor:pointer;transition:all .2s;boxShadow:{{ l.shadow }}" style-hover="borderColor:rgba(99,102,241,.5);color:#f1f5f9">
+                  <span aria-hidden="true">{{ l.icon }}</span>
+                  <span>{{ l.label }}</span>
+                  <span style="fontFamily:'JetBrains Mono',monospace;fontSize:11px;opacity:.75;fontVariantNumeric:tabular-nums">{{ l.pct }}</span>
+                </button>
+              </sc-for>
+            </div>
+          </div>
+
+          <div>
+            <div style="fontSize:11px;fontWeight:700;letterSpacing:.12em;textTransform:uppercase;color:#64748b;marginBottom:9px">Strategi Portofolio &amp; Mesin Yield</div>
+            <div style="display:grid;gridTemplateColumns:repeat(auto-fit,minmax(255px,1fr));gap:10px">
+              <sc-for list="{{ stratBtns }}" as="s" hint-placeholder-count="4">
+                <button aria-pressed="{{ s.active }}" onClick="{{ s.onClick }}" style="position:relative;display:grid;gap:6px;padding:14px;borderRadius:13px;border:1px solid {{ s.border }};background:{{ s.bg }};color:#f1f5f9;textAlign:left;cursor:pointer;transition:all .2s;boxShadow:{{ s.shadow }}" style-hover="borderColor:rgba(99,102,241,.55);transform:translateY(-2px)">
+                  <span style="display:flex;alignItems:center;gap:8px">
+                    <span aria-hidden="true" style="fontSize:15px">{{ s.icon }}</span>
+                    <span style="fontSize:13.5px;fontWeight:600;letterSpacing:-0.01em">{{ s.name }}</span>
+                  </span>
+                  <span style="fontSize:11.5px;color:#94a3b8;lineHeight:1.5">{{ s.desc }}</span>
+                  <span style="display:flex;alignItems:center;gap:8px;marginTop:2px">
+                    <span style="fontFamily:'JetBrains Mono',monospace;fontSize:11.5px;fontWeight:700;color:{{ s.aprColor }};fontVariantNumeric:tabular-nums">{{ s.aprLabel }}</span>
+                    <span style="fontSize:10.5px;color:#64748b">net compound</span>
+                  </span>
+                  <sc-if value="{{ s.hasBadge }}" hint-placeholder-val="{{ false }}">
+                    <span style="position:absolute;top:12px;right:12px;fontFamily:'JetBrains Mono',monospace;fontSize:9.5px;fontWeight:700;letterSpacing:.08em;textTransform:uppercase;whiteSpace:nowrap;color:#fcd34d;background:rgba(245,158,11,.14);border:1px solid rgba(245,158,11,.3);borderRadius:5px;padding:2px 6px">{{ s.badge }}</span>
+                  </sc-if>
+                </button>
+              </sc-for>
+            </div>
+          </div>
+        </div>
+
+        <div style="marginTop:22px;display:grid;gridTemplateColumns:repeat(auto-fit,minmax(235px,1fr));gap:12px">
+          <sc-for list="{{ fireMetrics }}" as="m" hint-placeholder-count="4">
+            <div style="padding:16px;borderRadius:14px;background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.08)">
+              <div style="fontSize:11px;fontWeight:600;letterSpacing:.07em;textTransform:uppercase;color:#94a3b8;lineHeight:1.45">{{ m.label }}</div>
+              <div style="marginTop:10px;fontFamily:'JetBrains Mono',monospace;fontSize:20px;fontWeight:700;letterSpacing:-0.03em;fontVariantNumeric:tabular-nums;color:{{ m.color }}">{{ m.value }}</div>
+              <div style="marginTop:6px;fontFamily:'JetBrains Mono',monospace;fontSize:11.5px;color:#94a3b8;fontVariantNumeric:tabular-nums">{{ m.sub }}</div>
+              <div style="marginTop:9px;fontSize:11px;whiteSpace:nowrap;overflow:hidden;textOverflow:ellipsis;maxWidth:100%;color:{{ m.tagColor }};background:{{ m.tagBg }};border:1px solid {{ m.tagBorder }};borderRadius:6px;padding:4px 7px;display:inline-block">{{ m.tag }}</div>
+            </div>
+          </sc-for>
+        </div>
+
+        <div style="marginTop:22px">
+          <div style="display:flex;alignItems:baseline;justifyContent:space-between;gap:12px;flexWrap:wrap;marginBottom:10px">
+            <div style="fontSize:11px;fontWeight:700;letterSpacing:.12em;textTransform:uppercase;color:#64748b">Alokasi Portofolio</div>
+            <div style="display:flex;gap:8px;flexWrap:wrap;fontFamily:'JetBrains Mono',monospace;fontSize:11.5px;color:#94a3b8;fontVariantNumeric:tabular-nums">
+              <span style="whiteSpace:nowrap">Gross Yield {{ grossAprFmt }}</span>
+              <span style="color:#334155">·</span>
+              <span style="whiteSpace:nowrap">Drag {{ dragFmt }}</span>
+              <span style="color:#334155">·</span>
+              <span style="whiteSpace:nowrap">Net {{ netAprFmt }}</span>
+            </div>
+          </div>
+          <div role="img" aria-label="Bobot alokasi aset" style="display:flex;height:12px;borderRadius:99px;overflow:hidden;border:1px solid rgba(255,255,255,0.09);background:#05070d">
+            <sc-for list="{{ allocSegs }}" as="a" hint-placeholder-count="3">
+              <div title="{{ a.title }}" style="width:{{ a.w }};background:{{ a.color }};transition:width .45s cubic-bezier(.4,0,.2,1)"></div>
+            </sc-for>
+          </div>
+          <div style="marginTop:12px;display:grid;gridTemplateColumns:repeat(auto-fit,minmax(240px,1fr));gap:10px">
+            <sc-for list="{{ allocCards }}" as="a" hint-placeholder-count="3">
+              <div style="padding:14px;borderRadius:13px;background:rgba(255,255,255,0.025);border:1px solid rgba(255,255,255,0.07);borderLeft:2px solid {{ a.color }}">
+                <div style="display:flex;alignItems:center;justifyContent:space-between;gap:10px">
+                  <span style="fontSize:13px;fontWeight:600">{{ a.name }}</span>
+                  <span style="fontFamily:'JetBrains Mono',monospace;fontSize:12px;fontWeight:700;color:{{ a.color }};fontVariantNumeric:tabular-nums">{{ a.wLabel }}</span>
+                </div>
+                <div style="marginTop:9px;fontFamily:'JetBrains Mono',monospace;fontSize:14px;fontWeight:500;fontVariantNumeric:tabular-nums">{{ a.nominal }}</div>
+                <div style="marginTop:7px;display:flex;alignItems:center;gap:8px;flexWrap:wrap">
+                  <span style="fontFamily:'JetBrains Mono',monospace;fontSize:11px;color:#86efac;fontVariantNumeric:tabular-nums">APR {{ a.apr }}</span>
+                  <span style="color:#334155">·</span>
+                  <span style="fontFamily:'JetBrains Mono',monospace;fontSize:11px;color:#94a3b8;fontVariantNumeric:tabular-nums">{{ a.monthly }}/bln</span>
+                </div>
+                <div style="marginTop:9px;fontSize:11.5px;color:#64748b;lineHeight:1.5;textWrap:pretty">{{ a.desc }}</div>
+              </div>
+            </sc-for>
+          </div>
+        </div>
+
+        <div style="marginTop:24px;borderRadius:16px;border:1px solid rgba(255,255,255,0.08);overflow:hidden;background:rgba(255,255,255,0.015)">
+          <div style="padding:16px 18px;borderBottom:1px solid rgba(255,255,255,0.07);display:flex;alignItems:center;justifyContent:space-between;gap:14px;flexWrap:wrap">
+            <div style="display:flex;alignItems:center;gap:9px">
+              <span aria-hidden="true">💰</span>
+              <span style="fontSize:14.5px;fontWeight:600">Rencana Setoran Menabung &amp; Investasi Per Bulan</span>
+            </div>
+            <div style="fontFamily:'JetBrains Mono',monospace;fontSize:11.5px;color:#94a3b8;fontVariantNumeric:tabular-nums;padding:6px 10px;borderRadius:8px;background:rgba(34,197,94,.07);border:1px solid rgba(34,197,94,.22)">{{ surplusEquation }}</div>
+          </div>
+          <div style="overflowX:auto">
+            <table style="width:100%;borderCollapse:collapse;minWidth:840px">
+              <thead>
+                <tr>
+                  <th style="textAlign:left;padding:11px 16px;fontSize:10.5px;fontWeight:700;letterSpacing:.1em;textTransform:uppercase;color:#64748b;borderBottom:1px solid rgba(255,255,255,0.07)">Instrumen Investasi</th>
+                  <th style="textAlign:right;padding:11px 12px;fontSize:10.5px;fontWeight:700;letterSpacing:.1em;textTransform:uppercase;color:#64748b;borderBottom:1px solid rgba(255,255,255,0.07)">Porsi</th>
+                  <th style="textAlign:right;padding:11px 12px;fontSize:10.5px;fontWeight:700;letterSpacing:.1em;textTransform:uppercase;color:#64748b;borderBottom:1px solid rgba(255,255,255,0.07)">Setoran / Bln</th>
+                  <th style="textAlign:right;padding:11px 12px;fontSize:10.5px;fontWeight:700;letterSpacing:.1em;textTransform:uppercase;color:#64748b;borderBottom:1px solid rgba(255,255,255,0.07)">Setoran / Thn</th>
+                  <th style="textAlign:right;padding:11px 12px;fontSize:10.5px;fontWeight:700;letterSpacing:.1em;textTransform:uppercase;color:#64748b;borderBottom:1px solid rgba(255,255,255,0.07)">Target Return</th>
+                  <th style="textAlign:right;padding:11px 12px;fontSize:10.5px;fontWeight:700;letterSpacing:.1em;textTransform:uppercase;color:#64748b;borderBottom:1px solid rgba(255,255,255,0.07)">Proyeksi 1 Thn</th>
+                  <th style="textAlign:left;padding:11px 16px;fontSize:10.5px;fontWeight:700;letterSpacing:.1em;textTransform:uppercase;color:#64748b;borderBottom:1px solid rgba(255,255,255,0.07)">Peran &amp; Strategi</th>
+                </tr>
+              </thead>
+              <tbody>
+                <sc-for list="{{ depositRows }}" as="d" hint-placeholder-count="3">
+                  <tr style="transition:background .15s" style-hover="background:rgba(255,255,255,0.03)">
+                    <td style="padding:13px 16px;borderBottom:1px solid rgba(255,255,255,0.05)">
+                      <span style="display:flex;alignItems:center;gap:9px;fontSize:13px;fontWeight:500">
+                        <span style="width:7px;height:7px;borderRadius:2px;background:{{ d.color }}"></span>
+                        <span>{{ d.name }}</span>
+                      </span>
+                    </td>
+                    <td style="padding:13px 12px;textAlign:right;borderBottom:1px solid rgba(255,255,255,0.05);fontFamily:'JetBrains Mono',monospace;fontSize:12.5px;color:#e2e8f0;fontVariantNumeric:tabular-nums">{{ d.pct }}</td>
+                    <td style="padding:13px 12px;textAlign:right;borderBottom:1px solid rgba(255,255,255,0.05);fontFamily:'JetBrains Mono',monospace;fontSize:12.5px;fontWeight:500;fontVariantNumeric:tabular-nums">{{ d.monthly }}</td>
+                    <td style="padding:13px 12px;textAlign:right;borderBottom:1px solid rgba(255,255,255,0.05);fontFamily:'JetBrains Mono',monospace;fontSize:12.5px;color:#94a3b8;fontVariantNumeric:tabular-nums">{{ d.yearly }}</td>
+                    <td style="padding:13px 12px;textAlign:right;borderBottom:1px solid rgba(255,255,255,0.05);fontFamily:'JetBrains Mono',monospace;fontSize:12.5px;color:#86efac;fontVariantNumeric:tabular-nums">{{ d.apr }}</td>
+                    <td style="padding:13px 12px;textAlign:right;borderBottom:1px solid rgba(255,255,255,0.05);fontFamily:'JetBrains Mono',monospace;fontSize:12.5px;color:#c7d2fe;fontVariantNumeric:tabular-nums">{{ d.proj }}</td>
+                    <td style="padding:13px 16px;borderBottom:1px solid rgba(255,255,255,0.05);fontSize:11.5px;color:#64748b;lineHeight:1.5;maxWidth:280px">{{ d.role }}</td>
+                  </tr>
+                </sc-for>
+                <tr style="background:rgba(99,102,241,.06)">
+                  <td style="padding:13px 16px;fontSize:12.5px;fontWeight:700">Total Surplus Teralokasi</td>
+                  <td style="padding:13px 12px;textAlign:right;fontFamily:'JetBrains Mono',monospace;fontSize:12.5px;fontWeight:700;color:#86efac;fontVariantNumeric:tabular-nums">{{ totalPct }}</td>
+                  <td style="padding:13px 12px;textAlign:right;fontFamily:'JetBrains Mono',monospace;fontSize:12.5px;fontWeight:700;fontVariantNumeric:tabular-nums">{{ totalMonthly }}</td>
+                  <td style="padding:13px 12px;textAlign:right;fontFamily:'JetBrains Mono',monospace;fontSize:12.5px;fontWeight:700;color:#94a3b8;fontVariantNumeric:tabular-nums">{{ totalYearly }}</td>
+                  <td style="padding:13px 12px;textAlign:right;fontFamily:'JetBrains Mono',monospace;fontSize:12.5px;fontWeight:700;color:#86efac;fontVariantNumeric:tabular-nums">{{ grossAprFmt }}</td>
+                  <td style="padding:13px 12px;textAlign:right;fontFamily:'JetBrains Mono',monospace;fontSize:12.5px;fontWeight:700;color:#c7d2fe;fontVariantNumeric:tabular-nums">{{ totalProj }}</td>
+                  <td style="padding:13px 16px;fontSize:11.5px;color:#64748b">Verifikasi 100% surplus tersalurkan</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div style="marginTop:22px;padding:18px;borderRadius:16px;background:rgba(255,255,255,0.025);border:1px solid rgba(255,255,255,0.08)">
+          <div style="display:flex;alignItems:flex-end;justifyContent:space-between;gap:14px;flexWrap:wrap">
+            <div>
+              <div style="fontSize:11px;fontWeight:700;letterSpacing:.12em;textTransform:uppercase;color:#64748b">Progres Aset vs Freedom Target</div>
+              <div style="marginTop:8px;fontFamily:'JetBrains Mono',monospace;fontSize:18px;fontWeight:700;fontVariantNumeric:tabular-nums">{{ assetsFmt }} <span style="color:#475569;fontWeight:400">/ {{ freedomTargetFmt }}</span></div>
+            </div>
+            <div style="fontFamily:'JetBrains Mono',monospace;fontSize:22px;fontWeight:700;color:#818cf8;fontVariantNumeric:tabular-nums">{{ progressPct }}</div>
+          </div>
+          <div style="marginTop:12px;height:10px;borderRadius:99px;background:#05070d;border:1px solid rgba(255,255,255,0.08);overflow:hidden">
+            <div style="height:100%;width:{{ progressW }};background:linear-gradient(90deg,#6366f1,#a855f7);boxShadow:0 0 16px rgba(99,102,241,.6);transition:width .5s cubic-bezier(.4,0,.2,1)"></div>
+          </div>
+          <div style="marginTop:14px;display:flex;gap:9px;flexWrap:wrap;alignItems:center">
+            <label for="asetInput" style="fontSize:12.5px;color:#94a3b8">Update aset riil</label>
+            <input id="asetInput" type="text" inputMode="numeric" placeholder="cth. 118400000" value="{{ assetDraft }}" onChange="{{ onAssetChange }}" style="flex:1 1 200px;padding:10px 12px;borderRadius:10px;border:1px solid rgba(255,255,255,0.1);background:#05070d;color:#f1f5f9;fontFamily:'JetBrains Mono',monospace;fontSize:13px;fontVariantNumeric:tabular-nums;outline:none;transition:all .18s" style-focus="borderColor:#6366f1;boxShadow:0 0 0 3px rgba(99,102,241,.18)" />
+            <button onClick="{{ onAssetSave }}" style="padding:10px 16px;borderRadius:10px;border:1px solid rgba(99,102,241,.4);background:linear-gradient(135deg,#6366f1,#7c3aed);color:#fff;fontSize:13px;fontWeight:600;cursor:pointer;transition:all .18s" style-hover="boxShadow:0 0 20px rgba(99,102,241,.5)">Simpan Aset</button>
+            <span style="fontSize:12px;color:#86efac;minWidth:60px">{{ savedNote }}</span>
+          </div>
+        </div>
+
+        <div style="marginTop:22px;display:grid;gap:10px">
+
+          <div style="borderRadius:14px;border:1px solid rgba(245,158,11,.2);background:rgba(245,158,11,.04);overflow:hidden">
+            <button aria-expanded="{{ accDefi }}" onClick="{{ onToggleDefi }}" style="width:100%;display:flex;alignItems:center;gap:11px;padding:15px 17px;border:none;background:transparent;color:#f1f5f9;cursor:pointer;textAlign:left" style-hover="background:rgba(245,158,11,.06)">
+              <span aria-hidden="true">⚡</span>
+              <span style="flex:1;fontSize:13.5px;fontWeight:600">Arsitektur DeFi DLMM &amp; Krystal Auto-Farm Vaults</span>
+              <span style="fontFamily:'JetBrains Mono',monospace;fontSize:11px;color:#94a3b8">docs.krystal.app</span>
+              <span style="fontSize:11px;color:#fcd34d;transform:{{ defiCaret }};transition:transform .25s">▼</span>
+            </button>
+            <sc-if value="{{ accDefi }}" hint-placeholder-val="{{ false }}">
+              <div style="padding:0 17px 17px;animation:dcFade .22s ease">
+                <div style="display:grid;gridTemplateColumns:repeat(auto-fit,minmax(215px,1fr));gap:10px">
+                  <sc-for list="{{ defiCards }}" as="c" hint-placeholder-count="4">
+                    <div style="padding:13px;borderRadius:11px;background:rgba(5,7,13,.5);border:1px solid rgba(255,255,255,0.07)">
+                      <div style="fontSize:12.5px;fontWeight:600;color:#fcd34d">{{ c.title }}</div>
+                      <div style="marginTop:7px;fontSize:11.5px;color:#94a3b8;lineHeight:1.6;textWrap:pretty">{{ c.body }}</div>
+                    </div>
+                  </sc-for>
+                </div>
+              </div>
+            </sc-if>
+          </div>
+
+          <div style="borderRadius:14px;border:1px solid rgba(255,255,255,0.09);background:rgba(255,255,255,0.02);overflow:hidden">
+            <button aria-expanded="{{ accBiaya }}" onClick="{{ onToggleBiaya }}" style="width:100%;display:flex;alignItems:center;gap:11px;padding:15px 17px;border:none;background:transparent;color:#f1f5f9;cursor:pointer;textAlign:left" style-hover="background:rgba(255,255,255,0.03)">
+              <span aria-hidden="true">📋</span>
+              <span style="flex:1;fontSize:13.5px;fontWeight:600">Rincian Standar Biaya Hidup Pokok</span>
+              <span style="fontFamily:'JetBrains Mono',monospace;fontSize:11.5px;color:#94a3b8;fontVariantNumeric:tabular-nums">{{ expTotalFmt }}/bln</span>
+              <span style="fontSize:11px;color:#818cf8;transform:{{ biayaCaret }};transition:transform .25s">▼</span>
+            </button>
+            <sc-if value="{{ accBiaya }}" hint-placeholder-val="{{ true }}">
+              <div style="padding:0 17px 17px;animation:dcFade .22s ease">
+                <div style="display:grid;gridTemplateColumns:repeat(auto-fit,minmax(180px,1fr));gap:10px;padding:14px;borderRadius:12px;background:rgba(5,7,13,.55);border:1px solid rgba(255,255,255,0.07)">
+                  <div>
+                    <label for="gajiInput" style="display:block;fontSize:10.5px;fontWeight:700;letterSpacing:.1em;textTransform:uppercase;color:#64748b">Gaji Bersih / bln</label>
+                    <input id="gajiInput" type="text" inputMode="numeric" value="{{ salaryDraft }}" onChange="{{ onSalaryChange }}" style="marginTop:7px;width:100%;padding:9px 11px;borderRadius:9px;border:1px solid rgba(255,255,255,0.1);background:#05070d;color:#86efac;fontFamily:'JetBrains Mono',monospace;fontSize:14px;fontWeight:500;fontVariantNumeric:tabular-nums;outline:none" style-focus="borderColor:#22c55e;boxShadow:0 0 0 3px rgba(34,197,94,.15)" />
+                  </div>
+                  <div>
+                    <div style="fontSize:10.5px;fontWeight:700;letterSpacing:.1em;textTransform:uppercase;color:#64748b">Total Biaya Pokok</div>
+                    <div style="marginTop:14px;fontFamily:'JetBrains Mono',monospace;fontSize:16px;fontWeight:700;color:#fda4af;fontVariantNumeric:tabular-nums">{{ expTotalFmt }}</div>
+                  </div>
+                  <div>
+                    <div style="fontSize:10.5px;fontWeight:700;letterSpacing:.1em;textTransform:uppercase;color:#64748b">Surplus Menabung</div>
+                    <div style="marginTop:14px;fontFamily:'JetBrains Mono',monospace;fontSize:16px;fontWeight:700;color:#86efac;fontVariantNumeric:tabular-nums">{{ rawSavingsPct }}</div>
+                  </div>
+                  <div style="display:flex;alignItems:flex-end;gap:8px;flexWrap:wrap">
+                    <button onClick="{{ onAddExpense }}" style="padding:9px 13px;borderRadius:9px;border:1px solid rgba(99,102,241,.35);background:rgba(99,102,241,.14);color:#c7d2fe;fontSize:12.5px;fontWeight:600;cursor:pointer" style-hover="background:rgba(99,102,241,.24)">+ Tambah Biaya Baru</button>
+                    <button onClick="{{ onResetExpenses }}" style="padding:9px 13px;borderRadius:9px;border:1px solid rgba(255,255,255,0.1);background:transparent;color:#94a3b8;fontSize:12.5px;cursor:pointer" style-hover="color:#f1f5f9;borderColor:rgba(255,255,255,0.2)">Reset ke Default</button>
+                  </div>
+                </div>
+
+                <div style="marginTop:12px;display:flex;gap:9px;flexWrap:wrap">
+                  <div style="fontFamily:'JetBrains Mono',monospace;fontSize:11.5px;color:#93c5fd;background:rgba(56,189,248,.08);border:1px solid rgba(56,189,248,.22);borderRadius:8px;padding:6px 10px;fontVariantNumeric:tabular-nums">Needs 50%: {{ needsFmt }} ({{ needsPct }})</div>
+                  <div style="fontFamily:'JetBrains Mono',monospace;fontSize:11.5px;color:#fcd34d;background:rgba(245,158,11,.08);border:1px solid rgba(245,158,11,.22);borderRadius:8px;padding:6px 10px;fontVariantNumeric:tabular-nums">Wants 30%: {{ wantsFmt }} ({{ wantsPct }})</div>
+                  <div style="fontFamily:'JetBrains Mono',monospace;fontSize:11.5px;color:#86efac;background:rgba(34,197,94,.08);border:1px solid rgba(34,197,94,.22);borderRadius:8px;padding:6px 10px;fontVariantNumeric:tabular-nums">Savings 20%: {{ rawSavingsPct }}</div>
+                </div>
+
+                <div style="marginTop:12px;display:grid;gridTemplateColumns:repeat(auto-fit,minmax(255px,1fr));gap:10px">
+                  <sc-for list="{{ expItems }}" as="e" hint-placeholder-count="7">
+                    <div style="padding:13px;borderRadius:12px;background:rgba(255,255,255,0.025);border:1px solid rgba(255,255,255,0.07);transition:all .18s" style-hover="borderColor:rgba(255,255,255,0.16)">
+                      <div style="display:flex;alignItems:center;gap:10px">
+                        <span aria-hidden="true" style="width:30px;height:30px;borderRadius:9px;background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.07);display:flex;alignItems:center;justifyContent:center;fontSize:14px">{{ e.icon }}</span>
+                        <span style="flex:1;display:grid;gap:2px">
+                          <span style="fontSize:13px;fontWeight:600">{{ e.name }}</span>
+                          <span style="fontFamily:'JetBrains Mono',monospace;fontSize:10.5px;color:#64748b">{{ e.note }}</span>
+                        </span>
+                        <span style="fontFamily:'JetBrains Mono',monospace;fontSize:13px;fontWeight:600;fontVariantNumeric:tabular-nums">{{ e.amount }}</span>
+                      </div>
+                      <div style="marginTop:11px;display:flex;alignItems:center;justifyContent:space-between;gap:8px">
+                        <span style="fontSize:10.5px;fontWeight:600;color:{{ e.badgeColor }};background:{{ e.badgeBg }};border:1px solid {{ e.badgeBorder }};borderRadius:6px;padding:3px 7px">{{ e.badgeLabel }}</span>
+                        <span style="display:flex;gap:6px">
+                          <button aria-label="Edit" onClick="{{ e.onEdit }}" style="padding:5px 9px;borderRadius:7px;border:1px solid rgba(255,255,255,0.09);background:transparent;color:#94a3b8;fontSize:11px;whiteSpace:nowrap;cursor:pointer" style-hover="color:#c7d2fe;borderColor:rgba(99,102,241,.4)">✏️ Edit</button>
+                          <button aria-label="Hapus" onClick="{{ e.onDelete }}" style="padding:5px 9px;borderRadius:7px;border:1px solid rgba(255,255,255,0.09);background:transparent;color:#94a3b8;fontSize:11px;whiteSpace:nowrap;cursor:pointer" style-hover="color:#fda4af;borderColor:rgba(244,63,94,.4)">🗑️</button>
+                        </span>
+                      </div>
+                    </div>
+                  </sc-for>
+                </div>
+              </div>
+            </sc-if>
+          </div>
+
+          <div style="borderRadius:14px;border:1px solid rgba(255,255,255,0.09);background:rgba(255,255,255,0.02);overflow:hidden">
+            <button aria-expanded="{{ accAsumsi }}" onClick="{{ onToggleAsumsi }}" style="width:100%;display:flex;alignItems:center;gap:11px;padding:15px 17px;border:none;background:transparent;color:#f1f5f9;cursor:pointer;textAlign:left" style-hover="background:rgba(255,255,255,0.03)">
+              <span aria-hidden="true">📊</span>
+              <span style="flex:1;fontSize:13.5px;fontWeight:600">Asumsi SWR, Inflasi &amp; Return Pasar</span>
+              <span style="fontSize:11px;color:#818cf8;transform:{{ asumsiCaret }};transition:transform .25s">▼</span>
+            </button>
+            <sc-if value="{{ accAsumsi }}" hint-placeholder-val="{{ false }}">
+              <div style="padding:0 17px 17px;animation:dcFade .22s ease">
+                <div style="display:grid;gridTemplateColumns:repeat(auto-fit,minmax(155px,1fr));gap:10px">
+                  <sc-for list="{{ assumptions }}" as="a" hint-placeholder-count="6">
+                    <div style="padding:13px;borderRadius:11px;background:rgba(5,7,13,.5);border:1px solid rgba(255,255,255,0.07)">
+                      <div style="fontSize:10.5px;fontWeight:700;letterSpacing:.09em;textTransform:uppercase;color:#64748b;lineHeight:1.4">{{ a.label }}</div>
+                      <div style="marginTop:9px;fontFamily:'JetBrains Mono',monospace;fontSize:16px;fontWeight:700;color:{{ a.color }};fontVariantNumeric:tabular-nums">{{ a.value }}</div>
+                    </div>
+                  </sc-for>
+                </div>
+              </div>
+            </sc-if>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div style="marginTop:16px;display:grid;gridTemplateColumns:repeat(auto-fit,minmax(340px,1fr));gap:14px">
+
+      <div style="padding:18px;borderRadius:18px;background:#0b0f19;border:1px solid rgba(255,255,255,0.08)">
+        <div style="display:flex;alignItems:center;justifyContent:space-between;gap:10px">
+          <h3 style="margin:0;fontSize:14.5px;fontWeight:600">Top Merchants</h3>
+          <span style="fontFamily:'JetBrains Mono',monospace;fontSize:11px;color:#64748b">{{ rangeLabel }}</span>
+        </div>
+        <div style="marginTop:16px;display:grid;gap:13px">
+          <sc-for list="{{ merchants }}" as="m" hint-placeholder-count="6">
+            <div>
+              <div style="display:flex;alignItems:baseline;justifyContent:space-between;gap:10px">
+                <span style="display:flex;alignItems:center;gap:8px;fontSize:12.5px;fontWeight:500">
+                  <span style="fontFamily:'JetBrains Mono',monospace;fontSize:10px;color:#475569;width:14px">{{ m.rank }}</span>
+                  <span>{{ m.name }}</span>
+                </span>
+                <span style="fontFamily:'JetBrains Mono',monospace;fontSize:12px;color:#e2e8f0;fontVariantNumeric:tabular-nums">{{ m.amount }}</span>
+              </div>
+              <div style="marginTop:6px;height:6px;borderRadius:99px;background:rgba(255,255,255,0.05);overflow:hidden">
+                <div style="height:100%;width:{{ m.w }};borderRadius:99px;background:linear-gradient(90deg,#6366f1,#a855f7)"></div>
+              </div>
+            </div>
+          </sc-for>
+        </div>
+      </div>
+
+      <div style="padding:18px;borderRadius:18px;background:#0b0f19;border:1px solid rgba(255,255,255,0.08)">
+        <div style="display:flex;alignItems:center;justifyContent:space-between;gap:10px;flexWrap:wrap">
+          <h3 style="margin:0;fontSize:14.5px;fontWeight:600">Tren Arus Kas Bersih</h3>
+          <div style="display:flex;gap:12px">
+            <span style="display:flex;alignItems:center;gap:6px;fontSize:11px;color:#94a3b8"><span style="width:8px;height:2px;background:#22c55e"></span>Pemasukan</span>
+            <span style="display:flex;alignItems:center;gap:6px;fontSize:11px;color:#94a3b8"><span style="width:8px;height:2px;background:#f43f5e"></span>Pengeluaran</span>
+            <span style="display:flex;alignItems:center;gap:6px;fontSize:11px;color:#94a3b8"><span style="width:8px;height:2px;background:#818cf8"></span>Net</span>
+          </div>
+        </div>
+        <svg viewBox="0 0 600 220" role="img" aria-label="Grafik tren pemasukan, pengeluaran dan arus kas bersih" style="marginTop:14px;width:100%;height:auto;display:block">
+          <defs>
+            <linearGradient id="ftArea" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#818cf8" stop-opacity="0.32"></stop>
+              <stop offset="100%" stop-color="#818cf8" stop-opacity="0"></stop>
+            </linearGradient>
+          </defs>
+          <sc-for list="{{ gridLines }}" as="g" hint-placeholder-count="4">
+            <g>
+              <line x1="44" y1="{{ g.y }}" x2="588" y2="{{ g.y }}" stroke="rgba(255,255,255,0.06)" stroke-width="1"></line>
+              <text x="0" y="{{ g.ty }}" fill="#475569" font-size="9.5" font-family="'JetBrains Mono',monospace">{{ g.label }}</text>
+            </g>
+          </sc-for>
+          <path d="{{ netArea }}" fill="url(#ftArea)"></path>
+          <polyline points="{{ incPts }}" fill="none" stroke="#22c55e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></polyline>
+          <polyline points="{{ expPts }}" fill="none" stroke="#f43f5e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></polyline>
+          <polyline points="{{ netPts }}" fill="none" stroke="#818cf8" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"></polyline>
+          <sc-for list="{{ trendDots }}" as="d" hint-placeholder-count="6">
+            <g>
+              <circle cx="{{ d.x }}" cy="{{ d.y }}" r="3.2" fill="#05070d" stroke="#818cf8" stroke-width="2"></circle>
+              <text x="{{ d.x }}" y="212" fill="#64748b" font-size="10" text-anchor="middle" font-family="Inter,sans-serif">{{ d.label }}</text>
+            </g>
+          </sc-for>
+        </svg>
+      </div>
+
+      <div style="padding:18px;borderRadius:18px;background:#0b0f19;border:1px solid rgba(255,255,255,0.08)">
+        <h3 style="margin:0;fontSize:14.5px;fontWeight:600">Pengeluaran per Kategori</h3>
+        <div style="marginTop:16px;display:flex;alignItems:center;gap:20px;flexWrap:wrap">
+          <div style="position:relative;width:150px;height:150px;borderRadius:50%;background:conic-gradient({{ donutGradient }});flexShrink:0">
+            <div style="position:absolute;inset:22px;borderRadius:50%;background:#0b0f19;border:1px solid rgba(255,255,255,0.06);display:flex;flexDirection:column;alignItems:center;justifyContent:center">
+              <span style="fontSize:9.5px;letterSpacing:.1em;textTransform:uppercase;color:#64748b">Total</span>
+              <span style="marginTop:3px;fontFamily:'JetBrains Mono',monospace;fontSize:13px;fontWeight:700;fontVariantNumeric:tabular-nums">{{ donutTotal }}</span>
+            </div>
+          </div>
+          <div style="flex:1 1 170px;display:grid;gap:8px">
+            <sc-for list="{{ donutLegend }}" as="c" hint-placeholder-count="6">
+              <button onClick="{{ c.onClick }}" style="display:flex;alignItems:center;gap:9px;padding:5px 7px;borderRadius:8px;border:1px solid transparent;background:transparent;color:#f1f5f9;cursor:pointer;textAlign:left;transition:all .16s" style-hover="background:rgba(255,255,255,0.05);borderColor:rgba(255,255,255,0.09)">
+                <span style="width:9px;height:9px;borderRadius:3px;background:{{ c.color }};flexShrink:0"></span>
+                <span style="flex:1;fontSize:12px">{{ c.name }}</span>
+                <span style="fontFamily:'JetBrains Mono',monospace;fontSize:11px;color:#94a3b8;fontVariantNumeric:tabular-nums">{{ c.pct }}</span>
+              </button>
+            </sc-for>
+          </div>
+        </div>
+      </div>
+
+      <div style="padding:18px;borderRadius:18px;background:#0b0f19;border:1px solid rgba(255,255,255,0.08)">
+        <div style="display:flex;alignItems:center;justifyContent:space-between;gap:10px">
+          <h3 style="margin:0;fontSize:14.5px;fontWeight:600">Transaksi Terbaru</h3>
+          <a href="#transactions" style="fontSize:12px;fontWeight:500">+ Lihat Semua</a>
+        </div>
+        <div style="marginTop:14px;display:grid">
+          <sc-for list="{{ recentTx }}" as="t" hint-placeholder-count="5">
+            <div style="display:flex;alignItems:center;gap:11px;padding:11px 8px;borderRadius:10px;borderBottom:1px solid rgba(255,255,255,0.05);transition:background .16s" style-hover="background:rgba(255,255,255,0.03)">
+              <span aria-hidden="true" style="width:32px;height:32px;borderRadius:9px;background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.07);display:flex;alignItems:center;justifyContent:center;fontSize:14px">{{ t.icon }}</span>
+              <span style="flex:1;display:grid;gap:3px;minWidth:0">
+                <span style="fontSize:12.5px;fontWeight:500;whiteSpace:nowrap;overflow:hidden;textOverflow:ellipsis">{{ t.name }}</span>
+                <span style="fontFamily:'JetBrains Mono',monospace;fontSize:10.5px;color:#64748b">{{ t.sub }}</span>
+              </span>
+              <span style="display:grid;gap:3px;textAlign:right">
+                <span style="fontFamily:'JetBrains Mono',monospace;fontSize:12.5px;fontWeight:600;color:{{ t.color }};fontVariantNumeric:tabular-nums">{{ t.amount }}</span>
+                <span style="fontFamily:'JetBrains Mono',monospace;fontSize:10.5px;color:#475569">{{ t.date }}</span>
+              </span>
+            </div>
+          </sc-for>
+        </div>
+      </div>
+    </div>
+  </main>
+  </sc-if>
+
+  <sc-if value="{{ isMobile }}" hint-placeholder-val="{{ false }}">
+    <nav aria-label="Navigasi mobile" style="position:fixed;bottom:0;left:0;right:0;zIndex:45;display:flex;justifyContent:space-around;gap:4px;padding:9px 10px 14px;background:rgba(5,7,13,.93);backdropFilter:blur(20px);borderTop:1px solid rgba(255,255,255,0.09)">
+      <sc-for list="{{ navItems }}" as="n" hint-placeholder-count="4">
+        <button onClick="{{ n.onClick }}" aria-current="{{ n.active }}" style="flex:1;display:flex;flexDirection:column;alignItems:center;gap:4px;padding:7px 4px;borderRadius:11px;border:none;background:{{ n.dockBg }};color:{{ n.color }};fontSize:10.5px;fontWeight:600;cursor:pointer;minHeight:48px;boxShadow:{{ n.shadow }}">
+          <span style="fontFamily:'JetBrains Mono',monospace;fontSize:14px">{{ n.glyph }}</span>
+          <span>{{ n.label }}</span>
+        </button>
+      </sc-for>
+    </nav>
+  </sc-if>
+
+  <sc-if value="{{ modalOpen }}" hint-placeholder-val="{{ false }}">
+    <div role="dialog" aria-modal="true" aria-label="Tambah atau edit pos biaya hidup" style="position:fixed;inset:0;zIndex:60;display:flex;alignItems:center;justifyContent:center;padding:18px;background:rgba(2,3,8,.72);backdropFilter:blur(6px);animation:dcFade .18s ease">
+      <div style="width:100%;maxWidth:520px;maxHeight:90vh;overflowY:auto;borderRadius:20px;background:#0b0f19;border:1px solid rgba(255,255,255,0.11);boxShadow:0 40px 100px rgba(0,0,0,.7);animation:dcPop .24s cubic-bezier(.2,.8,.2,1)">
+        <div style="padding:18px 20px;borderBottom:1px solid rgba(255,255,255,0.07);display:flex;alignItems:center;gap:10px">
+          <span style="flex:1;fontSize:15px;fontWeight:600">{{ modalTitle }}</span>
+          <button aria-label="Tutup" onClick="{{ onCloseModal }}" style="width:30px;height:30px;borderRadius:9px;border:1px solid rgba(255,255,255,0.09);background:transparent;color:#94a3b8;fontSize:14px;cursor:pointer" style-hover="color:#f1f5f9;borderColor:rgba(255,255,255,0.2)">×</button>
+        </div>
+
+        <div style="padding:20px;display:grid;gap:16px">
+          <div style="display:flex;gap:6px;padding:4px;borderRadius:11px;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.07)">
+            <sc-for list="{{ modeBtns }}" as="m" hint-placeholder-count="2">
+              <button aria-pressed="{{ m.active }}" onClick="{{ m.onClick }}" style="flex:1;padding:9px 10px;borderRadius:8px;border:none;background:{{ m.bg }};color:{{ m.color }};fontSize:12.5px;fontWeight:600;cursor:pointer;transition:all .18s">{{ m.label }}</button>
+            </sc-for>
+          </div>
+
+          <sc-if value="{{ modalIsFreq }}" hint-placeholder-val="{{ true }}">
+            <div style="display:grid;gap:14px">
+              <div style="display:grid;gridTemplateColumns:repeat(auto-fit,minmax(160px,1fr));gap:12px">
+                <div>
+                  <label for="unitIn" style="display:block;fontSize:11px;fontWeight:700;letterSpacing:.09em;textTransform:uppercase;color:#64748b">Biaya 1x (IDR)</label>
+                  <input id="unitIn" type="text" inputMode="numeric" value="{{ modalUnit }}" onChange="{{ onModalUnit }}" style="marginTop:7px;width:100%;padding:11px 12px;borderRadius:10px;border:1px solid rgba(255,255,255,0.1);background:#05070d;color:#f1f5f9;fontFamily:'JetBrains Mono',monospace;fontSize:14px;fontVariantNumeric:tabular-nums;outline:none" style-focus="borderColor:#6366f1;boxShadow:0 0 0 3px rgba(99,102,241,.18)" />
+                </div>
+                <div>
+                  <label for="freqIn" style="display:block;fontSize:11px;fontWeight:700;letterSpacing:.09em;textTransform:uppercase;color:#64748b">Frekuensi (kali/bln)</label>
+                  <input id="freqIn" type="text" inputMode="numeric" value="{{ modalFreq }}" onChange="{{ onModalFreq }}" style="marginTop:7px;width:100%;padding:11px 12px;borderRadius:10px;border:1px solid rgba(255,255,255,0.1);background:#05070d;color:#f1f5f9;fontFamily:'JetBrains Mono',monospace;fontSize:14px;fontVariantNumeric:tabular-nums;outline:none" style-focus="borderColor:#6366f1;boxShadow:0 0 0 3px rgba(99,102,241,.18)" />
+                </div>
+              </div>
+              <div style="display:flex;gap:7px;flexWrap:wrap">
+                <sc-for list="{{ freqChips }}" as="c" hint-placeholder-count="6">
+                  <button onClick="{{ c.onClick }}" style="padding:6px 11px;borderRadius:99px;border:1px solid {{ c.border }};background:{{ c.bg }};color:{{ c.color }};fontSize:11.5px;fontWeight:500;cursor:pointer;transition:all .16s" style-hover="borderColor:rgba(99,102,241,.5);color:#f1f5f9">{{ c.label }}</button>
+                </sc-for>
+              </div>
+              <div style="padding:13px 14px;borderRadius:11px;background:rgba(34,197,94,.08);border:1px solid rgba(34,197,94,.25);display:flex;alignItems:center;gap:10px">
+                <span aria-hidden="true">💡</span>
+                <span style="fontFamily:'JetBrains Mono',monospace;fontSize:12.5px;color:#86efac;fontVariantNumeric:tabular-nums;lineHeight:1.5">{{ modalLiveCalc }}</span>
+              </div>
+            </div>
+          </sc-if>
+
+          <sc-if value="{{ modalIsFixed }}" hint-placeholder-val="{{ false }}">
+            <div>
+              <label for="fixedIn" style="display:block;fontSize:11px;fontWeight:700;letterSpacing:.09em;textTransform:uppercase;color:#64748b">Nominal Biaya Per Bulan (IDR)</label>
+              <input id="fixedIn" type="text" inputMode="numeric" value="{{ modalFixed }}" onChange="{{ onModalFixed }}" style="marginTop:7px;width:100%;padding:11px 12px;borderRadius:10px;border:1px solid rgba(255,255,255,0.1);background:#05070d;color:#f1f5f9;fontFamily:'JetBrains Mono',monospace;fontSize:14px;fontVariantNumeric:tabular-nums;outline:none" style-focus="borderColor:#6366f1;boxShadow:0 0 0 3px rgba(99,102,241,.18)" />
+            </div>
+          </sc-if>
+
+          <div style="height:1px;background:rgba(255,255,255,0.07)"></div>
+
+          <div style="display:grid;gridTemplateColumns:repeat(auto-fit,minmax(150px,1fr));gap:12px">
+            <div>
+              <label for="nameIn" style="display:block;fontSize:11px;fontWeight:700;letterSpacing:.09em;textTransform:uppercase;color:#64748b">Nama Pos Biaya</label>
+              <input id="nameIn" type="text" value="{{ modalName }}" onChange="{{ onModalName }}" style="marginTop:7px;width:100%;padding:11px 12px;borderRadius:10px;border:1px solid rgba(255,255,255,0.1);background:#05070d;color:#f1f5f9;fontSize:13.5px;outline:none" style-focus="borderColor:#6366f1;boxShadow:0 0 0 3px rgba(99,102,241,.18)" />
+            </div>
+            <div>
+              <label for="allocIn" style="display:block;fontSize:11px;fontWeight:700;letterSpacing:.09em;textTransform:uppercase;color:#64748b">Jenis Alokasi (50/30/20)</label>
+              <select id="allocIn" value="{{ modalAlloc }}" onChange="{{ onModalAlloc }}" style="marginTop:7px;width:100%;padding:11px 12px;borderRadius:10px;border:1px solid rgba(255,255,255,0.1);background:#05070d;color:#f1f5f9;fontSize:13.5px;outline:none;cursor:pointer">
+                <option value="needs">Kebutuhan Pokok — Needs 50%</option>
+                <option value="wants">Keinginan — Wants 30%</option>
+              </select>
+            </div>
+            <div>
+              <label for="iconIn" style="display:block;fontSize:11px;fontWeight:700;letterSpacing:.09em;textTransform:uppercase;color:#64748b">Icon Emoji</label>
+              <input id="iconIn" type="text" value="{{ modalIcon }}" onChange="{{ onModalIcon }}" style="marginTop:7px;width:100%;padding:11px 12px;borderRadius:10px;border:1px solid rgba(255,255,255,0.1);background:#05070d;color:#f1f5f9;fontSize:15px;outline:none" style-focus="borderColor:#6366f1;boxShadow:0 0 0 3px rgba(99,102,241,.18)" />
+            </div>
+            <div>
+              <label for="noteIn" style="display:block;fontSize:11px;fontWeight:700;letterSpacing:.09em;textTransform:uppercase;color:#64748b">Catatan (Opsional)</label>
+              <input id="noteIn" type="text" placeholder="Rp 30rb × 20 hari kerja" value="{{ modalNote }}" onChange="{{ onModalNote }}" style="marginTop:7px;width:100%;padding:11px 12px;borderRadius:10px;border:1px solid rgba(255,255,255,0.1);background:#05070d;color:#f1f5f9;fontSize:13.5px;outline:none" style-focus="borderColor:#6366f1;boxShadow:0 0 0 3px rgba(99,102,241,.18)" />
+            </div>
+          </div>
+        </div>
+
+        <div style="padding:16px 20px;borderTop:1px solid rgba(255,255,255,0.07);display:flex;justifyContent:flex-end;gap:9px">
+          <button onClick="{{ onCloseModal }}" style="padding:11px 18px;borderRadius:10px;border:1px solid rgba(255,255,255,0.11);background:transparent;color:#94a3b8;fontSize:13px;fontWeight:500;cursor:pointer;minHeight:44px" style-hover="color:#f1f5f9;borderColor:rgba(255,255,255,0.22)">Batal</button>
+          <button onClick="{{ onSaveModal }}" style="padding:11px 20px;borderRadius:10px;border:1px solid rgba(99,102,241,.45);background:linear-gradient(135deg,#6366f1,#7c3aed);color:#fff;fontSize:13px;fontWeight:600;cursor:pointer;minHeight:44px;boxShadow:0 8px 24px -8px rgba(99,102,241,.8)" style-hover="boxShadow:0 0 24px rgba(99,102,241,.6)">Simpan Biaya</button>
+        </div>
+      </div>
+    </div>
+  </sc-if>
+</div>
+
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{
+  &quot;defaultStrategy&quot;: { &quot;editor&quot;: &quot;enum&quot;, &quot;options&quot;: [&quot;tradfi&quot;, &quot;balanced&quot;, &quot;hybrid&quot;, &quot;max&quot;], &quot;default&quot;: &quot;hybrid&quot;, &quot;tsType&quot;: &quot;string&quot;, &quot;section&quot;: &quot;FIRE Engine&quot; },
+  &quot;defaultBasis&quot;: { &quot;editor&quot;: &quot;enum&quot;, &quot;options&quot;: [&quot;budget&quot;, &quot;mutasi&quot;], &quot;default&quot;: &quot;budget&quot;, &quot;tsType&quot;: &quot;string&quot;, &quot;section&quot;: &quot;FIRE Engine&quot; },
+  &quot;netSalary&quot;: { &quot;editor&quot;: &quot;int&quot;, &quot;default&quot;: 7776000, &quot;min&quot;: 0, &quot;max&quot;: 50000000, &quot;step&quot;: 100000, &quot;unit&quot;: &quot;IDR&quot;, &quot;tsType&quot;: &quot;number&quot;, &quot;section&quot;: &quot;FIRE Engine&quot; },
+  &quot;expandBiaya&quot;: { &quot;editor&quot;: &quot;boolean&quot;, &quot;default&quot;: true, &quot;tsType&quot;: &quot;boolean&quot;, &quot;section&quot;: &quot;Layout&quot; }
+}">
+class Component extends DCLogic {
+  state = {
+    w: 1440,
+    tab: 'dashboard',
+    rangeOpen: false,
+    range: 'Bulan Ini',
+    basis: this.props.defaultBasis || 'budget',
+    strategy: this.props.defaultStrategy || 'hybrid',
+    life: 'standard',
+    accDefi: false,
+    accBiaya: this.props.expandBiaya !== false,
+    accAsumsi: false,
+    assets: 0,
+    assetDraft: '',
+    savedNote: '',
+    salary: this.props.netSalary || 7776000,
+    items: Component.defaultItems(),
+    modal: null,
+    toast: '',
+    txSearch: '', txType: 'all', txCat: 'all', txPm: 'all', txFrom: '', txTo: '',
+    txSortKey: 'date', txSortDir: 'desc', txSel: [], txPage: 0, txPerPage: 20,
+    txDeleted: [], txModal: null, txFiltersOpen: true,
+    impStage: 'upload', impDrag: false, impRawOpen: false,
+    impRemoved: [], impRows: null, impSaving: false,
+    catList: Component.defaultCats(), catModal: null
+  };
+
+  static defaultCats() {
+    return [
+      { id: 'food', name: 'Makanan & Minuman', type: 'expense', color: '#f97316', icon: '🍔' },
+      { id: 'transport', name: 'Transportasi & Bensin', type: 'expense', color: '#3b82f6', icon: '🚗' },
+      { id: 'bills', name: 'Tagihan & Listrik / Air', type: 'expense', color: '#8b5cf6', icon: '⚡' },
+      { id: 'shopping', name: 'Belanja & Keperluan', type: 'expense', color: '#ec4899', icon: '🛍️' },
+      { id: 'health', name: 'Kesehatan & Obat', type: 'expense', color: '#10b981', icon: '💊' },
+      { id: 'subscriptions', name: 'Langganan Aplikasi', type: 'expense', color: '#6366f1', icon: '📱' },
+      { id: 'transfer', name: 'Transfer Keluar', type: 'expense', color: '#64748b', icon: '↗️' },
+      { id: 'fees', name: 'Biaya Admin Bank', type: 'expense', color: '#ef4444', icon: '💳' },
+      { id: 'cash', name: 'Tarik Tunai', type: 'expense', color: '#a78bfa', icon: '💵' },
+      { id: 'ewallet', name: 'Top Up E-Wallet', type: 'expense', color: '#14b8a6', icon: '📲' },
+      { id: 'entertainment', name: 'Hiburan & Rekreasi', type: 'expense', color: '#f59e0b', icon: '🎮' },
+      { id: 'education', name: 'Pendidikan & Buku', type: 'expense', color: '#06b6d4', icon: '📚' },
+      { id: 'laundry', name: 'Cuci Pakaian (Laundry)', type: 'expense', color: '#0ea5e9', icon: '🧺' },
+      { id: 'travel', name: 'Perjalanan & Wisata', type: 'expense', color: '#f472b6', icon: '✈️' },
+      { id: 'housing', name: 'Kos & Tempat Tinggal', type: 'expense', color: '#78716c', icon: '🏠' },
+      { id: 'other_exp', name: 'Pengeluaran Lainnya', type: 'expense', color: '#6b7280', icon: '📦' },
+      { id: 'salary', name: 'Gaji Pokok', type: 'income', color: '#22c55e', icon: '💼' },
+      { id: 'transfer_in', name: 'Transfer Masuk', type: 'income', color: '#84cc16', icon: '↙️' },
+      { id: 'cashback', name: 'Cashback & Poin', type: 'income', color: '#fbbf24', icon: '💰' },
+      { id: 'refund', name: 'Pengembalian (Refund)', type: 'income', color: '#34d399', icon: '↩️' },
+      { id: 'sales', name: 'Penjualan / Usaha', type: 'income', color: '#38bdf8', icon: '🛒' },
+      { id: 'bonus', name: 'Bonus & THR', type: 'income', color: '#a3e635', icon: '🎁' },
+      { id: 'other_inc', name: 'Pemasukan Lainnya', type: 'income', color: '#4ade80', icon: '💡' }
+    ];
+  }
+
+  static pmLabels() {
+    return { qris: 'QRIS', debit_card: 'Debit Card', credit_card: 'Credit Card', bank_transfer: 'Bank Transfer', virtual_account: 'Virtual Account', ewallet: 'E-Wallet' };
+  }
+
+  static txSeed() {
+    const T = (id, date, type, amount, category, description, merchant, pm, source) =>
+      ({ id, date, type, amount, category, description, merchant, pm, source });
+    return [
+      T(1, '2026-08-25', 'income', 7776000, 'salary', 'PAYROLL PT NUSATEK INDONESIA', 'PT Nusatek', 'bank_transfer', 'mandiri.pdf'),
+      T(2, '2026-08-24', 'expense', 284500, 'shopping', 'QR 936 TOKOPEDIA 0812XXXX', 'Tokopedia', 'qris', 'mandiri.pdf'),
+      T(3, '2026-08-23', 'expense', 22000, 'food', 'QR KOPI KENANGAN SUDIRMAN', 'Kopi Kenangan', 'qris', 'gopay.pdf'),
+      T(4, '2026-08-23', 'expense', 14000, 'transport', 'MRT JAKARTA BUNDARAN HI', 'MRT Jakarta', 'debit_card', 'mandiri.pdf'),
+      T(5, '2026-08-22', 'expense', 165300, 'food', 'QR ALFAMART CIKINI', 'Alfamart', 'qris', 'shopeepay.pdf'),
+      T(6, '2026-08-22', 'expense', 89000, 'entertainment', 'NETFLIX.COM SUBSCRIPTION', 'Netflix', 'credit_card', 'bca.pdf'),
+      T(7, '2026-08-21', 'expense', 1400000, 'housing', 'TRF KOS IBU SARI AGUSTUS', 'Ibu Sari', 'bank_transfer', 'mandiri.pdf'),
+      T(8, '2026-08-21', 'expense', 45000, 'laundry', 'QR LAUNDRY KILAT 24', 'Laundry Kilat 24', 'qris', 'gopay.pdf'),
+      T(9, '2026-08-20', 'income', 125000, 'cashback', 'CASHBACK GOPAY PROMO AGUSTUS', 'GoPay', 'ewallet', 'gopay.pdf'),
+      T(10, '2026-08-20', 'expense', 320000, 'bills', 'PLN PREPAID TOKEN 20K', 'PLN', 'virtual_account', 'mandiri.pdf'),
+      T(11, '2026-08-19', 'expense', 58900, 'food', 'QR GOFOOD - BAKMI GM', 'GoFood', 'qris', 'gopay.pdf'),
+      T(12, '2026-08-19', 'expense', 250000, 'ewallet', 'TOP UP SHOPEEPAY', 'ShopeePay', 'bank_transfer', 'shopeepay.pdf'),
+      T(13, '2026-08-18', 'expense', 6500, 'fees', 'BIAYA ADM TRANSFER ANTAR BANK', 'Bank Mandiri', 'bank_transfer', 'mandiri.pdf'),
+      T(14, '2026-08-18', 'expense', 199000, 'subscriptions', 'ICLOUD+ 2TB', 'Apple', 'credit_card', 'bca.pdf'),
+      T(15, '2026-08-17', 'income', 2500000, 'sales', 'TRF MASUK PROJECT DESIGN SYSTEM', 'Klien Freelance', 'bank_transfer', 'mandiri.pdf'),
+      T(16, '2026-08-17', 'expense', 78000, 'health', 'QR KIMIA FARMA MENTENG', 'Kimia Farma', 'qris', 'mandiri.pdf'),
+      T(17, '2026-08-16', 'expense', 412000, 'shopping', 'QR SHOPEE 08XXXXXXX', 'Shopee', 'qris', 'shopeepay.pdf'),
+      T(18, '2026-08-15', 'expense', 35000, 'transport', 'GOJEK RIDE SUDIRMAN-TEBET', 'Gojek', 'ewallet', 'gopay.pdf'),
+      T(19, '2026-08-15', 'expense', 200000, 'entertainment', 'FITNESS FIRST MEMBERSHIP', 'Fitness First', 'credit_card', 'bca.pdf'),
+      T(20, '2026-08-14', 'expense', 132700, 'food', 'QR INDOMARET TEBET RAYA', 'Indomaret', 'qris', 'mandiri.pdf'),
+      T(21, '2026-08-13', 'expense', 500000, 'cash', 'TARIK TUNAI ATM SUDIRMAN', 'ATM Mandiri', 'debit_card', 'mandiri.pdf'),
+      T(22, '2026-08-12', 'income', 180000, 'refund', 'REFUND TIKET PESAWAT', 'Traveloka', 'bank_transfer', 'bca.pdf'),
+      T(23, '2026-08-11', 'expense', 96000, 'education', 'GRAMEDIA ONLINE ORDER', 'Gramedia', 'qris', 'mandiri.pdf'),
+      T(24, '2026-08-10', 'expense', 1250000, 'travel', 'TIKET KA ARGO PARAHYANGAN', 'KAI Access', 'virtual_account', 'bca.pdf'),
+      T(25, '2026-08-09', 'expense', 74500, 'food', 'QR STARBUCKS PLAZA INDONESIA', 'Starbucks', 'qris', 'bca.pdf'),
+      T(26, '2026-08-08', 'expense', 150000, 'transfer', 'TRF KELUAR - ADIK KULIAH', 'Transfer Keluar', 'bank_transfer', 'mandiri.pdf')
+    ];
+  }
+
+  static impSeed() {
+    return [
+      { id: 'f1', name: 'jan.pdf', size: 184320, count: 71, status: 'success' },
+      { id: 'f2', name: 'feb.pdf', size: 176128, count: 64, status: 'success' },
+      { id: 'f3', name: 'mar.pdf', size: 192512, count: 78, status: 'success' },
+      { id: 'f4', name: 'apr.pdf', size: 188416, count: 69, status: 'success' },
+      { id: 'f5', name: 'mei.pdf', size: 203776, count: 84, status: 'success' },
+      { id: 'f6', name: 'jun.pdf', size: 181248, count: 66, status: 'success' },
+      { id: 'f7', name: 'jul.pdf', size: 199680, count: 0, status: 'parsing' },
+      { id: 'f8', name: 'agus-shopeepay.txt', size: 24576, count: 0, status: 'error', error: 'Format header tidak dikenali' }
+    ];
+  }
+
+  static stagingSeed() {
+    const R = (id, date, type, amount, category, raw, merchant, conf, tags) =>
+      ({ id, date, type, amount, category, raw, merchant, conf, tags });
+    return [
+      R(1, '2026-08-25', 'income', 7776000, 'salary', 'TRF/PAY/2608 PAYROLL PT NUSATEK IND', 'PT Nusatek', 0.98, ['Header Mandiri dibuang']),
+      R(2, '2026-08-24', 'expense', 284500, 'shopping', 'QR 936 TOKOPEDIA 0812XXXX BILLER', 'Tokopedia', 0.94, ['Merchant QRIS dikenali']),
+      R(3, '2026-08-23', 'expense', 22000, 'food', 'QR 021 KOPI KENANGAN SUDIRMAN 88', 'Kopi Kenangan', 0.91, ['Merchant QRIS dikenali']),
+      R(4, '2026-08-22', 'expense', 165300, 'food', 'QR 936 ALFAMART CIKINI RAYA', 'Alfamart', 0.89, ['Merchant QRIS dikenali']),
+      R(5, '2026-08-21', 'expense', 1400000, 'housing', 'TRF E-BANKING KOS IBU SARI AGT', 'Ibu Sari', 0.72, ['Footer halaman dibuang']),
+      R(6, '2026-08-20', 'expense', 320000, 'bills', 'VA 8901 PLN PREPAID 320.000', 'PLN', 0.86, []),
+      R(7, '2026-08-19', 'expense', 58900, 'food', 'QR GOFOOD BAKMI GM TEBET 0192', 'GoFood', 0.83, ['Merchant QRIS dikenali']),
+      R(8, '2026-08-18', 'expense', 6500, 'other_exp', 'BIAYA ADM 6.500 SALDO 1.284.900', '—', 0.34, ['Footer halaman dibuang', 'Perlu review'])
+    ];
+  }
+
+  static defaultItems() {
+    return [
+      { id: 1, icon: '🏠', name: 'Kos & Utilitas', mode: 'fixed', fixed: 1400000, unit: 0, freq: 0, alloc: 'needs', note: 'Sewa bulanan + listrik' },
+      { id: 2, icon: '🍚', name: 'Makan Harian', mode: 'freq', unit: 30000, freq: 20, fixed: 0, alloc: 'needs', note: 'Rp 30rb × 20 hari kerja' },
+      { id: 3, icon: '☕', name: 'Kopi', mode: 'freq', unit: 18000, freq: 12, fixed: 0, alloc: 'wants', note: 'Rp 18rb × 12x / bln' },
+      { id: 4, icon: '🧺', name: 'Laundry', mode: 'freq', unit: 45000, freq: 4, fixed: 0, alloc: 'needs', note: 'Rp 45rb × 4x mingguan' },
+      { id: 5, icon: '🚇', name: 'MRT & Transport', mode: 'freq', unit: 14000, freq: 20, fixed: 0, alloc: 'needs', note: 'Rp 14rb × 20 hari kerja' },
+      { id: 6, icon: '🏋️', name: 'Gym', mode: 'fixed', fixed: 200000, unit: 0, freq: 0, alloc: 'wants', note: 'Membership bulanan' },
+      { id: 7, icon: '💳', name: 'Langganan Digital', mode: 'fixed', fixed: 141000, unit: 0, freq: 0, alloc: 'wants', note: 'Spotify, iCloud, Netflix' }
+    ];
+  }
+
+  componentDidMount() {
+    this._onResize = () => this.setState({ w: window.innerWidth });
+    window.addEventListener('resize', this._onResize);
+    this._onResize();
+    this._onKey = (e) => { if (e.key === 'Escape') this.setState({ modal: null, rangeOpen: false }); };
+    window.addEventListener('keydown', this._onKey);
+  }
+  componentWillUnmount() {
+    window.removeEventListener('resize', this._onResize);
+    window.removeEventListener('keydown', this._onKey);
+  }
+
+  rp(n) { return isFinite(n) ? 'Rp ' + Math.round(n).toLocaleString('id-ID') : '—'; }
+  pct(n, d) { return (isFinite(n) ? n.toFixed(d === undefined ? 1 : d).replace('.', ',') : '—') + '%'; }
+  parseNum(v) { const n = parseInt(String(v).replace(/[^0-9]/g, ''), 10); return isFinite(n) ? n : 0; }
+
+  strategies() {
+    return [
+      { id: 'tradfi', icon: '🏦', name: 'TradFi 60/40 Conservative', desc: '60% US/Indo Stocks · 40% SBN & Kas', gross: 8.1, net: 6.9,
+        alloc: [
+          { n: 'US Equities (VOO)', w: 35, apr: 9.8, c: '#6366f1', d: 'Inti pertumbuhan global via indeks S&P 500.', role: 'Mesin compounding jangka panjang' },
+          { n: 'Saham Indo (IDX30)', w: 25, apr: 8.5, c: '#38bdf8', d: 'Eksposur blue-chip domestik, lindung nilai rupiah.', role: 'Hedge mata uang & dividen lokal' },
+          { n: 'SBN & Kas', w: 40, apr: 6.4, c: '#22c55e', d: 'Kupon ORI/FR, likuiditas tinggi, volatilitas rendah.', role: 'Bantalan risiko & dana siap pakai' }
+        ] },
+      { id: 'balanced', icon: '⚖️', name: 'Balanced Index Growth', desc: '50% US VOO · 30% IDX30 · 20% SBN', gross: 9.1, net: 7.9,
+        alloc: [
+          { n: 'US Equities (VOO)', w: 50, apr: 10.2, c: '#6366f1', d: 'Bobot terbesar pada indeks global paling likuid.', role: 'Penggerak utama pertumbuhan' },
+          { n: 'Saham Indo (IDX30)', w: 30, apr: 9.1, c: '#38bdf8', d: 'Diversifikasi pasar berkembang domestik.', role: 'Pelengkap pertumbuhan lokal' },
+          { n: 'SBN', w: 20, apr: 6.4, c: '#22c55e', d: 'Porsi defensif untuk menahan drawdown.', role: 'Stabilisator portofolio' }
+        ] },
+      { id: 'hybrid', icon: '⚡', name: 'Hybrid DeFi Yield', badge: 'Recommended', desc: '35% VOO · 25% Saham Indo · 40% Krystal DLMM', gross: 14.1, net: 12.7,
+        alloc: [
+          { n: 'US Equities (VOO)', w: 35, apr: 10.2, c: '#6366f1', d: 'Fondasi indeks global, risiko terukur.', role: 'Basis compounding pasif' },
+          { n: 'Saham Indo', w: 25, apr: 8.8, c: '#38bdf8', d: 'Dividen dan pertumbuhan emiten domestik.', role: 'Diversifikasi geografis' },
+          { n: 'Krystal DLMM Vaults', w: 40, apr: 20.8, c: '#f59e0b', d: 'Concentrated liquidity dengan auto-rebalance dan auto-compound.', role: 'Mesin yield & arus kas bulanan' }
+        ] },
+      { id: 'max', icon: '🚀', name: 'DeFi Yield Maximizer', desc: '20% US Equities · 50% DLMM Narrow · 30% AI Auto-Farm', gross: 19.6, net: 17.2,
+        alloc: [
+          { n: 'US Equities', w: 20, apr: 10.2, c: '#6366f1', d: 'Porsi jangkar agar tidak sepenuhnya on-chain.', role: 'Jangkar risiko' },
+          { n: 'Krystal DLMM Narrow Bins', w: 50, apr: 24.0, c: '#f59e0b', d: 'Bin harga sempit, fee tertinggi, sensitif impermanent loss.', role: 'Yield agresif aktif' },
+          { n: 'AI Auto-Farm Vaults', w: 30, apr: 18.5, c: '#ec4899', d: 'Rotasi pool otomatis berbasis skor risiko.', role: 'Yield semi-otomatis' }
+        ] }
+    ];
+  }
+
+  lifeOpts() {
+    return [
+      { id: 'lean', icon: '🪶', label: 'Lean', mult: 0.75 },
+      { id: 'standard', icon: '🎯', label: 'Standard', mult: 1 },
+      { id: 'fat', icon: '💎', label: 'Fat', mult: 1.5 },
+      { id: 'barista', icon: '☕', label: 'Barista', mult: 0.5 }
+    ];
+  }
+
+  itemMonthly(it) { return it.mode === 'freq' ? this.parseNum(it.unit) * this.parseNum(it.freq) : this.parseNum(it.fixed); }
+
+  activeBtn(on, tone) {
+    const c = tone || '99,102,241';
+    return on
+      ? { bg: 'rgba(' + c + ',.16)', border: 'rgba(' + c + ',.55)', color: '#f1f5f9', shadow: '0 0 24px -6px rgba(' + c + ',.55)' }
+      : { bg: 'rgba(255,255,255,0.03)', border: 'rgba(255,255,255,0.08)', color: '#94a3b8', shadow: 'none' };
+  }
+
+  renderVals() {
+    const s = this.state;
+    const USD = 17647;
+    const SWR = 0.04, INFL = 0.035;
+    const strat = this.strategies().find(x => x.id === s.strategy) || this.strategies()[2];
+    const life = this.lifeOpts().find(x => x.id === s.life) || this.lifeOpts()[1];
+
+    const expTotal = s.items.reduce((a, it) => a + this.itemMonthly(it), 0);
+    const needs = s.items.filter(i => i.alloc === 'needs').reduce((a, it) => a + this.itemMonthly(it), 0);
+    const wants = expTotal - needs;
+    const AVG_MUTASI = 7764020;
+    const baseCost = s.basis === 'budget' ? expTotal : AVG_MUTASI;
+    const monthly = baseCost * life.mult;
+    const annual = monthly * 12;
+    const freedom = annual / SWR * (1 + INFL);
+    const surplus = s.salary - monthly;
+    const savingsRate = s.salary > 0 ? surplus / s.salary * 100 : 0;
+    const passive = freedom * (strat.gross / 100) / 12;
+    const cover = monthly > 0 ? passive / monthly * 100 : 0;
+
+    const yrs = (netPct) => {
+      const r = netPct / 100 / 12;
+      if (surplus <= 0 || r <= 0) return NaN;
+      const m = Math.log((freedom * r + surplus) / (s.assets * r + surplus)) / Math.log(1 + r);
+      return m / 12;
+    };
+    const yLow = yrs(strat.net);
+    const yHigh = yrs(Math.max(strat.net - 2.5, 1));
+    const yearsLabel = isFinite(yLow) ? '~' + yLow.toFixed(1).replace('.', ',') + ' Thn' : 'Tidak tercapai';
+    const yearsRange = isFinite(yLow) ? '~' + yLow.toFixed(1).replace('.', ',') + ' – ' + yHigh.toFixed(1).replace('.', ',') + ' Tahun' : 'Surplus negatif';
+    const fireYear = isFinite(yLow) ? String(2026 + Math.round(yLow)) : '—';
+
+    const nav = [
+      { id: 'dashboard', label: 'Dashboard', glyph: '◉' },
+      { id: 'transactions', label: 'Transactions', glyph: '⇌' },
+      { id: 'import', label: 'Import', glyph: '↥' },
+      { id: 'categories', label: 'Categories', glyph: '◈' }
+    ].map(n => {
+      const a = s.tab === n.id;
+      const st = this.activeBtn(a);
+      return Object.assign({}, n, st, {
+        active: a ? 'true' : 'false',
+        dockBg: a ? 'rgba(99,102,241,.18)' : 'transparent',
+        onClick: () => this.setState({ tab: n.id })
+      });
+    });
+
+    const ranges = ['Bulan Ini', '30 Hari Terakhir', 'Tahun Ini', 'Custom Range', 'All Time'].map(r => ({
+      label: r, active: s.range === r ? 'true' : 'false', check: s.range === r ? '✓' : '',
+      bg: s.range === r ? 'rgba(99,102,241,.14)' : 'transparent',
+      color: s.range === r ? '#c7d2fe' : '#cbd5e1',
+      onClick: () => this.setState({ range: r, rangeOpen: false })
+    }));
+
+    const spark = (arr) => arr.map((v, i) => (i * (62 / (arr.length - 1))).toFixed(1) + ',' + (18 - v * 16).toFixed(1)).join(' ');
+
+    const kpis = [
+      { label: 'Total Pemasukan', glyph: '↑', accent: '#22c55e', iconBg: 'rgba(34,197,94,.14)', valueColor: '#f1f5f9',
+        value: this.rp(s.salary), sub: '+5,9% vs bulan lalu', subColor: '#86efac', spark: spark([.4, .45, .5, .42, .62, .7]) },
+      { label: 'Total Pengeluaran', glyph: '↓', accent: '#f43f5e', iconBg: 'rgba(244,63,94,.14)', valueColor: '#f1f5f9',
+        value: this.rp(4964000), sub: 'Utilisasi budget 63,8%', subColor: '#fda4af', spark: spark([.55, .48, .68, .4, .58, .5]) },
+      { label: 'Arus Kas Bersih', glyph: '≡', accent: '#818cf8', iconBg: 'rgba(99,102,241,.16)', valueColor: '#86efac',
+        value: this.rp(s.salary - 4964000), sub: 'Savings velocity 1,6×', subColor: '#c7d2fe', spark: spark([.3, .4, .35, .55, .5, .66]) },
+      { label: 'Tingkat Tabungan', glyph: '%', accent: '#38bdf8', iconBg: 'rgba(56,189,248,.14)', valueColor: '#f1f5f9',
+        value: this.pct((s.salary - 4964000) / s.salary * 100), sub: '50/30/20 · compliant', subColor: '#7dd3fc', spark: spark([.35, .42, .4, .5, .55, .62]) }
+    ];
+
+    const basisBtns = [
+      { id: 'budget', icon: '🎯', label: 'Standar Budget', sub: this.rp(expTotal) + '/bln' },
+      { id: 'mutasi', icon: '📊', label: 'Rata-Rata Mutasi', sub: this.rp(AVG_MUTASI) + '/bln' }
+    ].map(b => {
+      const a = s.basis === b.id;
+      return Object.assign({}, b, this.activeBtn(a), {
+        active: a ? 'true' : 'false',
+        subColor: a ? '#c7d2fe' : '#64748b',
+        onClick: () => this.setState({ basis: b.id })
+      });
+    });
+
+    const lifeBtns = this.lifeOpts().map(l => {
+      const a = s.life === l.id;
+      return Object.assign({}, l, this.activeBtn(a), {
+        active: a ? 'true' : 'false', pct: Math.round(l.mult * 100) + '%',
+        onClick: () => this.setState({ life: l.id })
+      });
+    });
+
+    const stratBtns = this.strategies().map(st => {
+      const a = s.strategy === st.id;
+      return Object.assign({}, st, this.activeBtn(a), {
+        active: a ? 'true' : 'false',
+        badge: st.badge || '',
+        hasBadge: !!st.badge,
+        aprColor: a ? '#86efac' : '#94a3b8',
+        aprLabel: this.pct(st.net),
+        onClick: () => this.setState({ strategy: st.id })
+      });
+    });
+
+    const fireMetrics = [
+      { label: 'Freedom Target (4% Rule + Inflasi 3,5%)', value: this.rp(freedom), color: '#f1f5f9',
+        sub: '$' + Math.round(freedom / USD).toLocaleString('en-US') + ' USD', tag: 'SWR 4% · inflasi 3,5%',
+        tagColor: '#c7d2fe', tagBg: 'rgba(99,102,241,.12)', tagBorder: 'rgba(99,102,241,.28)' },
+      { label: 'Biaya Hidup Bulanan Target', value: this.rp(monthly) + ' / bln', color: '#f1f5f9',
+        sub: this.rp(annual) + ' / thn', tag: life.icon + ' ' + life.label + ' ' + Math.round(life.mult * 100) + '%',
+        tagColor: '#fcd34d', tagBg: 'rgba(245,158,11,.1)', tagBorder: 'rgba(245,158,11,.25)' },
+      { label: 'Passive Income & Yield Portofolio', value: this.rp(passive) + ' / bln', color: '#86efac',
+        sub: this.pct(cover, 0) + ' menutup biaya FIRE', tag: 'Gross yield ' + this.pct(strat.gross),
+        tagColor: '#86efac', tagBg: 'rgba(34,197,94,.1)', tagBorder: 'rgba(34,197,94,.25)' },
+      { label: 'Waktu Tempuh & Dana Darurat', value: yearsLabel + ' (' + fireYear + ')', color: '#c7d2fe',
+        sub: 'Setoran ' + this.rp(Math.max(surplus, 0)) + '/bln', tag: '🛡️ Buffer 6 Bln: ' + this.rp(monthly * 6),
+        tagColor: '#7dd3fc', tagBg: 'rgba(56,189,248,.1)', tagBorder: 'rgba(56,189,248,.25)' }
+    ];
+
+    const allocSegs = strat.alloc.map(a => ({ w: a.w + '%', color: a.c, title: a.n + ' · ' + a.w + '%' }));
+    const allocCards = strat.alloc.map(a => ({
+      name: a.n, color: a.c, wLabel: a.w + '%', apr: this.pct(a.apr),
+      nominal: this.rp(freedom * a.w / 100),
+      monthly: this.rp(freedom * a.w / 100 * (a.apr / 100) / 12),
+      desc: a.d
+    }));
+
+    const dep = Math.max(surplus, 0);
+    const depositRows = strat.alloc.map(a => {
+      const m = dep * a.w / 100;
+      const r = a.apr / 100 / 12;
+      return {
+        name: a.n, color: a.c, pct: a.w + '%',
+        monthly: this.rp(m), yearly: this.rp(m * 12), apr: this.pct(a.apr),
+        proj: this.rp(r > 0 ? m * (Math.pow(1 + r, 12) - 1) / r : m * 12),
+        role: a.role
+      };
+    });
+    const totalProj = strat.alloc.reduce((acc, a) => {
+      const m = dep * a.w / 100, r = a.apr / 100 / 12;
+      return acc + (r > 0 ? m * (Math.pow(1 + r, 12) - 1) / r : m * 12);
+    }, 0);
+
+    const mData = [
+      { name: 'Tokopedia', v: 1284500 }, { name: 'Shopee', v: 962000 }, { name: 'Alfamart', v: 615300 },
+      { name: 'GoFood', v: 548900 }, { name: 'Indomaret', v: 421700 }, { name: 'MRT Jakarta', v: 280000 }
+    ];
+    const mMax = mData[0].v;
+    const merchants = mData.map((m, i) => ({
+      rank: String(i + 1).padStart(2, '0'), name: m.name, amount: this.rp(m.v), w: (m.v / mMax * 100).toFixed(1) + '%'
+    }));
+
+    const trend = [
+      { l: 'Mar', inc: 7776000, exp: 5120000 }, { l: 'Apr', inc: 7776000, exp: 4680000 },
+      { l: 'Mei', inc: 9150000, exp: 6240000 }, { l: 'Jun', inc: 7776000, exp: 4310000 },
+      { l: 'Jul', inc: 8240000, exp: 5460000 }, { l: 'Agu', inc: 7776000, exp: 4964000 }
+    ];
+    const MAXV = 10000000;
+    const X = i => 60 + i * (528 / (trend.length - 1));
+    const Y = v => 190 - (v / MAXV) * 165;
+    const pts = key => trend.map((t, i) => X(i).toFixed(1) + ',' + Y(key === 'net' ? t.inc - t.exp : t[key]).toFixed(1)).join(' ');
+    const netArea = 'M' + X(0).toFixed(1) + ',' + Y(trend[0].inc - trend[0].exp).toFixed(1) + ' ' +
+      trend.map((t, i) => 'L' + X(i).toFixed(1) + ',' + Y(t.inc - t.exp).toFixed(1)).join(' ') +
+      ' L' + X(trend.length - 1).toFixed(1) + ',190 L' + X(0).toFixed(1) + ',190 Z';
+    const gridLines = [0, 2.5, 5, 7.5, 10].map(v => ({
+      y: Y(v * 1000000).toFixed(1), ty: (Y(v * 1000000) + 3).toFixed(1),
+      label: v === 0 ? '0' : v.toString().replace('.', ',') + 'jt'
+    }));
+    const trendDots = trend.map((t, i) => ({ x: X(i).toFixed(1), y: Y(t.inc - t.exp).toFixed(1), label: t.l }));
+
+    const cats = [
+      { name: 'Makan & Kopi', v: 1462000, c: '#6366f1' }, { name: 'Kos & Utilitas', v: 1400000, c: '#a855f7' },
+      { name: 'Belanja', v: 985000, c: '#38bdf8' }, { name: 'Transport', v: 512000, c: '#22c55e' },
+      { name: 'Langganan', v: 341000, c: '#f59e0b' }, { name: 'Lain-lain', v: 264000, c: '#f43f5e' }
+    ];
+    const catTotal = cats.reduce((a, c) => a + c.v, 0);
+    let acc = 0;
+    const donutGradient = cats.map(c => {
+      const from = acc / catTotal * 100, to = (acc + c.v) / catTotal * 100;
+      acc += c.v;
+      return c.c + ' ' + from.toFixed(2) + '% ' + to.toFixed(2) + '%';
+    }).join(', ');
+    const donutLegend = cats.map(c => ({
+      name: c.name, color: c.c, pct: this.pct(c.v / catTotal * 100),
+      onClick: () => this.setState({ tab: 'transactions' })
+    }));
+
+    const recentTx = [
+      { icon: '🛒', name: 'QRIS · Tokopedia', sub: 'QRIS · Belanja', amount: '−' + this.rp(284500), color: '#fda4af', date: '22 Agu' },
+      { icon: '💼', name: 'Payroll PT Nusatek', sub: 'Bank Transfer · Gaji', amount: '+' + this.rp(7776000), color: '#86efac', date: '25 Agu' },
+      { icon: '☕', name: 'Kopi Kenangan Sudirman', sub: 'QRIS · Kopi', amount: '−' + this.rp(22000), color: '#fda4af', date: '21 Agu' },
+      { icon: '🚇', name: 'MRT Jakarta Bundaran HI', sub: 'Debit Card · Transport', amount: '−' + this.rp(14000), color: '#fda4af', date: '21 Agu' },
+      { icon: '🏠', name: 'Transfer Kos Ibu Sari', sub: 'Bank Transfer · Kos', amount: '−' + this.rp(1400000), color: '#fda4af', date: '20 Agu' }
+    ];
+
+    const badgeFor = (a) => a === 'needs'
+      ? { badgeLabel: 'Needs 50%', badgeColor: '#93c5fd', badgeBg: 'rgba(56,189,248,.1)', badgeBorder: 'rgba(56,189,248,.26)' }
+      : { badgeLabel: 'Wants 30%', badgeColor: '#fcd34d', badgeBg: 'rgba(245,158,11,.1)', badgeBorder: 'rgba(245,158,11,.26)' };
+
+    const expItems = s.items.map(it => Object.assign({
+      icon: it.icon, name: it.name, note: it.note || (it.mode === 'freq' ? this.rp(it.unit) + ' × ' + it.freq : 'Tetap bulanan'),
+      amount: this.rp(this.itemMonthly(it)),
+      onEdit: () => this.setState({ modal: Object.assign({}, it) }),
+      onDelete: () => this.setState({ items: s.items.filter(x => x.id !== it.id) })
+    }, badgeFor(it.alloc)));
+
+    const m = s.modal;
+    const modeBtns = [
+      { id: 'freq', label: '🔄 Biaya 1x × Frekuensi' },
+      { id: 'fixed', label: '📌 Total Tetap Bulanan' }
+    ].map(b => ({
+      label: b.label, active: m && m.mode === b.id ? 'true' : 'false',
+      bg: m && m.mode === b.id ? 'linear-gradient(135deg,#6366f1,#7c3aed)' : 'transparent',
+      color: m && m.mode === b.id ? '#fff' : '#94a3b8',
+      onClick: () => this.setModal({ mode: b.id })
+    }));
+    const freqChips = [
+      { l: '20 hr kerja (Kantor)', v: 20 }, { l: '30 hr (Harian)', v: 30 }, { l: '4x (Mingguan)', v: 4 },
+      { l: '8x (2x/minggu)', v: 8 }, { l: '3x / bln', v: 3 }, { l: '1x / bln', v: 1 }
+    ].map(c => {
+      const a = m && this.parseNum(m.freq) === c.v;
+      return {
+        label: c.l, border: a ? 'rgba(99,102,241,.55)' : 'rgba(255,255,255,0.1)',
+        bg: a ? 'rgba(99,102,241,.16)' : 'transparent', color: a ? '#c7d2fe' : '#94a3b8',
+        onClick: () => this.setModal({ freq: c.v })
+      };
+    });
+    const mUnit = m ? this.parseNum(m.unit) : 0;
+    const mFreq = m ? this.parseNum(m.freq) : 0;
+
+    return {
+      isMobile: s.w < 760,
+      mainPadBottom: s.w < 760 ? '96px' : '40px',
+      isDashboard: s.tab === 'dashboard',
+      notDashboard: s.tab !== 'dashboard',
+      activeTabLabel: (nav.find(n => n.id === s.tab) || nav[0]).label,
+      navItems: nav,
+      txCount: '84',
+      rangeLabel: s.range, rangeOpen: s.rangeOpen, ranges,
+      onToggleRange: () => this.setState({ rangeOpen: !s.rangeOpen }),
+      kpis,
+
+      monthlyTargetFmt: this.rp(monthly), surplusFmt: this.rp(surplus),
+      savingsRateFmt: this.pct(savingsRate), salaryFmt: this.rp(s.salary),
+      yearsRangeLabel: yearsRange, fireYear,
+      netAprFmt: this.pct(strat.net), grossAprFmt: this.pct(strat.gross),
+      dragFmt: this.pct(strat.gross - strat.net),
+
+      basisBtns, lifeBtns, stratBtns, fireMetrics, allocSegs, allocCards, depositRows,
+      surplusEquation: this.rp(s.salary) + ' − ' + this.rp(monthly) + ' = ' + this.rp(surplus) + ' / bln',
+      totalPct: '100%', totalMonthly: this.rp(dep), totalYearly: this.rp(dep * 12), totalProj: this.rp(totalProj),
+
+      freedomTargetFmt: this.rp(freedom), assetsFmt: this.rp(s.assets),
+      progressPct: this.pct(freedom > 0 ? s.assets / freedom * 100 : 0),
+      progressW: Math.min(100, freedom > 0 ? s.assets / freedom * 100 : 0).toFixed(2) + '%',
+      assetDraft: s.assetDraft, savedNote: s.savedNote,
+      onAssetChange: (e) => this.setState({ assetDraft: e.target.value, savedNote: '' }),
+      onAssetSave: () => this.setState({ assets: this.parseNum(s.assetDraft), savedNote: '✓ Tersimpan' }),
+
+      accDefi: s.accDefi, accBiaya: s.accBiaya, accAsumsi: s.accAsumsi,
+      defiCaret: s.accDefi ? 'rotate(180deg)' : 'none',
+      biayaCaret: s.accBiaya ? 'rotate(180deg)' : 'none',
+      asumsiCaret: s.accAsumsi ? 'rotate(180deg)' : 'none',
+      onToggleDefi: () => this.setState({ accDefi: !s.accDefi }),
+      onToggleBiaya: () => this.setState({ accBiaya: !s.accBiaya }),
+      onToggleAsumsi: () => this.setState({ accAsumsi: !s.accAsumsi }),
+      defiCards: [
+        { title: 'Discrete Price Bins', body: 'Likuiditas ditempatkan pada bin harga diskret, bukan kurva penuh, sehingga modal bekerja tepat di rentang harga aktif.' },
+        { title: 'Automated Rebalancing AI', body: 'Posisi keluar-rentang dipindahkan otomatis ke bin aktif berdasarkan volatilitas dan volume.' },
+        { title: 'Auto-Compounding Yield', body: 'Fee perdagangan dan insentif dipanen lalu diinvestasikan kembali tanpa intervensi manual.' },
+        { title: 'Mitigasi Impermanent Loss', body: 'Bin lebih lebar dan pasangan berkorelasi menurunkan divergence loss; disarankan review bulanan.' }
+      ],
+      expItems, expTotalFmt: this.rp(expTotal),
+      needsFmt: this.rp(needs), wantsFmt: this.rp(wants),
+      needsPct: this.pct(s.salary > 0 ? needs / s.salary * 100 : 0),
+      wantsPct: this.pct(s.salary > 0 ? wants / s.salary * 100 : 0),
+      rawSavingsPct: this.pct(s.salary > 0 ? (s.salary - expTotal) / s.salary * 100 : 0),
+      salaryDraft: String(s.salary),
+      onSalaryChange: (e) => this.setState({ salary: this.parseNum(e.target.value) }),
+      onAddExpense: () => this.setState({ modal: { id: null, icon: '🧾', name: '', mode: 'freq', unit: 30000, freq: 20, fixed: 0, alloc: 'needs', note: '' } }),
+      onResetExpenses: () => this.setState({ items: Component.defaultItems() }),
+
+      assumptions: [
+        { label: 'Safe Withdrawal Rate', value: '4,0%', color: '#c7d2fe' },
+        { label: 'Inflasi Tahunan', value: '3,5%', color: '#fda4af' },
+        { label: 'Expected Gross Return', value: this.pct(strat.gross), color: '#86efac' },
+        { label: 'Tax & Fee Drag', value: this.pct(strat.gross - strat.net), color: '#fcd34d' },
+        { label: 'Net Real Return', value: this.pct(strat.net - 3.5), color: '#7dd3fc' },
+        { label: 'Kurs USD/IDR', value: 'Rp ' + USD.toLocaleString('id-ID'), color: '#f1f5f9' }
+      ],
+
+      merchants,
+      incPts: pts('inc'), expPts: pts('exp'), netPts: pts('net'), netArea, gridLines, trendDots,
+      donutGradient, donutTotal: this.rp(catTotal), donutLegend, recentTx,
+
+      modalOpen: !!m,
+      modalTitle: m && m.id ? 'Edit Pos Biaya Hidup' : 'Tambah Pos Biaya Hidup',
+      modalIsFreq: !!m && m.mode === 'freq',
+      modalIsFixed: !!m && m.mode === 'fixed',
+      modalUnit: m ? String(m.unit) : '', modalFreq: m ? String(m.freq) : '',
+      modalFixed: m ? String(m.fixed) : '', modalName: m ? m.name : '',
+      modalIcon: m ? m.icon : '', modalNote: m ? m.note : '', modalAlloc: m ? m.alloc : 'needs',
+      modalLiveCalc: 'Total Bulanan Otomatis: ' + this.rp(mUnit * mFreq) + ' / bln (' + this.rp(mUnit) + ' × ' + mFreq + ')',
+      modeBtns, freqChips,
+      onModalUnit: (e) => this.setModal({ unit: e.target.value }),
+      onModalFreq: (e) => this.setModal({ freq: e.target.value }),
+      onModalFixed: (e) => this.setModal({ fixed: e.target.value }),
+      onModalName: (e) => this.setModal({ name: e.target.value }),
+      onModalIcon: (e) => this.setModal({ icon: e.target.value }),
+      onModalNote: (e) => this.setModal({ note: e.target.value }),
+      onModalAlloc: (e) => this.setModal({ alloc: e.target.value }),
+      onCloseModal: () => this.setState({ modal: null }),
+      onSaveModal: () => this.saveModal(),
+      toast: s.toast, toastOpen: !!s.toast,
+      isTransactions: s.tab === 'transactions',
+      isImport: s.tab === 'import',
+      isCategories: s.tab === 'categories',
+      ...this.txVals(),
+      ...this.impVals(),
+      ...this.catVals()
+    };
+  }
+
+  flash(msg) {
+    this.setState({ toast: msg });
+    clearTimeout(this._t);
+    this._t = setTimeout(() => this.setState({ toast: '' }), 2400);
+  }
+
+  cat(id) { return this.state.catList.find(c => c.id === id) || { name: id, color: '#64748b', icon: '📦' }; }
+  fileSize(b) { return b < 1024 ? b + ' B' : b < 1048576 ? (b / 1024).toFixed(1) + ' KB' : (b / 1048576).toFixed(1) + ' MB'; }
+
+  txAll() {
+    if (!this._tx) this._tx = Component.txSeed();
+    return this._tx.filter(t => this.state.txDeleted.indexOf(t.id) === -1);
+  }
+
+  txVals() {
+    const s = this.state;
+    const PM = Component.pmLabels();
+    const q = s.txSearch.trim().toLowerCase();
+    let rows = this.txAll().filter(t => {
+      if (q && (t.description + ' ' + t.merchant).toLowerCase().indexOf(q) === -1) return false;
+      if (s.txType !== 'all' && t.type !== s.txType) return false;
+      if (s.txCat !== 'all' && t.category !== s.txCat) return false;
+      if (s.txPm !== 'all' && t.pm !== s.txPm) return false;
+      if (s.txFrom && t.date < s.txFrom) return false;
+      if (s.txTo && t.date > s.txTo) return false;
+      return true;
+    });
+    const k = s.txSortKey, dir = s.txSortDir === 'asc' ? 1 : -1;
+    rows = rows.slice().sort((a, b) => {
+      let av = a[k], bv = b[k];
+      if (typeof av === 'string') { av = av.toLowerCase(); bv = String(bv).toLowerCase(); }
+      return av > bv ? dir : av < bv ? -dir : 0;
+    });
+    const per = s.txPerPage;
+    const totalPages = Math.max(1, Math.ceil(rows.length / per));
+    const page = Math.min(s.txPage, totalPages - 1);
+    const paged = rows.slice(page * per, (page + 1) * per);
+
+    const activeFilters = [s.txType !== 'all', s.txCat !== 'all', s.txPm !== 'all', !!s.txFrom, !!s.txTo].filter(Boolean).length;
+    const cols = [['date', 'Tanggal'], ['category', 'Kategori'], ['description', 'Deskripsi & Merchant'], ['pm', 'Metode'], ['amount', 'Jumlah']];
+
+    const inc = rows.filter(t => t.type === 'income').reduce((a, t) => a + t.amount, 0);
+    const exp = rows.filter(t => t.type === 'expense').reduce((a, t) => a + t.amount, 0);
+
+    const m = s.txModal;
+    return {
+      txSearch: s.txSearch,
+      onTxSearch: (e) => this.setState({ txSearch: e.target.value, txPage: 0 }),
+      txTypePills: [['all', 'All'], ['income', 'Income'], ['expense', 'Expense']].map(([v, l]) => {
+        const a = s.txType === v;
+        return { label: l, bg: a ? 'rgba(99,102,241,.18)' : 'rgba(255,255,255,0.03)', border: a ? 'rgba(99,102,241,.5)' : 'rgba(255,255,255,0.08)', color: a ? '#c7d2fe' : '#94a3b8', onClick: () => this.setState({ txType: v, txPage: 0 }) };
+      }),
+      txCat: s.txCat, txPm: s.txPm, txFrom: s.txFrom, txTo: s.txTo,
+      onTxCat: (e) => this.setState({ txCat: e.target.value, txPage: 0 }),
+      onTxPm: (e) => this.setState({ txPm: e.target.value, txPage: 0 }),
+      onTxFrom: (e) => this.setState({ txFrom: e.target.value, txPage: 0 }),
+      onTxTo: (e) => this.setState({ txTo: e.target.value, txPage: 0 }),
+      catOptions: s.catList.map(c => ({ id: c.id, label: c.icon + '  ' + c.name })),
+      pmOptions: Object.keys(PM).map(k2 => ({ id: k2, label: PM[k2] })),
+      txActiveFilters: activeFilters ? String(activeFilters) + ' filter aktif' : 'Tanpa filter',
+      hasFilters: activeFilters > 0,
+      onClearFilters: () => this.setState({ txType: 'all', txCat: 'all', txPm: 'all', txFrom: '', txTo: '', txPage: 0 }),
+      txCols: cols.map(([key, label]) => ({
+        label, arrow: s.txSortKey === key ? (s.txSortDir === 'asc' ? '▲' : '▼') : '⬍',
+        arrowOpacity: s.txSortKey === key ? '1' : '0.3',
+        align: key === 'amount' ? 'right' : 'left',
+        onClick: () => this.setState({ txSortKey: key, txSortDir: s.txSortKey === key && s.txSortDir === 'desc' ? 'asc' : 'desc' })
+      })),
+      txRows: paged.map(t => {
+        const c = this.cat(t.category);
+        const sel = s.txSel.indexOf(t.id) !== -1;
+        return {
+          id: t.id, date: t.date, desc: t.description, merchant: t.merchant, source: t.source,
+          catName: c.name, catIcon: c.icon, catColor: c.color,
+          catBg: c.color + '1f', pm: PM[t.pm] || t.pm,
+          amount: (t.type === 'income' ? '+' : '−') + this.rp(t.amount),
+          amountColor: t.type === 'income' ? '#86efac' : '#fda4af',
+          typeLabel: t.type === 'income' ? 'INCOME' : 'EXPENSE',
+          typeBg: t.type === 'income' ? 'rgba(34,197,94,.14)' : 'rgba(244,63,94,.14)',
+          typeColor: t.type === 'income' ? '#86efac' : '#fda4af',
+          checked: sel, rowBg: sel ? 'rgba(99,102,241,.07)' : 'transparent',
+          onToggle: () => this.setState({ txSel: sel ? s.txSel.filter(x => x !== t.id) : s.txSel.concat([t.id]) }),
+          onEdit: () => this.setState({ txModal: Object.assign({}, t, { notes: '' }) }),
+          onDelete: () => { this.setState({ txDeleted: s.txDeleted.concat([t.id]), txSel: s.txSel.filter(x => x !== t.id) }); this.flash('Transaksi dihapus'); }
+        };
+      }),
+      txAllChecked: paged.length > 0 && paged.every(t => s.txSel.indexOf(t.id) !== -1),
+      onTxSelectAll: (e) => this.setState({ txSel: e.target.checked ? paged.map(t => t.id) : [] }),
+      txSelCount: String(s.txSel.length),
+      txHasSel: s.txSel.length > 0,
+      onBulkDelete: () => { this.setState({ txDeleted: s.txDeleted.concat(s.txSel), txSel: [] }); this.flash(s.txSel.length + ' transaksi dihapus'); },
+      onExport: () => this.flash('Export CSV disiapkan (' + rows.length + ' baris)'),
+      txSummary: rows.length + ' transaksi · Masuk ' + this.rp(inc) + ' · Keluar ' + this.rp(exp),
+      txPageLabel: (page + 1) + ' / ' + totalPages,
+      onTxPrev: () => this.setState({ txPage: Math.max(0, page - 1) }),
+      onTxNext: () => this.setState({ txPage: Math.min(totalPages - 1, page + 1) }),
+      perPageBtns: [20, 50, 100].map(n => {
+        const a = per === n;
+        return { label: String(n), bg: a ? 'rgba(99,102,241,.18)' : 'transparent', color: a ? '#c7d2fe' : '#64748b', border: a ? 'rgba(99,102,241,.45)' : 'rgba(255,255,255,0.08)', onClick: () => this.setState({ txPerPage: n, txPage: 0 }) };
+      }),
+      txEmpty: paged.length === 0,
+      onAddTx: () => this.setState({ txModal: { id: null, date: '2026-08-26', type: 'expense', amount: '', category: 'food', pm: 'qris', description: '', merchant: '', notes: '' } }),
+
+      txModalOpen: !!m,
+      txModalTitle: m && m.id ? 'Edit Transaksi' : 'Tambah Transaksi',
+      txmDate: m ? m.date : '', txmAmount: m ? String(m.amount) : '',
+      txmCategory: m ? m.category : 'food', txmPm: m ? m.pm : 'qris',
+      txmDesc: m ? m.description : '', txmNotes: m ? m.notes : '',
+      txmTypeBtns: [['expense', 'Pengeluaran'], ['income', 'Pemasukan']].map(([v, l]) => ({
+        label: l, active: m && m.type === v ? 'true' : 'false',
+        bg: m && m.type === v ? (v === 'income' ? 'linear-gradient(135deg,#16a34a,#22c55e)' : 'linear-gradient(135deg,#e11d48,#f43f5e)') : 'transparent',
+        color: m && m.type === v ? '#fff' : '#94a3b8',
+        onClick: () => this.setTxModal({ type: v })
+      })),
+      onTxmDate: (e) => this.setTxModal({ date: e.target.value }),
+      onTxmAmount: (e) => this.setTxModal({ amount: e.target.value }),
+      onTxmCategory: (e) => this.setTxModal({ category: e.target.value }),
+      onTxmPm: (e) => this.setTxModal({ pm: e.target.value }),
+      onTxmDesc: (e) => this.setTxModal({ description: e.target.value }),
+      onTxmNotes: (e) => this.setTxModal({ notes: e.target.value }),
+      onTxmClose: () => this.setState({ txModal: null }),
+      onTxmSave: () => this.saveTx()
+    };
+  }
+
+  setTxModal(patch) { this.setState(st => ({ txModal: Object.assign({}, st.txModal, patch) })); }
+
+  saveTx() {
+    const m = this.state.txModal;
+    if (!m) return;
+    if (!this._tx) this._tx = Component.txSeed();
+    const clean = {
+      id: m.id || Date.now(), date: m.date, type: m.type,
+      amount: this.parseNum(m.amount), category: m.category, pm: m.pm,
+      description: (m.description || '').trim() || 'Transaksi manual',
+      merchant: (m.description || '').trim().split(' ').slice(0, 2).join(' ') || '—',
+      source: 'manual'
+    };
+    this._tx = m.id ? this._tx.map(t => (t.id === m.id ? clean : t)) : [clean].concat(this._tx);
+    this.setState({ txModal: null });
+    this.flash(m.id ? 'Transaksi diperbarui' : 'Transaksi ditambahkan');
+  }
+
+  impVals() {
+    const s = this.state;
+    const files = Component.impSeed().filter(f => s.impRemoved.indexOf(f.id) === -1);
+    const ok = files.filter(f => f.status === 'success');
+    const rows = s.impRows || Component.stagingSeed();
+    const totalTx = ok.reduce((a, f) => a + f.count, 0);
+    const statusMeta = { success: { color: '#86efac', bg: 'rgba(34,197,94,.08)', border: 'rgba(34,197,94,.25)' }, parsing: { color: '#fcd34d', bg: 'rgba(245,158,11,.08)', border: 'rgba(245,158,11,.25)' }, error: { color: '#fda4af', bg: 'rgba(244,63,94,.08)', border: 'rgba(244,63,94,.28)' } };
+    return {
+      impDrag: s.impDrag,
+      impZoneBorder: s.impDrag ? '#6366f1' : 'rgba(255,255,255,0.15)',
+      impZoneBg: s.impDrag ? 'rgba(99,102,241,.08)' : 'rgba(255,255,255,0.02)',
+      onImpDragOver: (e) => { e.preventDefault(); if (!s.impDrag) this.setState({ impDrag: true }); },
+      onImpDragLeave: () => this.setState({ impDrag: false }),
+      onImpDrop: (e) => { e.preventDefault(); this.setState({ impDrag: false }); this.flash('Prototipe: parsing PDF dinonaktifkan'); },
+      onImpPick: () => this.flash('Prototipe: pemilih berkas dinonaktifkan'),
+      impFiles: files.map(f => {
+        const meta = statusMeta[f.status];
+        return {
+          name: f.name, size: this.fileSize(f.size),
+          status: f.status === 'success' ? '✓ ' + f.count + ' transaksi' : f.status === 'parsing' ? '⏳ Parsing…' : '⚠ ' + f.error,
+          color: meta.color, bg: meta.bg, border: meta.border,
+          onRemove: () => this.setState({ impRemoved: s.impRemoved.concat([f.id]) })
+        };
+      }),
+      impFileCount: files.length + ' berkas · ' + totalTx + ' transaksi ditemukan',
+      impHasFiles: files.length > 0,
+      onImpClear: () => { this.setState({ impRemoved: Component.impSeed().map(f => f.id) }); this.flash('Semua berkas dibersihkan'); },
+      impRawOpen: s.impRawOpen,
+      impRawCaret: s.impRawOpen ? 'rotate(180deg)' : 'none',
+      onImpRawToggle: () => this.setState({ impRawOpen: !s.impRawOpen }),
+      impStageRows: rows.map((r, i) => {
+        const c = this.cat(r.category);
+        const low = r.conf < 0.5;
+        return {
+          date: r.date, raw: r.raw, merchant: r.merchant,
+          amount: (r.type === 'income' ? '+' : '−') + this.rp(r.amount),
+          amountColor: r.type === 'income' ? '#86efac' : '#fda4af',
+          category: r.category, catIcon: c.icon,
+          conf: Math.round(r.conf * 100) + '%',
+          confColor: low ? '#fcd34d' : '#86efac',
+          confBg: low ? 'rgba(245,158,11,.12)' : 'rgba(34,197,94,.1)',
+          confIcon: low ? '⚠' : '✓',
+          rowBg: low ? 'rgba(245,158,11,.05)' : 'transparent',
+          tags: r.tags.map(t => ({ label: t })),
+          onCat: (e) => {
+            const next = rows.map((x, xi) => (xi === i ? Object.assign({}, x, { category: e.target.value }) : x));
+            this.setState({ impRows: next });
+          },
+          onDesc: (e) => {
+            const next = rows.map((x, xi) => (xi === i ? Object.assign({}, x, { merchant: e.target.value }) : x));
+            this.setState({ impRows: next });
+          }
+        };
+      }),
+      impLowConf: String(rows.filter(r => r.conf < 0.5).length),
+      impRowCount: String(rows.length),
+      impIncome: this.rp(rows.filter(r => r.type === 'income').reduce((a, r) => a + r.amount, 0)),
+      impExpense: this.rp(rows.filter(r => r.type === 'expense').reduce((a, r) => a + r.amount, 0)),
+      impSaving: s.impSaving,
+      impCommitLabel: s.impSaving ? 'Menyimpan…' : 'Simpan ke Database (' + rows.length + ' Transaksi)',
+      onImpCommit: () => {
+        this.setState({ impSaving: true });
+        setTimeout(() => { this.setState({ impSaving: false }); this.flash('✓ ' + rows.length + ' transaksi tersimpan'); }, 900);
+      }
+    };
+  }
+
+  catVals() {
+    const s = this.state;
+    const txs = this.txAll();
+    const build = (type) => s.catList.filter(c => c.type === type).map(c => {
+      const mine = txs.filter(t => t.category === c.id);
+      return {
+        id: c.id, name: c.name, icon: c.icon, color: c.color, bg: c.color + '1c',
+        count: mine.length + ' tx',
+        total: this.rp(mine.reduce((a, t) => a + t.amount, 0)),
+        onEdit: () => this.setState({ catModal: Object.assign({}, c) })
+      };
+    });
+    const m = s.catModal;
+    const palette = ['#6366f1', '#a855f7', '#38bdf8', '#22c55e', '#f59e0b', '#f43f5e', '#14b8a6', '#ec4899'];
+    return {
+      expCats: build('expense'), incCats: build('income'),
+      expCatCount: s.catList.filter(c => c.type === 'expense').length + ' kategori',
+      incCatCount: s.catList.filter(c => c.type === 'income').length + ' kategori',
+      onAddCat: () => this.setState({ catModal: { id: null, name: '', type: 'expense', color: '#6366f1', icon: '📦' } }),
+      catModalOpen: !!m,
+      catModalTitle: m && m.id ? 'Edit Kategori' : 'Tambah Kategori',
+      cmName: m ? m.name : '', cmType: m ? m.type : 'expense', cmIcon: m ? m.icon : '📦',
+      cmPreviewColor: m ? m.color : '#6366f1',
+      cmPreviewBg: (m ? m.color : '#6366f1') + '1c',
+      cmSwatches: palette.map(p => ({
+        color: p, ring: m && m.color === p ? '0 0 0 3px rgba(255,255,255,.22)' : 'none',
+        onClick: () => this.setCatModal({ color: p })
+      })),
+      cmEmojis: ['📦', '🍔', '🚗', '⚡', '🛍️', '💊', '📱', '🧺', '🏠', '✈️', '💼', '💰'].map(e => ({
+        icon: e, border: m && m.icon === e ? 'rgba(99,102,241,.6)' : 'rgba(255,255,255,0.08)',
+        bg: m && m.icon === e ? 'rgba(99,102,241,.16)' : 'transparent',
+        onClick: () => this.setCatModal({ icon: e })
+      })),
+      onCmName: (e) => this.setCatModal({ name: e.target.value }),
+      onCmType: (e) => this.setCatModal({ type: e.target.value }),
+      onCmClose: () => this.setState({ catModal: null }),
+      onCmSave: () => this.saveCat()
+    };
+  }
+
+  setCatModal(patch) { this.setState(st => ({ catModal: Object.assign({}, st.catModal, patch) })); }
+
+  saveCat() {
+    const m = this.state.catModal;
+    if (!m) return;
+    const clean = {
+      id: m.id || 'c' + Date.now(), name: (m.name || '').trim() || 'Kategori Baru',
+      type: m.type, color: m.color, icon: m.icon
+    };
+    this.setState(st => ({
+      catModal: null,
+      catList: m.id ? st.catList.map(c => (c.id === m.id ? clean : c)) : st.catList.concat([clean])
+    }));
+    this.flash(m.id ? 'Kategori diperbarui' : 'Kategori ditambahkan');
+  }
+
+  setModal(patch) {
+    this.setState(st => ({ modal: Object.assign({}, st.modal, patch) }));
+  }
+
+  saveModal() {
+    const m = this.state.modal;
+    if (!m) return;
+    const clean = {
+      id: m.id || Date.now(),
+      icon: m.icon || '🧾',
+      name: (m.name || '').trim() || 'Pos Biaya Baru',
+      mode: m.mode,
+      unit: this.parseNum(m.unit),
+      freq: this.parseNum(m.freq),
+      fixed: this.parseNum(m.fixed),
+      alloc: m.alloc,
+      note: m.note
+    };
+    this.setState(st => ({
+      modal: null,
+      items: m.id ? st.items.map(x => (x.id === m.id ? clean : x)) : st.items.concat([clean])
+    }));
+  }
+}
+
+</script>
+</body>
+</html>

@@ -1394,23 +1394,62 @@ function ToastContainer({ toasts }) {
 }
 
 // Stat Card
-function StatCard({ label, value, sub, color = "#22c55e", icon }) {
+function StatCard({ label, value, sub, color = "#22c55e", icon, sparkPoints }) {
+  const defaultSparks = {
+    "#22c55e": "2,16 12,14 24,10 36,12 48,6 60,3",
+    "#ef4444": "2,4 12,8 24,14 36,9 48,16 60,18",
+    "#6366f1": "2,15 12,11 24,13 36,7 48,9 60,2",
+    "#f59e0b": "2,12 12,10 24,14 36,8 48,11 60,9",
+  };
+  const pts = sparkPoints || defaultSparks[color] || "2,14 16,11 30,13 44,7 60,4";
+
   return (
     <div style={{
-      background: "rgba(255,255,255,0.04)", border: "1px solid rgba(255,255,255,0.08)",
-      borderRadius: 16, padding: "20px 24px", display: "flex", flexDirection: "column", gap: 8,
-      backdropFilter: "blur(8px)", minWidth: 0,
+      position: "relative",
+      overflow: "hidden",
+      padding: "18px 20px",
+      borderRadius: 16,
+      background: "linear-gradient(180deg, rgba(255,255,255,0.045), rgba(255,255,255,0.015))",
+      border: "1px solid rgba(255,255,255,0.08)",
+      transition: "all .2s ease",
+      display: "flex",
+      flexDirection: "column",
+      gap: 6,
+      backdropFilter: "blur(12px)",
+      minWidth: 0,
     }}>
-      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-        <span style={{ fontSize: 13, color: "#94a3b8", fontWeight: 500, letterSpacing: "0.05em", textTransform: "uppercase" }}>{label}</span>
-        {icon && <span style={{ fontSize: 20 }}>{icon}</span>}
-      </div>
       <div style={{
-        fontSize: "clamp(19px, 4.6vw, 28px)",
+        position: "absolute", top: 0, left: 0, right: 0, height: 1,
+        background: `linear-gradient(90deg, transparent, ${color}, transparent)`,
+        opacity: 0.7,
+      }} />
+
+      <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+        {icon && (
+          <span style={{
+            width: 24, height: 24, borderRadius: 7,
+            display: "flex", alignItems: "center", justifyContent: "center",
+            fontSize: 12, background: `${color}18`, color, border: `1px solid ${color}33`,
+          }}>
+            {icon}
+          </span>
+        )}
+        <span style={{
+          fontSize: 11.5, fontWeight: 600, letterSpacing: "0.08em",
+          textTransform: "uppercase", color: "#94a3b8",
+        }}>
+          {label}
+        </span>
+      </div>
+
+      <div style={{
+        marginTop: 6,
+        fontSize: "clamp(20px, 4.4vw, 26px)",
         fontWeight: 700,
         color,
+        fontFamily: "'JetBrains Mono', monospace",
         fontVariantNumeric: "tabular-nums",
-        letterSpacing: "-0.02em",
+        letterSpacing: "-0.03em",
         lineHeight: 1.15,
         overflowWrap: "anywhere",
         wordBreak: "break-word",
@@ -1418,7 +1457,17 @@ function StatCard({ label, value, sub, color = "#22c55e", icon }) {
       }}>
         {value}
       </div>
-      {sub && <div style={{ fontSize: 12, color: "#64748b", overflowWrap: "anywhere" }}>{sub}</div>}
+
+      <div style={{ marginTop: 4, display: "flex", alignItems: "center", justifyContent: "space-between", gap: 10 }}>
+        {sub && (
+          <span style={{ fontSize: 12, color: "#94a3b8", fontWeight: 500, overflowWrap: "anywhere" }}>
+            {sub}
+          </span>
+        )}
+        <svg width="60" height="20" viewBox="0 0 62 20" aria-hidden="true" style={{ overflow: "visible", flexShrink: 0, marginLeft: "auto" }}>
+          <polyline points={pts} fill="none" stroke={color} strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" opacity="0.85" />
+        </svg>
+      </div>
     </div>
   );
 }
@@ -2199,498 +2248,585 @@ function DashboardPage({
         </div>
       </div>
 
-      {/* Financial Freedom card — Progressive Disclosure */}
-      <div style={{ background: "rgba(99,102,241,0.08)", border: "1px solid rgba(99,102,241,0.24)", borderRadius: 16, padding: 22 }}>
-        {/* Card Header */}
-        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", marginBottom: 16, flexWrap: "wrap", gap: 10 }}>
-          <div>
-            <h3 style={{ margin: 0, fontSize: 17, color: "#e0e7ff", fontWeight: 700, display: "flex", alignItems: "center", gap: 8 }}>
-              🎯 Target Bebas Finansial & FIRE
-            </h3>
-            <div style={{ marginTop: 4, fontSize: 12, color: "#94a3b8" }}>
-              {calculationMode === "baseline"
-                ? `Biaya Hidup Target: ${formatIDR(freedom.avgMonthlyExpense)}/bln · Surplus Menabung: ${formatIDR(freedom.effectiveMonthlySavings)}/bln (${((freedom.effectiveMonthlySavings / (freedom.baselineMonthlyIncome || 7776000)) * 100).toFixed(1)}% dari Gaji ${formatIDR(freedom.baselineMonthlyIncome || 7776000)})`
-                : `Berdasarkan Realisasi Historis (${formatIDR(freedom.avgMonthlyExpense)}/bln) · Surplus Kas: ${formatIDR(freedom.effectiveMonthlySavings)}/bln`}
+      {/* Financial Freedom & FIRE Engine Hero Card */}
+      <section aria-labelledby="fire-title" style={{
+        marginTop: 16, borderRadius: 22,
+        background: "linear-gradient(180deg, rgba(99,102,241,.07), rgba(11,15,25,.9) 45%), #0b0f19",
+        border: "1px solid rgba(99,102,241,.22)",
+        boxShadow: "0 30px 80px -40px rgba(99,102,241,.5)",
+        overflow: "hidden"
+      }}>
+        <div style={{ padding: "clamp(18px, 2.4vw, 28px)" }}>
+          {/* Card Header */}
+          <div style={{ display: "flex", alignItems: "flex-start", gap: 18, flexWrap: "wrap", justifyContent: "space-between" }}>
+            <div style={{ flex: "1 1 420px", minWidth: 280 }}>
+              <h2 id="fire-title" style={{ margin: 0, fontSize: "clamp(19px, 2.2vw, 24px)", fontWeight: 700, letterSpacing: "-0.025em", display: "flex", alignItems: "center", gap: 9 }}>
+                <span aria-hidden="true">🎯</span>
+                <span>Target Bebas Finansial &amp; FIRE</span>
+              </h2>
+              <p style={{ margin: "9px 0 0", fontSize: 13.5, color: "#94a3b8", lineHeight: 1.6 }}>
+                Biaya Hidup Target (<b style={{ color: "#e2e8f0", fontFamily: "'JetBrains Mono', monospace", fontWeight: 600 }}>{formatIDR(freedom.avgMonthlyExpense)}</b>) · Surplus Menabung: <b style={{ color: "#86efac", fontFamily: "'JetBrains Mono', monospace", fontWeight: 600 }}>{formatIDR(freedom.effectiveMonthlySavings)}/bln</b> ({((freedom.effectiveMonthlySavings / (freedom.baselineMonthlyIncome || 7776000)) * 100).toFixed(1)}% dari Gaji <span style={{ fontFamily: "'JetBrains Mono', monospace" }}>{formatIDR(freedom.baselineMonthlyIncome || 7776000)}</span>)
+              </p>
             </div>
-          </div>
-          <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
-            <span style={{
-              padding: "5px 12px", borderRadius: 99, fontSize: 11.5, fontWeight: 700,
-              background: "rgba(34,197,94,0.15)", color: "#86efac", border: "1px solid rgba(34,197,94,0.3)",
-            }}>
-              ⏱️ Proyeksi FIRE: ~{freedom.projectedYearsToFire || 10.4} Tahun ({freedom.projectedFireYear || 2036})
-            </span>
-            <span style={{
-              padding: "5px 12px", borderRadius: 99, fontSize: 11.5, fontWeight: 700,
-              background: "rgba(168,85,247,0.15)", color: "#d8b4fe", border: "1px solid rgba(168,85,247,0.3)",
-            }}>
-              ⚡ Net Compound: {formatPercent(freedom.netReturn, 1)} p.a.
-            </span>
-          </div>
-        </div>
-
-        {/* Row 1: Calculation Mode & Lifestyle Strategy Multipliers */}
-        <div style={{ display: "flex", gap: 10, flexWrap: "wrap", alignItems: "center", marginBottom: 12, padding: "10px 14px", background: "rgba(255,255,255,0.03)", borderRadius: 12, border: "1px solid rgba(255,255,255,0.06)" }}>
-          <div style={{ display: "flex", alignItems: "center", gap: 6, fontSize: 12, color: "#cbd5e1", fontWeight: 600, flexWrap: "wrap" }}>
-            <span style={{ color: "#94a3b8" }}>Basis Biaya:</span>
-            <button
-              onClick={() => setCalculationMode?.("baseline")}
-              title="Gunakan standar anggaran biaya hidup pokok (Rp 3.017.000) untuk target FIRE"
-              style={{
-                background: (calculationMode || "baseline") === "baseline" ? "rgba(99,102,241,0.35)" : "rgba(255,255,255,0.05)",
-                color: (calculationMode || "baseline") === "baseline" ? "#e0e7ff" : "#94a3b8",
-                border: `1px solid ${(calculationMode || "baseline") === "baseline" ? "rgba(99,102,241,0.6)" : "transparent"}`,
-                borderRadius: 6, padding: "4px 10px", fontSize: 11, fontWeight: 600, cursor: "pointer",
-              }}
-            >
-              🎯 Standar Budget ({formatIDR(currentBudget.monthlyLivingExpense)}/bln)
-            </button>
-            <button
-              onClick={() => setCalculationMode?.("historical")}
-              title="Gunakan rata-rata pengeluaran aktual dari seluruh riwayat mutasi/transaksi bank"
-              style={{
-                background: calculationMode === "historical" ? "rgba(99,102,241,0.35)" : "rgba(255,255,255,0.05)",
-                color: calculationMode === "historical" ? "#e0e7ff" : "#94a3b8",
-                border: `1px solid ${calculationMode === "historical" ? "rgba(99,102,241,0.6)" : "transparent"}`,
-                borderRadius: 6, padding: "4px 10px", fontSize: 11, fontWeight: 600, cursor: "pointer",
-              }}
-            >
-              📊 Rata-Rata Mutasi ({formatIDR(freedom.historicalAvgMonthlyExpense)}/bln)
-            </button>
-          </div>
-
-          <div style={{ height: 16, width: 1, background: "rgba(255,255,255,0.1)" }} />
-
-          <div style={{ display: "flex", alignItems: "center", gap: 6, fontSize: 12, color: "#cbd5e1", fontWeight: 600, flexWrap: "wrap" }}>
-            <span style={{ color: "#94a3b8" }}>Gaya Hidup FIRE:</span>
-            {[
-              { id: "lean", label: "🪶 Lean (75%)" },
-              { id: "standard", label: "🎯 Standard (100%)" },
-              { id: "fat", label: "💎 Fat (150%)" },
-              { id: "barista", label: "☕ Barista (50%)" },
-            ].map(s => (
-              <button
-                key={s.id}
-                onClick={() => setFireStrategy?.(s.id)}
-                style={{
-                  background: (fireStrategy || "standard") === s.id ? "rgba(168,85,247,0.3)" : "rgba(255,255,255,0.05)",
-                  color: (fireStrategy || "standard") === s.id ? "#f3e8ff" : "#94a3b8",
-                  border: `1px solid ${(fireStrategy || "standard") === s.id ? "rgba(168,85,247,0.5)" : "transparent"}`,
-                  borderRadius: 6, padding: "4px 9px", fontSize: 11, fontWeight: 600, cursor: "pointer",
-                }}
-              >
-                {s.label}
-              </button>
-            ))}
-          </div>
-        </div>
-
-        {/* Row 2: Asset Allocation & Yield Engine Preset Selector */}
-        <div style={{ marginBottom: 16, padding: "12px 14px", background: "rgba(255,255,255,0.03)", borderRadius: 12, border: "1px solid rgba(255,255,255,0.06)" }}>
-          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 8, flexWrap: "wrap", gap: 6 }}>
-            <div style={{ fontSize: 12, color: "#cbd5e1", fontWeight: 700, display: "flex", alignItems: "center", gap: 6 }}>
-              <span>⚙️ Strategi Portofolio & Mesin Yield:</span>
-              <span style={{ fontSize: 11, color: "#94a3b8", fontWeight: 400 }}>(US/Indo Stocks, SBN, Krystal DLMM Vaults)</span>
-            </div>
-            <div style={{ fontSize: 11, color: freedom.portfolioDetails?.riskColor || "#a855f7", fontWeight: 700 }}>
-              Profil Risiko: {freedom.portfolioDetails?.riskLevel || "Moderate"}
-            </div>
-          </div>
-          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(210px, 1fr))", gap: 8 }}>
-            {Object.values(PORTFOLIO_PROFILES).map((p) => {
-              const active = (portfolioProfile || "hybrid_defi") === p.id;
-              return (
-                <div
-                  key={p.id}
-                  onClick={() => setPortfolioProfile?.(p.id)}
-                  style={{
-                    padding: "9px 12px", borderRadius: 9, cursor: "pointer",
-                    background: active ? "rgba(99,102,241,0.22)" : "rgba(255,255,255,0.02)",
-                    border: `1px solid ${active ? "rgba(124,156,255,0.6)" : "rgba(255,255,255,0.06)"}`,
-                    transition: "all 0.15s ease",
-                  }}
-                >
-                  <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-                    <span style={{ fontSize: 12.5, fontWeight: 700, color: active ? "#e0e7ff" : "#cbd5e1" }}>{p.name}</span>
-                    <span style={{ fontSize: 11, fontWeight: 700, color: "#86efac" }}>{formatPercent(p.netReturn, 1)}</span>
-                  </div>
-                  <div style={{ fontSize: 11, color: "#94a3b8", marginTop: 2, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
-                    {p.tagline}
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-        </div>
-
-        {/* Hero Grid */}
-        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(200px, 1fr))", gap: 14, marginBottom: 16, padding: "16px 0", borderBottom: "1px solid rgba(255,255,255,0.06)" }}>
-          <div>
-            <div style={{ fontSize: 12, color: "#94a3b8", marginBottom: 4 }}>Freedom Target (4% Rule + Inflasi)</div>
-            <div style={{ fontSize: "clamp(20px, 3.5vw, 26px)", fontWeight: 800, color: "#a5b4fc", letterSpacing: "-0.02em" }}>
-              {formatIDR(freedom.inflationAdjustedTarget)}
-            </div>
-            <div style={{ fontSize: 11.5, color: "#64748b", marginTop: 2 }}>
-              USD: {freedom.marketDataStatus === "ok" ? formatUSD(freedom.targetInUsd) : `$${Math.round((freedom.inflationAdjustedTarget || 0) / 17650).toLocaleString()}`} · Base: {formatIDR(freedom.baseFreedomTarget)}
-            </div>
-          </div>
-          <div>
-            <div style={{ fontSize: 12, color: "#94a3b8", marginBottom: 4 }}>Biaya Hidup Bulanan Target</div>
-            <div style={{ fontSize: 20, fontWeight: 700, color: "#e2e8f0" }}>{formatIDR(freedom.avgMonthlyExpense)} / bln</div>
-            <div style={{ fontSize: 11.5, color: "#64748b", marginTop: 2 }}>Tahunan: {formatIDR(freedom.annualExpense)} / thn (×{freedom.strategyMultiplier})</div>
-          </div>
-          <div>
-            <div style={{ fontSize: 12, color: "#94a3b8", marginBottom: 4 }}>Passive Income & Yield Portofolio</div>
-            <div style={{ fontSize: 18, fontWeight: 700, color: "#22c55e", display: "flex", alignItems: "center", gap: 6 }}>
-              {formatIDR(freedom.totalMonthlyPortfolioYield || freedom.monthlyPassiveIncome)} / bln
-            </div>
-            <div style={{ fontSize: 11.5, color: "#64748b", marginTop: 2 }}>100% Meng-cover Biaya Hidup FIRE</div>
-          </div>
-          <div>
-            <div style={{ fontSize: 12, color: "#94a3b8", marginBottom: 4 }}>Waktu Tempuh & Dana Darurat</div>
-            <div style={{ fontSize: 18, fontWeight: 700, color: "#e0e7ff" }}>
-              ~{freedom.projectedYearsToFire || 10.4} Thn <span style={{ fontSize: 12, color: "#94a3b8", fontWeight: 500 }}>({freedom.projectedFireYear || 2036})</span>
-            </div>
-            <div style={{ fontSize: 11.5, color: freedom.emergencyBufferCovered ? "#22c55e" : "#f59e0b", marginTop: 2 }}>
-              🛡️ Buffer 6 Bln: {formatIDR(freedom.emergencyBuffer)} ({freedom.emergencyBufferCovered ? "Terpenuhi" : `${freedom.emergencyBufferProgress.toFixed(0)}%`})
-            </div>
-          </div>
-        </div>
-
-        {/* Visual Asset Allocation & Target Distribution Breakdown */}
-        <div style={{ marginBottom: 16, padding: "14px 16px", background: "rgba(255,255,255,0.02)", borderRadius: 12, border: "1px solid rgba(255,255,255,0.05)" }}>
-          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 10, flexWrap: "wrap", gap: 6 }}>
-            <div style={{ fontSize: 13, fontWeight: 700, color: "#e2e8f0", display: "flex", alignItems: "center", gap: 8 }}>
-              <span>📦 Breakdown Alokasi Portofolio:</span>
-              <span style={{ fontSize: 12, color: "#a5b4fc", fontWeight: 600 }}>{freedom.portfolioDetails?.name}</span>
-            </div>
-            <div style={{ fontSize: 11.5, color: "#94a3b8" }}>
-              Estimasi Yield Arus Kas: <strong style={{ color: "#86efac" }}>{formatIDR(freedom.totalMonthlyPortfolioYield)}/bln</strong>
-            </div>
-          </div>
-
-          {/* Multi-segment Allocation Bar */}
-          <div style={{ height: 10, borderRadius: 99, overflow: "hidden", display: "flex", background: "rgba(255,255,255,0.06)", marginBottom: 12 }}>
-            {freedom.assetAllocation?.map((asset, i) => (
-              <div
-                key={i}
-                title={`${asset.name}: ${(asset.weight * 100).toFixed(0)}%`}
-                style={{
-                  height: "100%",
-                  width: `${asset.weight * 100}%`,
-                  background: asset.color || "#6366f1",
-                  transition: "width 0.3s ease",
-                }}
-              />
-            ))}
-          </div>
-
-          {/* Asset Allocation Grid Cards */}
-          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))", gap: 10 }}>
-            {freedom.assetAllocation?.map((asset, idx) => (
-              <div
-                key={idx}
-                style={{
-                  padding: "10px 12px", background: "rgba(255,255,255,0.03)", borderRadius: 8,
-                  border: `1px solid ${asset.color ? `${asset.color}33` : "rgba(255,255,255,0.06)"}`,
-                }}
-              >
-                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 4 }}>
-                  <span style={{ fontSize: 12, fontWeight: 700, color: "#f1f5f9" }}>{asset.icon} {asset.name}</span>
-                  <span style={{ fontSize: 11, fontWeight: 700, padding: "2px 6px", borderRadius: 4, background: "rgba(255,255,255,0.06)", color: asset.color }}>
-                    {(asset.weight * 100).toFixed(0)}%
-                  </span>
-                </div>
-                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", marginTop: 4 }}>
-                  <span style={{ fontSize: 13, fontWeight: 700, color: "#e2e8f0" }}>{formatIDR(asset.nominalAmount)}</span>
-                  <span style={{ fontSize: 11, color: "#86efac", fontWeight: 600 }}>{formatPercent(asset.returnRate, 1)} p.a.</span>
-                </div>
-                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginTop: 4, fontSize: 11, color: "#94a3b8" }}>
-                  <span>Estimasi Arus Kas:</span>
-                  <span style={{ color: "#86efac", fontWeight: 600 }}>+{formatIDR(asset.monthlyYield)}/bln</span>
-                </div>
-                <div style={{ fontSize: 10.5, color: "#64748b", marginTop: 4, fontStyle: "italic" }}>
-                  {asset.note}
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-
-        {/* Tabel Rencana Setoran Menabung / Investasi Bulanan */}
-        <div style={{ marginBottom: 16, padding: "14px 16px", background: "rgba(255,255,255,0.02)", borderRadius: 12, border: "1px solid rgba(255,255,255,0.06)", overflowX: "auto" }}>
-          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 12, flexWrap: "wrap", gap: 6 }}>
-            <div>
-              <div style={{ fontSize: 13.5, fontWeight: 700, color: "#e2e8f0", display: "flex", alignItems: "center", gap: 8 }}>
-                <span>💰 Rencana Setoran Menabung & Investasi Per Bulan</span>
-                <span style={{ fontSize: 11, padding: "2px 8px", borderRadius: 99, background: "rgba(34,197,94,0.15)", color: "#86efac", fontWeight: 700 }}>
-                  Surplus Bersih: {formatIDR(freedom.effectiveMonthlySavings)}/bln
+            <div style={{ display: "flex", gap: 9, flexWrap: "wrap" }}>
+              <div style={{ display: "flex", alignItems: "center", gap: 7, padding: "8px 12px", borderRadius: 10, background: "rgba(99,102,241,.12)", border: "1px solid rgba(99,102,241,.3)" }}>
+                <span aria-hidden="true" style={{ fontSize: 12 }}>⏱️</span>
+                <span style={{ fontFamily: "'JetBrains Mono', monospace", fontSize: 12.5, fontWeight: 600, color: "#c7d2fe", fontVariantNumeric: "tabular-nums" }}>
+                  Proyeksi FIRE: ~{freedom.projectedYearsToFire || 10.4} Tahun ({freedom.projectedFireYear || 2036})
                 </span>
               </div>
-              <div style={{ fontSize: 11.5, color: "#94a3b8", marginTop: 3 }}>
-                Surplus dihitung dari Gaji Bersih ({formatIDR(freedom.baselineMonthlyIncome || 7776000)}) − Biaya Target ({formatIDR(freedom.avgMonthlyExpense)}) = <strong style={{ color: "#86efac" }}>{formatIDR(freedom.effectiveMonthlySavings)}/bln</strong>, dialokasikan 100% disiplin ke instrumen <strong>{freedom.portfolioDetails?.name}</strong>.
+              <div style={{ display: "flex", alignItems: "center", gap: 7, padding: "8px 12px", borderRadius: 10, background: "rgba(34,197,94,.1)", border: "1px solid rgba(34,197,94,.28)" }}>
+                <span aria-hidden="true" style={{ fontSize: 12 }}>⚡</span>
+                <span style={{ fontFamily: "'JetBrains Mono', monospace", fontSize: 12.5, fontWeight: 600, color: "#86efac", fontVariantNumeric: "tabular-nums" }}>
+                  Net Compound: {formatPercent(freedom.netReturn, 1)} p.a.
+                </span>
               </div>
             </div>
           </div>
 
-          <table style={{ width: "100%", borderCollapse: "collapse", textAlign: "left", fontSize: 12.5, minWidth: 620 }}>
-            <thead>
-              <tr style={{ borderBottom: "1px solid rgba(255,255,255,0.08)", color: "#94a3b8", fontSize: 11.5 }}>
-                <th style={{ padding: "8px 10px", fontWeight: 600 }}>Instrumen Investasi</th>
-                <th style={{ padding: "8px 10px", fontWeight: 600 }}>Porsi</th>
-                <th style={{ padding: "8px 10px", fontWeight: 600 }}>Setoran / Bulan</th>
-                <th style={{ padding: "8px 10px", fontWeight: 600 }}>Setoran / Tahun</th>
-                <th style={{ padding: "8px 10px", fontWeight: 600 }}>Target Return</th>
-                <th style={{ padding: "8px 10px", fontWeight: 600 }}>Proyeksi 1 Thn</th>
-                <th style={{ padding: "8px 10px", fontWeight: 600 }}>Peran & Strategi</th>
-              </tr>
-            </thead>
-            <tbody>
-              {freedom.assetAllocation?.map((asset, idx) => (
-                <tr key={idx} style={{ borderBottom: "1px solid rgba(255,255,255,0.04)" }}>
-                  <td style={{ padding: "10px", fontWeight: 600, color: "#f1f5f9" }}>
-                    <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
-                      <span>{asset.icon}</span>
-                      <span>{asset.name}</span>
-                    </div>
-                  </td>
-                  <td style={{ padding: "10px", color: asset.color, fontWeight: 700 }}>
-                    {(asset.weight * 100).toFixed(0)}%
-                  </td>
-                  <td style={{ padding: "10px", fontWeight: 700, color: "#86efac" }}>
-                    {formatIDR(asset.monthlyDeposit)}
-                  </td>
-                  <td style={{ padding: "10px", color: "#cbd5e1" }}>
-                    {formatIDR(asset.annualDeposit)}
-                  </td>
-                  <td style={{ padding: "10px", color: "#38bdf8", fontWeight: 600 }}>
-                    {formatPercent(asset.returnRate, 1)} p.a.
-                  </td>
-                  <td style={{ padding: "10px", color: "#e2e8f0", fontWeight: 600 }}>
-                    ~{formatIDR(asset.projected1Yr)}
-                  </td>
-                  <td style={{ padding: "10px", color: "#94a3b8", fontSize: 11 }}>
-                    {asset.note}
-                  </td>
-                </tr>
+          {/* Interactive Controls */}
+          <div style={{ marginTop: 22, display: "grid", gap: 16 }}>
+            {/* Control 1: Basis Biaya */}
+            <div>
+              <div style={{ fontSize: 11, fontWeight: 700, letterSpacing: ".12em", textTransform: "uppercase", color: "#64748b", marginBottom: 9 }}>Basis Biaya</div>
+              <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(240px, 1fr))", gap: 10 }}>
+                <button
+                  aria-pressed={(calculationMode || "baseline") === "baseline"}
+                  onClick={() => setCalculationMode?.("baseline")}
+                  style={{
+                    display: "flex", alignItems: "center", gap: 10, padding: "12px 14px", borderRadius: 12,
+                    border: `1px solid ${(calculationMode || "baseline") === "baseline" ? "rgba(99,102,241,.6)" : "rgba(255,255,255,.08)"}`,
+                    background: (calculationMode || "baseline") === "baseline" ? "rgba(99,102,241,.18)" : "rgba(255,255,255,.02)",
+                    color: "#f1f5f9", cursor: "pointer", textAlign: "left", transition: "all .2s",
+                    boxShadow: (calculationMode || "baseline") === "baseline" ? "0 0 20px rgba(99,102,241,.25)" : "none"
+                  }}
+                >
+                  <span aria-hidden="true" style={{ fontSize: 16 }}>🎯</span>
+                  <span style={{ display: "grid", gap: 2 }}>
+                    <span style={{ fontSize: 13.5, fontWeight: 600 }}>Standar Budget</span>
+                    <span style={{ fontFamily: "'JetBrains Mono', monospace", fontSize: 11.5, color: "#86efac", fontVariantNumeric: "tabular-nums" }}>
+                      {formatIDR(currentBudget.monthlyLivingExpense)}/bln
+                    </span>
+                  </span>
+                </button>
+
+                <button
+                  aria-pressed={calculationMode === "historical"}
+                  onClick={() => setCalculationMode?.("historical")}
+                  style={{
+                    display: "flex", alignItems: "center", gap: 10, padding: "12px 14px", borderRadius: 12,
+                    border: `1px solid ${calculationMode === "historical" ? "rgba(99,102,241,.6)" : "rgba(255,255,255,.08)"}`,
+                    background: calculationMode === "historical" ? "rgba(99,102,241,.18)" : "rgba(255,255,255,.02)",
+                    color: "#f1f5f9", cursor: "pointer", textAlign: "left", transition: "all .2s",
+                    boxShadow: calculationMode === "historical" ? "0 0 20px rgba(99,102,241,.25)" : "none"
+                  }}
+                >
+                  <span aria-hidden="true" style={{ fontSize: 16 }}>📊</span>
+                  <span style={{ display: "grid", gap: 2 }}>
+                    <span style={{ fontSize: 13.5, fontWeight: 600 }}>Rata-Rata Mutasi</span>
+                    <span style={{ fontFamily: "'JetBrains Mono', monospace", fontSize: 11.5, color: "#cbd5e1", fontVariantNumeric: "tabular-nums" }}>
+                      {formatIDR(freedom.historicalAvgMonthlyExpense)}/bln
+                    </span>
+                  </span>
+                </button>
+              </div>
+            </div>
+
+            {/* Control 2: Gaya Hidup FIRE */}
+            <div>
+              <div style={{ fontSize: 11, fontWeight: 700, letterSpacing: ".12em", textTransform: "uppercase", color: "#64748b", marginBottom: 9 }}>Gaya Hidup FIRE</div>
+              <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(140px, 1fr))", gap: 9 }}>
+                {[
+                  { id: "lean", icon: "🪶", label: "Lean", pct: "75%" },
+                  { id: "standard", icon: "🎯", label: "Standard", pct: "100%" },
+                  { id: "fat", icon: "💎", label: "Fat", pct: "150%" },
+                  { id: "barista", icon: "☕", label: "Barista", pct: "50%" },
+                ].map(s => {
+                  const active = (fireStrategy || "standard") === s.id;
+                  return (
+                    <button
+                      key={s.id}
+                      aria-pressed={active}
+                      onClick={() => setFireStrategy?.(s.id)}
+                      style={{
+                        display: "flex", alignItems: "center", justifyContent: "center", gap: 8,
+                        padding: "11px 12px", borderRadius: 11,
+                        border: `1px solid ${active ? "rgba(168,85,247,.6)" : "rgba(255,255,255,.08)"}`,
+                        background: active ? "rgba(168,85,247,.22)" : "rgba(255,255,255,.025)",
+                        color: active ? "#f3e8ff" : "#94a3b8",
+                        fontSize: 13, fontWeight: 600, cursor: "pointer", transition: "all .2s",
+                        boxShadow: active ? "0 0 20px rgba(168,85,247,.25)" : "none"
+                      }}
+                    >
+                      <span aria-hidden="true">{s.icon}</span>
+                      <span>{s.label}</span>
+                      <span style={{ fontFamily: "'JetBrains Mono', monospace", fontSize: 11, opacity: 0.8, fontVariantNumeric: "tabular-nums" }}>{s.pct}</span>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            {/* Control 3: Strategi Portofolio & Mesin Yield */}
+            <div>
+              <div style={{ fontSize: 11, fontWeight: 700, letterSpacing: ".12em", textTransform: "uppercase", color: "#64748b", marginBottom: 9 }}>Strategi Portofolio &amp; Mesin Yield</div>
+              <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(255px, 1fr))", gap: 10 }}>
+                {Object.values(PORTFOLIO_PROFILES).map((p) => {
+                  const active = (portfolioProfile || "hybrid_defi") === p.id;
+                  const isRec = p.id === "hybrid_defi";
+                  const isHigh = p.id === "defi_yield";
+                  return (
+                    <button
+                      key={p.id}
+                      aria-pressed={active}
+                      onClick={() => setPortfolioProfile?.(p.id)}
+                      style={{
+                        position: "relative", display: "grid", gap: 6, padding: 14, borderRadius: 13,
+                        border: `1px solid ${active ? "rgba(99,102,241,.65)" : "rgba(255,255,255,.08)"}`,
+                        background: active ? "rgba(99,102,241,.18)" : "rgba(255,255,255,.025)",
+                        color: "#f1f5f9", textAlign: "left", cursor: "pointer", transition: "all .2s",
+                        boxShadow: active ? "0 8px 26px -8px rgba(99,102,241,.5)" : "none"
+                      }}
+                    >
+                      <span style={{ display: "flex", alignItems: "center", gap: 8 }}>
+                        <span aria-hidden="true" style={{ fontSize: 15 }}>{p.icon || "⚙️"}</span>
+                        <span style={{ fontSize: 13.5, fontWeight: 600, letterSpacing: "-0.01em" }}>{p.name}</span>
+                      </span>
+                      <span style={{ fontSize: 11.5, color: "#94a3b8", lineHeight: 1.5 }}>{p.tagline}</span>
+                      <span style={{ display: "flex", alignItems: "center", gap: 8, marginTop: 2 }}>
+                        <span style={{ fontFamily: "'JetBrains Mono', monospace", fontSize: 12, fontWeight: 700, color: "#86efac", fontVariantNumeric: "tabular-nums" }}>
+                          {formatPercent(p.netReturn, 1)}
+                        </span>
+                        <span style={{ fontSize: 10.5, color: "#64748b" }}>net compound</span>
+                      </span>
+                      {(isRec || isHigh) && (
+                        <span style={{
+                          position: "absolute", top: 12, right: 12,
+                          fontFamily: "'JetBrains Mono', monospace", fontSize: 9.5, fontWeight: 700,
+                          letterSpacing: ".08em", textTransform: "uppercase", whiteSpace: "nowrap",
+                          color: isRec ? "#fcd34d" : "#ec4899",
+                          background: isRec ? "rgba(245,158,11,.14)" : "rgba(236,72,153,.14)",
+                          border: `1px solid ${isRec ? "rgba(245,158,11,.3)" : "rgba(236,72,153,.3)"}`,
+                          borderRadius: 5, padding: "2px 6px"
+                        }}>
+                          {isRec ? "RECOMMENDED" : "HIGH YIELD"}
+                        </span>
+                      )}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          </div>
+
+          {/* Key Metrics Grid */}
+          <div style={{ marginTop: 22, display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(235px, 1fr))", gap: 12 }}>
+            <div style={{ padding: 16, borderRadius: 14, background: "rgba(255,255,255,0.03)", border: "1px solid rgba(255,255,255,0.08)" }}>
+              <div style={{ fontSize: 11, fontWeight: 600, letterSpacing: ".07em", textTransform: "uppercase", color: "#94a3b8", lineHeight: 1.45 }}>Freedom Target</div>
+              <div style={{ marginTop: 10, fontFamily: "'JetBrains Mono', monospace", fontSize: 20, fontWeight: 700, letterSpacing: "-0.03em", fontVariantNumeric: "tabular-nums", color: "#c7d2fe" }}>
+                {formatIDR(freedom.inflationAdjustedTarget)}
+              </div>
+              <div style={{ marginTop: 6, fontFamily: "'JetBrains Mono', monospace", fontSize: 11.5, color: "#94a3b8", fontVariantNumeric: "tabular-nums" }}>
+                USD: {freedom.marketDataStatus === "ok" ? formatUSD(freedom.targetInUsd) : `$${Math.round((freedom.inflationAdjustedTarget || 0) / 17650).toLocaleString()}`} · Base: {formatIDR(freedom.baseFreedomTarget)}
+              </div>
+              <div style={{ marginTop: 9, fontSize: 11, color: "#c7d2fe", background: "rgba(99,102,241,.14)", border: "1px solid rgba(99,102,241,.32)", borderRadius: 6, padding: "4px 7px", display: "inline-block" }}>
+                4% Rule + Inflasi 3.5%
+              </div>
+            </div>
+
+            <div style={{ padding: 16, borderRadius: 14, background: "rgba(255,255,255,0.03)", border: "1px solid rgba(255,255,255,0.08)" }}>
+              <div style={{ fontSize: 11, fontWeight: 600, letterSpacing: ".07em", textTransform: "uppercase", color: "#94a3b8", lineHeight: 1.45 }}>Biaya Hidup Bulanan Target</div>
+              <div style={{ marginTop: 10, fontFamily: "'JetBrains Mono', monospace", fontSize: 20, fontWeight: 700, letterSpacing: "-0.03em", fontVariantNumeric: "tabular-nums", color: "#f1f5f9" }}>
+                {formatIDR(freedom.avgMonthlyExpense)} / bln
+              </div>
+              <div style={{ marginTop: 6, fontFamily: "'JetBrains Mono', monospace", fontSize: 11.5, color: "#94a3b8", fontVariantNumeric: "tabular-nums" }}>
+                Tahunan: {formatIDR(freedom.annualExpense)} / thn
+              </div>
+              <div style={{ marginTop: 9, fontSize: 11, color: "#94a3b8", background: "rgba(255,255,255,.05)", border: "1px solid rgba(255,255,255,.1)", borderRadius: 6, padding: "4px 7px", display: "inline-block" }}>
+                ×{freedom.strategyMultiplier} Gaya Hidup
+              </div>
+            </div>
+
+            <div style={{ padding: 16, borderRadius: 14, background: "rgba(255,255,255,0.03)", border: "1px solid rgba(255,255,255,0.08)" }}>
+              <div style={{ fontSize: 11, fontWeight: 600, letterSpacing: ".07em", textTransform: "uppercase", color: "#94a3b8", lineHeight: 1.45 }}>Passive Income Portofolio</div>
+              <div style={{ marginTop: 10, fontFamily: "'JetBrains Mono', monospace", fontSize: 20, fontWeight: 700, letterSpacing: "-0.03em", fontVariantNumeric: "tabular-nums", color: "#86efac" }}>
+                {formatIDR(freedom.totalMonthlyPortfolioYield || freedom.monthlyPassiveIncome)} / bln
+              </div>
+              <div style={{ marginTop: 6, fontFamily: "'JetBrains Mono', monospace", fontSize: 11.5, color: "#94a3b8", fontVariantNumeric: "tabular-nums" }}>
+                {formatPercent(freedom.netReturn, 1)} p.a. net compound
+              </div>
+              <div style={{ marginTop: 9, fontSize: 11, color: "#86efac", background: "rgba(34,197,94,.12)", border: "1px solid rgba(34,197,94,.28)", borderRadius: 6, padding: "4px 7px", display: "inline-block" }}>
+                100% Menutup Biaya FIRE
+              </div>
+            </div>
+
+            <div style={{ padding: 16, borderRadius: 14, background: "rgba(255,255,255,0.03)", border: "1px solid rgba(255,255,255,0.08)" }}>
+              <div style={{ fontSize: 11, fontWeight: 600, letterSpacing: ".07em", textTransform: "uppercase", color: "#94a3b8", lineHeight: 1.45 }}>Waktu Tempuh &amp; Buffer</div>
+              <div style={{ marginTop: 10, fontFamily: "'JetBrains Mono', monospace", fontSize: 20, fontWeight: 700, letterSpacing: "-0.03em", fontVariantNumeric: "tabular-nums", color: "#cbd5e1" }}>
+                ~{freedom.projectedYearsToFire || 10.4} Thn <span style={{ fontSize: 13, color: "#94a3b8", fontWeight: 500 }}>({freedom.projectedFireYear || 2036})</span>
+              </div>
+              <div style={{ marginTop: 6, fontFamily: "'JetBrains Mono', monospace", fontSize: 11.5, color: "#94a3b8", fontVariantNumeric: "tabular-nums" }}>
+                Buffer 6 Bln: {formatIDR(freedom.emergencyBuffer)}
+              </div>
+              <div style={{ marginTop: 9, fontSize: 11, color: freedom.emergencyBufferCovered ? "#86efac" : "#fcd34d", background: freedom.emergencyBufferCovered ? "rgba(34,197,94,.12)" : "rgba(245,158,11,.12)", border: `1px solid ${freedom.emergencyBufferCovered ? "rgba(34,197,94,.28)" : "rgba(245,158,11,.28)"}`, borderRadius: 6, padding: "4px 7px", display: "inline-block" }}>
+                {freedom.emergencyBufferCovered ? "🛡️ Buffer Terpenuhi" : `🛡️ Buffer Progress: ${freedom.emergencyBufferProgress?.toFixed(0)}%`}
+              </div>
+            </div>
+          </div>
+
+          {/* Visual Asset Allocation & Target Distribution Breakdown */}
+          <div style={{ marginTop: 22 }}>
+            <div style={{ display: "flex", alignItems: "baseline", justifyContent: "space-between", gap: 12, flexWrap: "wrap", marginBottom: 10 }}>
+              <div style={{ fontSize: 11, fontWeight: 700, letterSpacing: ".12em", textTransform: "uppercase", color: "#64748b" }}>Alokasi Portofolio ({freedom.portfolioDetails?.name})</div>
+              <div style={{ display: "flex", gap: 8, flexWrap: "wrap", fontFamily: "'JetBrains Mono', monospace", fontSize: 11.5, color: "#94a3b8", fontVariantNumeric: "tabular-nums" }}>
+                <span>Estimasi Yield Arus Kas: <strong style={{ color: "#86efac" }}>{formatIDR(freedom.totalMonthlyPortfolioYield)}/bln</strong></span>
+              </div>
+            </div>
+
+            {/* Segmented Pill Bar */}
+            <div role="img" aria-label="Bobot alokasi aset" style={{ display: "flex", height: 12, borderRadius: 99, overflow: "hidden", border: "1px solid rgba(255,255,255,0.09)", background: "#05070d", marginBottom: 12 }}>
+              {freedom.assetAllocation?.map((asset, i) => (
+                <div
+                  key={i}
+                  title={`${asset.name}: ${(asset.weight * 100).toFixed(0)}%`}
+                  style={{
+                    height: "100%",
+                    width: `${asset.weight * 100}%`,
+                    background: asset.color || "#6366f1",
+                    transition: "width .45s cubic-bezier(.4,0,.2,1)"
+                  }}
+                />
               ))}
-              <tr style={{ background: "rgba(255,255,255,0.03)", fontWeight: 700, borderTop: "1px solid rgba(255,255,255,0.1)" }}>
-                <td style={{ padding: "10px", color: "#e0e7ff" }}>Total Tabungan / Setoran</td>
-                <td style={{ padding: "10px", color: "#a5b4fc" }}>100%</td>
-                <td style={{ padding: "10px", color: "#86efac", fontSize: 13.5 }}>{formatIDR(freedom.effectiveMonthlySavings)}</td>
-                <td style={{ padding: "10px", color: "#f1f5f9" }}>{formatIDR(freedom.effectiveMonthlySavings * 12)}</td>
-                <td style={{ padding: "10px", color: "#38bdf8" }}>{formatPercent(freedom.netReturn, 1)} net</td>
-                <td style={{ padding: "10px", color: "#e2e8f0" }}>~{formatIDR(freedom.assetAllocation?.reduce((s, a) => s + (a.projected1Yr || 0), 0))}</td>
-                <td style={{ padding: "10px", color: "#86efac", fontSize: 11 }}>100% Surplus Disiplin Diinvestasikan</td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-
-        {/* Progress Bar */}
-        <div style={{ marginBottom: 16 }}>
-          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 6 }}>
-            <span style={{ fontSize: 13, color: "#cbd5e1", fontWeight: 600 }}>
-              Capaian Dana Bebas Finansial
-            </span>
-            <span style={{ fontSize: 13, color: "#a5b4fc", fontWeight: 700 }}>
-              {freedom.progressPercent.toFixed(1)}% (Sisa {formatIDR(freedom.remainingTarget)})
-            </span>
-          </div>
-          <div style={{ height: 8, background: "rgba(255,255,255,0.06)", borderRadius: 99, overflow: "hidden" }}>
-            <div style={{
-              height: "100%", borderRadius: 99, transition: "width 0.5s ease",
-              width: `${Math.min(freedom.progressPercent, 100)}%`,
-              background: "linear-gradient(90deg, #6366f1, #a855f7, #22c55e)",
-            }} />
-          </div>
-          <div style={{ display: "flex", justifyContent: "space-between", marginTop: 4, fontSize: 11, color: "#64748b" }}>
-            <span>Terkumpul: {formatIDR(freedom.progressAsset)}</span>
-            <span>Target: {formatIDR(freedom.inflationAdjustedTarget)}</span>
-          </div>
-        </div>
-
-        {/* Net Worth Input */}
-        <div style={{ marginBottom: 16, padding: "12px 14px", background: "rgba(255,255,255,0.03)", borderRadius: 10, border: "1px solid rgba(255,255,255,0.06)" }}>
-          <div style={{ fontSize: 13, color: "#94a3b8", marginBottom: 8, display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-            <span>Update Nilai Aset Investasi / Portofolio Riil</span>
-            {manualAssetInput && (
-              <button onClick={clearManualAsset} style={{ background: "none", border: "none", color: "#64748b", fontSize: 11, cursor: "pointer", fontFamily: "inherit", textDecoration: "underline" }}>Reset</button>
-            )}
-          </div>
-          <div style={{ display: "flex", gap: 8 }}>
-            <input
-              type="number"
-              placeholder="Contoh: 50000000 (IDR)"
-              value={manualAssetInput}
-              onChange={(e) => setManualAssetInput(e.target.value)}
-              style={{ flex: 1, background: "rgba(255,255,255,0.05)", border: "1px solid rgba(255,255,255,0.1)", borderRadius: 8, padding: "8px 12px", color: "#f1f5f9", fontSize: 13 }}
-            />
-            <Btn style={{ padding: "8px 16px" }} onClick={applyManualAsset}>Simpan Aset</Btn>
-          </div>
-        </div>
-
-        {/* Expandable: Panduan Arsitektur DeFi DLMM & Krystal Vaults */}
-        <ExpandableSection title="⚡ Arsitektur DeFi DLMM & Krystal Auto-Farm Vaults (docs.krystal.app)" defaultOpen={false}>
-          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(240px, 1fr))", gap: 10 }}>
-            <div style={{ padding: "12px 14px", background: "rgba(255,255,255,0.03)", borderRadius: 8, border: "1px solid rgba(255,255,255,0.05)" }}>
-              <div style={{ fontSize: 13, fontWeight: 700, color: "#a855f7", marginBottom: 4 }}>🎯 Discrete Price Bins (DLMM)</div>
-              <div style={{ fontSize: 12, color: "#94a3b8", lineHeight: 1.5 }}>
-                Likuiditas dikonsentrasikan pada rentang harga aktif (bins). Efisiensi modal meningkat hingga 10-50x dibandingkan model AMM konvensional, menghasilkan fee transaksi harian jauh lebih tinggi.
-              </div>
-            </div>
-            <div style={{ padding: "12px 14px", background: "rgba(255,255,255,0.03)", borderRadius: 8, border: "1px solid rgba(255,255,255,0.05)" }}>
-              <div style={{ fontSize: 13, fontWeight: 700, color: "#38bdf8", marginBottom: 4 }}>🤖 Automated Rebalancing AI</div>
-              <div style={{ fontSize: 12, color: "#94a3b8", lineHeight: 1.5 }}>
-                Vault Krystal secara otomatis memantau fluktuasi pasar dan menggeser rentang likuiditas aktif saat harga bergerak, mencegah posisi terhenti (out-of-range) tanpa intervensi manual.
-              </div>
-            </div>
-            <div style={{ padding: "12px 14px", background: "rgba(255,255,255,0.03)", borderRadius: 8, border: "1px solid rgba(255,255,255,0.05)" }}>
-              <div style={{ fontSize: 13, fontWeight: 700, color: "#22c55e", marginBottom: 4 }}>🌾 Auto-Compounding Yield</div>
-              <div style={{ fontSize: 12, color: "#94a3b8", lineHeight: 1.5 }}>
-                Fee perdagangan dan reward LP dikumpulkan secara berkala, di-swap kembali ke underlying token, dan di-reinvestasikan ke dalam pool likuiditas untuk efek bunga berbunga maksimal.
-              </div>
-            </div>
-            <div style={{ padding: "12px 14px", background: "rgba(255,255,255,0.03)", borderRadius: 8, border: "1px solid rgba(255,255,255,0.05)" }}>
-              <div style={{ fontSize: 13, fontWeight: 700, color: "#f59e0b", marginBottom: 4 }}>🛡️ Mitigasi Impermanent Loss</div>
-              <div style={{ fontSize: 12, color: "#94a3b8", lineHeight: 1.5 }}>
-                Didominasi oleh stablecoin pairs (USDC/USDT) dan liquid staking tokens (SOL/LST, ETH/LST) dengan deviasi harga minim, melindungi modal pokok sembari mencetak return 15-25%+ APR.
-              </div>
-            </div>
-          </div>
-        </ExpandableSection>
-
-        {/* Expandable: Detail Rincian Biaya Hidup Pokok Bulanan (Editable & Addable) */}
-        <ExpandableSection
-          title={`📋 Rincian Standar Biaya Hidup Pokok (${formatIDR(currentBudget.monthlyLivingExpense)}/bln)`}
-          defaultOpen={false}
-        >
-          {/* Summary bar & Controls */}
-          <div style={{ marginBottom: 14, padding: "12px 14px", background: "rgba(255,255,255,0.03)", borderRadius: 10, border: "1px solid rgba(255,255,255,0.06)", display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 10 }}>
-            <div style={{ display: "flex", alignItems: "center", gap: 14, flexWrap: "wrap" }}>
-              <div>
-                <span style={{ fontSize: 11, color: "#94a3b8", display: "block" }}>Gaji Bersih / Pemasukan:</span>
-                {isEditingSalary ? (
-                  <div style={{ display: "flex", alignItems: "center", gap: 6, marginTop: 2 }}>
-                    <input
-                      type="number"
-                      value={salaryInput}
-                      onChange={(e) => setSalaryInput(e.target.value)}
-                      style={{ width: 130, padding: "4px 8px", fontSize: 12.5, background: "rgba(0,0,0,0.3)", border: "1px solid #6366f1", borderRadius: 6, color: "#fff" }}
-                    />
-                    <button onClick={handleSaveSalary} style={{ padding: "4px 8px", background: "#22c55e", border: "none", borderRadius: 6, color: "#000", fontSize: 11, fontWeight: 700, cursor: "pointer" }}>Simpan</button>
-                    <button onClick={() => setIsEditingSalary(false)} style={{ padding: "4px 8px", background: "transparent", border: "1px solid rgba(255,255,255,0.2)", borderRadius: 6, color: "#94a3b8", fontSize: 11, cursor: "pointer" }}>Batal</button>
-                  </div>
-                ) : (
-                  <div style={{ display: "flex", alignItems: "center", gap: 6, marginTop: 2 }}>
-                    <strong style={{ fontSize: 14, color: "#86efac" }}>{formatIDR(currentBudget.monthlyIncome)}/bln</strong>
-                    <button onClick={() => { setSalaryInput(String(currentBudget.monthlyIncome)); setIsEditingSalary(true); }} style={{ background: "none", border: "none", color: "#a5b4fc", fontSize: 11, cursor: "pointer", textDecoration: "underline" }}>Edit</button>
-                  </div>
-                )}
-              </div>
-              <div style={{ height: 28, width: 1, background: "rgba(255,255,255,0.1)" }} />
-              <div>
-                <span style={{ fontSize: 11, color: "#94a3b8", display: "block" }}>Total Biaya Hidup:</span>
-                <strong style={{ fontSize: 14, color: "#f87171" }}>{formatIDR(currentBudget.monthlyLivingExpense)}/bln</strong>
-              </div>
-              <div style={{ height: 28, width: 1, background: "rgba(255,255,255,0.1)" }} />
-              <div>
-                <span style={{ fontSize: 11, color: "#94a3b8", display: "block" }}>Surplus Menabung:</span>
-                <strong style={{ fontSize: 14, color: "#38bdf8" }}>{formatIDR(currentBudget.targetMonthlySurplus)}/bln ({currentBudget.savingsRate}%)</strong>
-              </div>
             </div>
 
-            <div style={{ display: "flex", gap: 8 }}>
-              <button
-                onClick={handleOpenAddBudgetItem}
-                style={{
-                  padding: "6px 12px", borderRadius: 8, fontSize: 12, fontWeight: 600,
-                  background: "linear-gradient(135deg, #6366f1, #a855f7)", color: "#fff", border: "none",
-                  cursor: "pointer", display: "flex", alignItems: "center", gap: 5,
-                }}
-              >
-                <span>+</span> Tambah Biaya Baru
-              </button>
-              <button
-                onClick={() => {
-                  if (window.confirm && window.confirm("Reset seluruh rincian anggaran biaya hidup ke default bawaan?")) {
-                    onResetBudget?.();
-                  }
-                }}
-                style={{
-                  padding: "6px 10px", borderRadius: 8, fontSize: 11.5,
-                  background: "rgba(255,255,255,0.05)", color: "#94a3b8", border: "1px solid rgba(255,255,255,0.1)",
-                  cursor: "pointer",
-                }}
-              >
-                Reset ke Default
-              </button>
-            </div>
-          </div>
-
-          {/* Grid of living expense items */}
-          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(210px, 1fr))", gap: 10 }}>
-            {currentBudget.items.map((item) => (
-              <div
-                key={item.id}
-                style={{
-                  padding: "10px 12px", background: "rgba(255,255,255,0.03)", borderRadius: 8,
-                  border: "1px solid rgba(255,255,255,0.06)", display: "flex", flexDirection: "column", justifyContent: "space-between",
-                }}
-              >
-                <div>
-                  <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: 4 }}>
-                    <span style={{ fontSize: 12.5, fontWeight: 600, color: "#f1f5f9", display: "flex", alignItems: "center", gap: 5 }}>
-                      <span>{item.icon}</span>
-                      <span>{item.name}</span>
-                    </span>
-                    <span style={{
-                      fontSize: 10, padding: "1px 5px", borderRadius: 4, fontWeight: 600,
-                      background: item.bucket === "wants" ? "rgba(245,158,11,0.15)" : "rgba(59,130,246,0.15)",
-                      color: item.bucket === "wants" ? "#fbbf24" : "#60a5fa",
-                    }}>
-                      {item.bucket === "wants" ? "Keinginan (30%)" : "Kebutuhan (50%)"}
+            {/* Asset Cards Grid */}
+            <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(240px, 1fr))", gap: 10 }}>
+              {freedom.assetAllocation?.map((asset, idx) => (
+                <div
+                  key={idx}
+                  style={{
+                    padding: 14, borderRadius: 13, background: "rgba(255,255,255,0.025)",
+                    border: "1px solid rgba(255,255,255,0.07)", borderLeft: `2px solid ${asset.color || "#6366f1"}`
+                  }}
+                >
+                  <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 10 }}>
+                    <span style={{ fontSize: 13, fontWeight: 600, color: "#f1f5f9" }}>{asset.icon} {asset.name}</span>
+                    <span style={{ fontFamily: "'JetBrains Mono', monospace", fontSize: 12, fontWeight: 700, color: asset.color, fontVariantNumeric: "tabular-nums" }}>
+                      {(asset.weight * 100).toFixed(0)}%
                     </span>
                   </div>
-                  <div style={{ fontSize: 15, fontWeight: 700, color: "#e2e8f0", marginTop: 4 }}>
-                    {formatIDR(item.amount)}
+                  <div style={{ marginTop: 9, fontFamily: "'JetBrains Mono', monospace", fontSize: 14, fontWeight: 600, color: "#e2e8f0", fontVariantNumeric: "tabular-nums" }}>
+                    {formatIDR(asset.nominalAmount)}
                   </div>
-                  <div style={{ fontSize: 11, color: "#94a3b8", marginTop: 2 }}>
-                    {item.note || "—"}
+                  <div style={{ marginTop: 7, display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
+                    <span style={{ fontFamily: "'JetBrains Mono', monospace", fontSize: 11, color: "#86efac", fontVariantNumeric: "tabular-nums" }}>
+                      APR {formatPercent(asset.returnRate, 1)}
+                    </span>
+                    <span style={{ color: "#334155" }}>·</span>
+                    <span style={{ fontFamily: "'JetBrains Mono', monospace", fontSize: 11, color: "#94a3b8", fontVariantNumeric: "tabular-nums" }}>
+                      +{formatIDR(asset.monthlyYield)}/bln
+                    </span>
+                  </div>
+                  <div style={{ marginTop: 9, fontSize: 11.5, color: "#64748b", lineHeight: 1.5 }}>
+                    {asset.note}
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          {/* Rencana Setoran Menabung & Investasi Per Bulan Table */}
+          <div style={{ marginTop: 24, borderRadius: 16, border: "1px solid rgba(255,255,255,0.08)", overflow: "hidden", background: "rgba(255,255,255,0.015)" }}>
+            <div style={{ padding: "16px 18px", borderBottom: "1px solid rgba(255,255,255,0.07)", display: "flex", alignItems: "center", justifyContent: "space-between", gap: 14, flexWrap: "wrap" }}>
+              <div style={{ display: "flex", alignItems: "center", gap: 9 }}>
+                <span aria-hidden="true" style={{ fontSize: 16 }}>💰</span>
+                <span style={{ fontSize: 14.5, fontWeight: 600, color: "#f8fafc" }}>Rencana Setoran Menabung &amp; Investasi Per Bulan</span>
+              </div>
+              <div style={{ fontFamily: "'JetBrains Mono', monospace", fontSize: 11.5, color: "#86efac", fontVariantNumeric: "tabular-nums", padding: "6px 10px", borderRadius: 8, background: "rgba(34,197,94,.07)", border: "1px solid rgba(34,197,94,.22)" }}>
+                Surplus: {formatIDR(freedom.effectiveMonthlySavings)}/bln ({((freedom.effectiveMonthlySavings / (freedom.baselineMonthlyIncome || 7776000)) * 100).toFixed(1)}%)
+              </div>
+            </div>
+
+            <div style={{ overflowX: "auto" }}>
+              <table style={{ width: "100%", borderCollapse: "collapse", minWidth: 840 }}>
+                <thead>
+                  <tr style={{ background: "rgba(255,255,255,0.02)" }}>
+                    <th style={{ textAlign: "left", padding: "11px 16px", fontSize: 10.5, fontWeight: 700, letterSpacing: ".1em", textTransform: "uppercase", color: "#64748b", borderBottom: "1px solid rgba(255,255,255,0.07)" }}>Instrumen Investasi</th>
+                    <th style={{ textAlign: "right", padding: "11px 12px", fontSize: 10.5, fontWeight: 700, letterSpacing: ".1em", textTransform: "uppercase", color: "#64748b", borderBottom: "1px solid rgba(255,255,255,0.07)" }}>Porsi</th>
+                    <th style={{ textAlign: "right", padding: "11px 12px", fontSize: 10.5, fontWeight: 700, letterSpacing: ".1em", textTransform: "uppercase", color: "#64748b", borderBottom: "1px solid rgba(255,255,255,0.07)" }}>Setoran / Bln</th>
+                    <th style={{ textAlign: "right", padding: "11px 12px", fontSize: 10.5, fontWeight: 700, letterSpacing: ".1em", textTransform: "uppercase", color: "#64748b", borderBottom: "1px solid rgba(255,255,255,0.07)" }}>Setoran / Thn</th>
+                    <th style={{ textAlign: "right", padding: "11px 12px", fontSize: 10.5, fontWeight: 700, letterSpacing: ".1em", textTransform: "uppercase", color: "#64748b", borderBottom: "1px solid rgba(255,255,255,0.07)" }}>Target Return</th>
+                    <th style={{ textAlign: "right", padding: "11px 12px", fontSize: 10.5, fontWeight: 700, letterSpacing: ".1em", textTransform: "uppercase", color: "#64748b", borderBottom: "1px solid rgba(255,255,255,0.07)" }}>Proyeksi 1 Thn</th>
+                    <th style={{ textAlign: "left", padding: "11px 16px", fontSize: 10.5, fontWeight: 700, letterSpacing: ".1em", textTransform: "uppercase", color: "#64748b", borderBottom: "1px solid rgba(255,255,255,0.07)" }}>Peran &amp; Strategi</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {freedom.assetAllocation?.map((asset, idx) => (
+                    <tr key={idx} style={{ borderBottom: "1px solid rgba(255,255,255,0.04)", transition: "background .15s" }}>
+                      <td style={{ padding: "13px 16px" }}>
+                        <span style={{ display: "flex", alignItems: "center", gap: 9, fontSize: 13, fontWeight: 500, color: "#f1f5f9" }}>
+                          <span style={{ width: 7, height: 7, borderRadius: 2, background: asset.color || "#6366f1" }} />
+                          <span>{asset.icon} {asset.name}</span>
+                        </span>
+                      </td>
+                      <td style={{ padding: "13px 12px", textAlign: "right", fontFamily: "'JetBrains Mono', monospace", fontSize: 12.5, color: asset.color, fontWeight: 700, fontVariantNumeric: "tabular-nums" }}>
+                        {(asset.weight * 100).toFixed(0)}%
+                      </td>
+                      <td style={{ padding: "13px 12px", textAlign: "right", fontFamily: "'JetBrains Mono', monospace", fontSize: 12.5, fontWeight: 600, color: "#86efac", fontVariantNumeric: "tabular-nums" }}>
+                        {formatIDR(asset.monthlyDeposit)}
+                      </td>
+                      <td style={{ padding: "13px 12px", textAlign: "right", fontFamily: "'JetBrains Mono', monospace", fontSize: 12.5, color: "#94a3b8", fontVariantNumeric: "tabular-nums" }}>
+                        {formatIDR(asset.annualDeposit)}
+                      </td>
+                      <td style={{ padding: "13px 12px", textAlign: "right", fontFamily: "'JetBrains Mono', monospace", fontSize: 12.5, color: "#38bdf8", fontWeight: 600, fontVariantNumeric: "tabular-nums" }}>
+                        {formatPercent(asset.returnRate, 1)} p.a.
+                      </td>
+                      <td style={{ padding: "13px 12px", textAlign: "right", fontFamily: "'JetBrains Mono', monospace", fontSize: 12.5, color: "#c7d2fe", fontWeight: 600, fontVariantNumeric: "tabular-nums" }}>
+                        ~{formatIDR(asset.projected1Yr)}
+                      </td>
+                      <td style={{ padding: "13px 16px", fontSize: 11.5, color: "#64748b", lineHeight: 1.5, maxWidth: 280 }}>
+                        {asset.note}
+                      </td>
+                    </tr>
+                  ))}
+                  <tr style={{ background: "rgba(99,102,241,.06)", borderTop: "1px solid rgba(255,255,255,0.1)" }}>
+                    <td style={{ padding: "13px 16px", fontSize: 12.5, fontWeight: 700, color: "#e0e7ff" }}>Total Tabungan / Setoran</td>
+                    <td style={{ padding: "13px 12px", textAlign: "right", fontFamily: "'JetBrains Mono', monospace", fontSize: 12.5, fontWeight: 700, color: "#86efac", fontVariantNumeric: "tabular-nums" }}>100%</td>
+                    <td style={{ padding: "13px 12px", textAlign: "right", fontFamily: "'JetBrains Mono', monospace", fontSize: 13, fontWeight: 700, color: "#86efac", fontVariantNumeric: "tabular-nums" }}>{formatIDR(freedom.effectiveMonthlySavings)}</td>
+                    <td style={{ padding: "13px 12px", textAlign: "right", fontFamily: "'JetBrains Mono', monospace", fontSize: 12.5, fontWeight: 700, color: "#94a3b8", fontVariantNumeric: "tabular-nums" }}>{formatIDR(freedom.effectiveMonthlySavings * 12)}</td>
+                    <td style={{ padding: "13px 12px", textAlign: "right", fontFamily: "'JetBrains Mono', monospace", fontSize: 12.5, fontWeight: 700, color: "#38bdf8", fontVariantNumeric: "tabular-nums" }}>{formatPercent(freedom.netReturn, 1)} net</td>
+                    <td style={{ padding: "13px 12px", textAlign: "right", fontFamily: "'JetBrains Mono', monospace", fontSize: 12.5, fontWeight: 700, color: "#c7d2fe", fontVariantNumeric: "tabular-nums" }}>~{formatIDR(freedom.assetAllocation?.reduce((s, a) => s + (a.projected1Yr || 0), 0))}</td>
+                    <td style={{ padding: "13px 16px", fontSize: 11.5, color: "#86efac" }}>100% Surplus Disiplin Diinvestasikan</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          {/* Progress Bar & Real Portfolio Asset Updater */}
+          <div style={{ marginTop: 22, padding: 18, borderRadius: 16, background: "rgba(255,255,255,0.025)", border: "1px solid rgba(255,255,255,0.08)" }}>
+            <div style={{ display: "flex", alignItems: "flex-end", justifyContent: "space-between", gap: 14, flexWrap: "wrap" }}>
+              <div>
+                <div style={{ fontSize: 11, fontWeight: 700, letterSpacing: ".12em", textTransform: "uppercase", color: "#64748b" }}>Progres Aset vs Freedom Target</div>
+                <div style={{ marginTop: 8, fontFamily: "'JetBrains Mono', monospace", fontSize: 18, fontWeight: 700, color: "#f1f5f9", fontVariantNumeric: "tabular-nums" }}>
+                  {formatIDR(freedom.progressAsset)} <span style={{ color: "#475569", fontWeight: 400 }}>/ {formatIDR(freedom.inflationAdjustedTarget)}</span>
+                </div>
+              </div>
+              <div style={{ fontFamily: "'JetBrains Mono', monospace", fontSize: 22, fontWeight: 700, color: "#818cf8", fontVariantNumeric: "tabular-nums" }}>
+                {freedom.progressPercent.toFixed(1)}%
+              </div>
+            </div>
+
+            <div style={{ marginTop: 12, height: 10, borderRadius: 99, background: "#05070d", border: "1px solid rgba(255,255,255,0.08)", overflow: "hidden" }}>
+              <div style={{
+                height: "100%", width: `${Math.min(freedom.progressPercent, 100)}%`,
+                background: "linear-gradient(90deg, #6366f1, #a855f7)",
+                boxShadow: "0 0 16px rgba(99,102,241,.6)", transition: "width .5s cubic-bezier(.4,0,.2,1)"
+              }} />
+            </div>
+
+            <div style={{ marginTop: 14, display: "flex", gap: 9, flexWrap: "wrap", alignItems: "center" }}>
+              <label htmlFor="asetInput" style={{ fontSize: 12.5, color: "#94a3b8" }}>Update aset riil</label>
+              <input
+                id="asetInput"
+                type="number"
+                inputMode="numeric"
+                placeholder="cth. 118400000"
+                value={manualAssetInput}
+                onChange={(e) => setManualAssetInput(e.target.value)}
+                style={{
+                  flex: "1 1 200px", padding: "10px 12px", borderRadius: 10,
+                  border: "1px solid rgba(255,255,255,0.1)", background: "#05070d",
+                  color: "#f1f5f9", fontFamily: "'JetBrains Mono', monospace", fontSize: 13,
+                  fontVariantNumeric: "tabular-nums", outline: "none", transition: "all .18s"
+                }}
+              />
+              <button
+                onClick={applyManualAsset}
+                style={{
+                  padding: "10px 16px", borderRadius: 10, border: "1px solid rgba(99,102,241,.4)",
+                  background: "linear-gradient(135deg, #6366f1, #7c3aed)", color: "#fff",
+                  fontSize: 13, fontWeight: 600, cursor: "pointer", transition: "all .18s"
+                }}
+              >
+                Simpan Aset
+              </button>
+              {manualAssetInput && (
+                <button
+                  onClick={clearManualAsset}
+                  style={{ background: "none", border: "none", color: "#64748b", fontSize: 12, cursor: "pointer", textDecoration: "underline" }}
+                >
+                  Reset
+                </button>
+              )}
+            </div>
+          </div>
+
+          {/* Deep Dive Accordions */}
+          <div style={{ marginTop: 22, display: "grid", gap: 10 }}>
+            {/* Expandable: Panduan Arsitektur DeFi DLMM & Krystal Vaults */}
+            <ExpandableSection title="⚡ Arsitektur DeFi DLMM & Krystal Auto-Farm Vaults (docs.krystal.app)" defaultOpen={false}>
+              <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(240px, 1fr))", gap: 10 }}>
+                <div style={{ padding: "12px 14px", background: "rgba(255,255,255,0.03)", borderRadius: 8, border: "1px solid rgba(255,255,255,0.05)" }}>
+                  <div style={{ fontSize: 13, fontWeight: 700, color: "#a855f7", marginBottom: 4 }}>🎯 Discrete Price Bins (DLMM)</div>
+                  <div style={{ fontSize: 12, color: "#94a3b8", lineHeight: 1.5 }}>
+                    Likuiditas dikonsentrasikan pada rentang harga aktif (bins). Efisiensi modal meningkat hingga 10-50x dibandingkan model AMM konvensional, menghasilkan fee transaksi harian jauh lebih tinggi.
+                  </div>
+                </div>
+                <div style={{ padding: "12px 14px", background: "rgba(255,255,255,0.03)", borderRadius: 8, border: "1px solid rgba(255,255,255,0.05)" }}>
+                  <div style={{ fontSize: 13, fontWeight: 700, color: "#38bdf8", marginBottom: 4 }}>🤖 Automated Rebalancing AI</div>
+                  <div style={{ fontSize: 12, color: "#94a3b8", lineHeight: 1.5 }}>
+                    Vault Krystal secara otomatis memantau fluktuasi pasar dan menggeser rentang likuiditas aktif saat harga bergerak, mencegah posisi terhenti (out-of-range) tanpa intervensi manual.
+                  </div>
+                </div>
+                <div style={{ padding: "12px 14px", background: "rgba(255,255,255,0.03)", borderRadius: 8, border: "1px solid rgba(255,255,255,0.05)" }}>
+                  <div style={{ fontSize: 13, fontWeight: 700, color: "#22c55e", marginBottom: 4 }}>🌾 Auto-Compounding Yield</div>
+                  <div style={{ fontSize: 12, color: "#94a3b8", lineHeight: 1.5 }}>
+                    Fee perdagangan dan reward LP dikumpulkan secara berkala, di-swap kembali ke underlying token, dan di-reinvestasikan ke dalam pool likuiditas untuk efek bunga berbunga maksimal.
+                  </div>
+                </div>
+                <div style={{ padding: "12px 14px", background: "rgba(255,255,255,0.03)", borderRadius: 8, border: "1px solid rgba(255,255,255,0.05)" }}>
+                  <div style={{ fontSize: 13, fontWeight: 700, color: "#f59e0b", marginBottom: 4 }}>🛡️ Mitigasi Impermanent Loss</div>
+                  <div style={{ fontSize: 12, color: "#94a3b8", lineHeight: 1.5 }}>
+                    Didominasi oleh stablecoin pairs (USDC/USDT) dan liquid staking tokens (SOL/LST, ETH/LST) dengan deviasi harga minim, melindungi modal pokok sembari mencetak return 15-25%+ APR.
+                  </div>
+                </div>
+              </div>
+            </ExpandableSection>
+
+            {/* Expandable: Detail Rincian Biaya Hidup Pokok Bulanan (Editable & Addable) */}
+            <ExpandableSection
+              title={`📋 Rincian Standar Biaya Hidup Pokok (${formatIDR(currentBudget.monthlyLivingExpense)}/bln)`}
+              defaultOpen={false}
+            >
+              {/* Summary bar & Controls */}
+              <div style={{ marginBottom: 14, padding: "12px 14px", background: "rgba(255,255,255,0.03)", borderRadius: 10, border: "1px solid rgba(255,255,255,0.06)", display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 10 }}>
+                <div style={{ display: "flex", alignItems: "center", gap: 14, flexWrap: "wrap" }}>
+                  <div>
+                    <span style={{ fontSize: 11, color: "#94a3b8", display: "block" }}>Gaji Bersih / Pemasukan:</span>
+                    {isEditingSalary ? (
+                      <div style={{ display: "flex", alignItems: "center", gap: 6, marginTop: 2 }}>
+                        <input
+                          type="number"
+                          value={salaryInput}
+                          onChange={(e) => setSalaryInput(e.target.value)}
+                          style={{ width: 130, padding: "4px 8px", fontSize: 12.5, background: "rgba(0,0,0,0.3)", border: "1px solid #6366f1", borderRadius: 6, color: "#fff" }}
+                        />
+                        <button onClick={handleSaveSalary} style={{ padding: "4px 8px", background: "#22c55e", border: "none", borderRadius: 6, color: "#000", fontSize: 11, fontWeight: 700, cursor: "pointer" }}>Simpan</button>
+                        <button onClick={() => setIsEditingSalary(false)} style={{ padding: "4px 8px", background: "transparent", border: "1px solid rgba(255,255,255,0.2)", borderRadius: 6, color: "#94a3b8", fontSize: 11, cursor: "pointer" }}>Batal</button>
+                      </div>
+                    ) : (
+                      <div style={{ display: "flex", alignItems: "center", gap: 6, marginTop: 2 }}>
+                        <strong style={{ fontSize: 14, color: "#86efac" }}>{formatIDR(currentBudget.monthlyIncome)}/bln</strong>
+                        <button onClick={() => { setSalaryInput(String(currentBudget.monthlyIncome)); setIsEditingSalary(true); }} style={{ background: "none", border: "none", color: "#a5b4fc", fontSize: 11, cursor: "pointer", textDecoration: "underline" }}>Edit</button>
+                      </div>
+                    )}
+                  </div>
+                  <div style={{ height: 28, width: 1, background: "rgba(255,255,255,0.1)" }} />
+                  <div>
+                    <span style={{ fontSize: 11, color: "#94a3b8", display: "block" }}>Total Biaya Hidup:</span>
+                    <strong style={{ fontSize: 14, color: "#f87171" }}>{formatIDR(currentBudget.monthlyLivingExpense)}/bln</strong>
+                  </div>
+                  <div style={{ height: 28, width: 1, background: "rgba(255,255,255,0.1)" }} />
+                  <div>
+                    <span style={{ fontSize: 11, color: "#94a3b8", display: "block" }}>Surplus Menabung:</span>
+                    <strong style={{ fontSize: 14, color: "#38bdf8" }}>{formatIDR(currentBudget.targetMonthlySurplus)}/bln ({currentBudget.savingsRate}%)</strong>
                   </div>
                 </div>
 
-                <div style={{ display: "flex", justifyContent: "flex-end", gap: 6, marginTop: 8, paddingTop: 6, borderTop: "1px solid rgba(255,255,255,0.04)" }}>
+                <div style={{ display: "flex", gap: 8 }}>
                   <button
-                    onClick={() => handleOpenEditBudgetItem(item)}
-                    style={{ background: "none", border: "none", color: "#a5b4fc", fontSize: 11, cursor: "pointer", padding: "2px 4px" }}
+                    onClick={handleOpenAddBudgetItem}
+                    style={{
+                      padding: "6px 12px", borderRadius: 8, fontSize: 12, fontWeight: 600,
+                      background: "linear-gradient(135deg, #6366f1, #a855f7)", color: "#fff", border: "none",
+                      cursor: "pointer", display: "flex", alignItems: "center", gap: 5,
+                    }}
                   >
-                    ✏️ Edit
+                    <span>+</span> Tambah Biaya Baru
                   </button>
                   <button
-                    onClick={() => handleDeleteBudgetItem(item.id)}
-                    style={{ background: "none", border: "none", color: "#f87171", fontSize: 11, cursor: "pointer", padding: "2px 4px" }}
+                    onClick={() => {
+                      if (window.confirm && window.confirm("Reset seluruh rincian anggaran biaya hidup ke default bawaan?")) {
+                        onResetBudget?.();
+                      }
+                    }}
+                    style={{
+                      padding: "6px 10px", borderRadius: 8, fontSize: 11.5,
+                      background: "rgba(255,255,255,0.05)", color: "#94a3b8", border: "1px solid rgba(255,255,255,0.1)",
+                      cursor: "pointer",
+                    }}
                   >
-                    🗑️ Hapus
+                    Reset ke Default
                   </button>
                 </div>
               </div>
-            ))}
-          </div>
-        </ExpandableSection>
 
-        {/* Expandable: Asumsi Keuangan & Parameter Pasar */}
-        <ExpandableSection title="📊 Asumsi SWR, Inflasi & Return Pasar" defaultOpen={false}>
-          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(160px, 1fr))", gap: 10 }}>
-            <MiniStat label="Safe Withdrawal Rate" value={`${formatPercent(freedom.withdrawalRate, 2)} (25x)`} />
-            <MiniStat label="Inflasi Tahunan" value={formatPercent(freedom.inflationRate)} />
-            <MiniStat label="Expected Return Investasi" value={formatPercent(freedom.expectedReturnRate)} />
-            <MiniStat label="Pajak & Biaya Investasi" value={formatPercent(freedom.taxAndFeeDrag)} />
-            <MiniStat label="Net Real Return" value={formatPercent(freedom.realNetReturn)} color="#22c55e" />
-            <MiniStat label="USD/IDR Kurs" value={freedom.marketDataStatus === "ok" ? freedom.usdIdrRate?.toLocaleString("id-ID", { maximumFractionDigits: 2 }) : "17.650"} />
+              {/* Grid of living expense items */}
+              <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(210px, 1fr))", gap: 10 }}>
+                {currentBudget.items.map((item) => (
+                  <div
+                    key={item.id}
+                    style={{
+                      padding: "10px 12px", background: "rgba(255,255,255,0.03)", borderRadius: 8,
+                      border: "1px solid rgba(255,255,255,0.06)", display: "flex", flexDirection: "column", justifyContent: "space-between",
+                    }}
+                  >
+                    <div>
+                      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: 4 }}>
+                        <span style={{ fontSize: 12.5, fontWeight: 600, color: "#f1f5f9", display: "flex", alignItems: "center", gap: 5 }}>
+                          <span>{item.icon}</span>
+                          <span>{item.name}</span>
+                        </span>
+                        <span style={{
+                          fontSize: 10, padding: "1px 5px", borderRadius: 4, fontWeight: 600,
+                          background: item.bucket === "wants" ? "rgba(245,158,11,0.15)" : "rgba(59,130,246,0.15)",
+                          color: item.bucket === "wants" ? "#fbbf24" : "#60a5fa",
+                        }}>
+                          {item.bucket === "wants" ? "Keinginan (30%)" : "Kebutuhan (50%)"}
+                        </span>
+                      </div>
+                      <div style={{ fontSize: 15, fontWeight: 700, color: "#e2e8f0", marginTop: 4 }}>
+                        {formatIDR(item.amount)}
+                      </div>
+                      <div style={{ fontSize: 11, color: "#94a3b8", marginTop: 2 }}>
+                        {item.note || "—"}
+                      </div>
+                    </div>
+
+                    <div style={{ display: "flex", justifyContent: "flex-end", gap: 6, marginTop: 8, paddingTop: 6, borderTop: "1px solid rgba(255,255,255,0.04)" }}>
+                      <button
+                        onClick={() => handleOpenEditBudgetItem(item)}
+                        style={{ background: "none", border: "none", color: "#a5b4fc", fontSize: 11, cursor: "pointer", padding: "2px 4px" }}
+                      >
+                        ✏️ Edit
+                      </button>
+                      <button
+                        onClick={() => handleDeleteBudgetItem(item.id)}
+                        style={{ background: "none", border: "none", color: "#f87171", fontSize: 11, cursor: "pointer", padding: "2px 4px" }}
+                      >
+                        🗑️ Hapus
+                      </button>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </ExpandableSection>
+
+            {/* Expandable: Asumsi Keuangan & Parameter Pasar */}
+            <ExpandableSection title="📊 Asumsi SWR, Inflasi & Return Pasar" defaultOpen={false}>
+              <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(160px, 1fr))", gap: 10 }}>
+                <MiniStat label="Safe Withdrawal Rate" value={`${formatPercent(freedom.withdrawalRate, 2)} (25x)`} />
+                <MiniStat label="Inflasi Tahunan" value={formatPercent(freedom.inflationRate)} />
+                <MiniStat label="Expected Return Investasi" value={formatPercent(freedom.expectedReturnRate)} />
+                <MiniStat label="Pajak & Biaya Investasi" value={formatPercent(freedom.taxAndFeeDrag)} />
+                <MiniStat label="Net Real Return" value={formatPercent(freedom.realNetReturn)} color="#22c55e" />
+                <MiniStat label="USD/IDR Kurs" value={freedom.marketDataStatus === "ok" ? freedom.usdIdrRate?.toLocaleString("id-ID", { maximumFractionDigits: 2 }) : "17.650"} />
+              </div>
+            </ExpandableSection>
           </div>
-        </ExpandableSection>
-      </div>
+        </div>
+      </section>
 
 
       {/* Recent transactions */}
@@ -3864,49 +4000,75 @@ export default function App({ onLogout }) {
 
       <header style={{
         position: "sticky", top: 0, zIndex: 100,
-        borderBottom: "1px solid var(--border)",
-        background: "linear-gradient(180deg, rgba(5,7,13,0.92), rgba(5,7,13,0.85))",
-        backdropFilter: "blur(14px) saturate(140%)",
-        WebkitBackdropFilter: "blur(14px) saturate(140%)",
+        borderBottom: "1px solid rgba(255,255,255,0.08)",
+        background: "rgba(5,7,13,0.85)",
+        backdropFilter: "blur(18px)",
+        WebkitBackdropFilter: "blur(18px)",
       }}>
         <div style={{
+          maxWidth: 1480,
+          margin: "0 auto",
           width: "100%", padding: isMobile
-            ? "8px 12px"
-            : "0 clamp(14px, 2.4vw, 32px)",
+            ? "10px 14px"
+            : "12px clamp(16px, 2.4vw, 32px)",
           display: "flex", alignItems: "center", justifyContent: "space-between",
-          minHeight: isMobile ? 48 : 62, gap: 12,
+          minHeight: isMobile ? 48 : 64, gap: 16,
           flexDirection: "row",
         }}>
           <div style={{ display: "flex", alignItems: "center", gap: 10, width: isMobile ? "100%" : "auto", justifyContent: isMobile ? "space-between" : "flex-start" }}>
-            <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-              <span style={{
-                fontSize: 20, color: "#7c9cff",
-                textShadow: "0 0 14px rgba(124,156,255,0.6)",
-              }}>◈</span>
-              <span style={{ fontWeight: 700, fontSize: 17, letterSpacing: "-0.02em" }}>FinTrack</span>
-              <span className="neon-text" style={{ fontSize: 11, fontWeight: 700, letterSpacing: "0.14em" }}>/ID</span>
+            <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+              <div style={{
+                width: 34, height: 34, borderRadius: 10,
+                background: "linear-gradient(135deg, #6366f1, #a855f7)",
+                display: "flex", alignItems: "center", justifyContent: "center",
+                fontSize: 15, fontWeight: 700, color: "#fff",
+                boxShadow: "0 0 22px rgba(99,102,241,.55)"
+              }}>
+                ₣
+              </div>
+              <div style={{ display: "flex", alignItems: "baseline", gap: 7 }}>
+                <span style={{ fontSize: 17, fontWeight: 700, letterSpacing: "-0.02em", color: "#f8fafc" }}>FinTrack</span>
+                <span style={{
+                  fontFamily: "'JetBrains Mono', monospace",
+                  fontSize: 10, fontWeight: 700, color: "#a5b4fc",
+                  background: "rgba(99,102,241,.14)", border: "1px solid rgba(99,102,241,.32)",
+                  borderRadius: 6, padding: "2px 6px"
+                }}>/ID</span>
+              </div>
             </div>
             {/* Mobile: show stats + logout inline with branding */}
             {isMobile && (
               <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-                <span style={{
-                  padding: "3px 8px", borderRadius: 99, fontSize: 11,
-                  border: "1px solid var(--border)",
-                  background: "rgba(34,197,94,0.08)",
-                  color: "#86efac", fontWeight: 600, letterSpacing: "0.04em",
-                }}>● {filteredTransactions.length} txs</span>
-                <button onClick={onLogout} className="btn-logout" style={{
-                  background: "transparent", border: "1px solid var(--border)",
-                  color: "var(--text-dim)", borderRadius: 9, padding: "5px 10px",
-                  fontSize: 11, cursor: "pointer", fontFamily: "inherit",
-                }}>Logout</button>
+                <div style={{
+                  display: "flex", alignItems: "center", gap: 6,
+                  padding: "4px 9px", borderRadius: 9,
+                  border: "1px solid rgba(34,197,94,.25)",
+                  background: "rgba(34,197,94,.08)",
+                }}>
+                  <span style={{
+                    width: 6, height: 6, borderRadius: "50%", background: "#22c55e",
+                    boxShadow: "0 0 8px #22c55e", animation: "dcPulse 2.4s ease-in-out infinite"
+                  }} />
+                  <span style={{ fontFamily: "'JetBrains Mono', monospace", fontSize: 11.5, color: "#86efac", fontWeight: 600 }}>
+                    {filteredTransactions.length} txs
+                  </span>
+                </div>
+                <button onClick={onLogout} style={{
+                  background: "rgba(255,255,255,0.03)", border: "1px solid rgba(255,255,255,0.09)",
+                  color: "#94a3b8", borderRadius: 8, padding: "5px 10px",
+                  fontSize: 11.5, cursor: "pointer", fontFamily: "inherit",
+                }}>Keluar</button>
               </div>
             )}
           </div>
 
           {/* Desktop nav — hidden on mobile (bottom nav takes over) */}
           {!isMobile && (
-            <nav role="tablist" aria-label="Main navigation" className="desktop-nav" style={{ display: "grid", gridTemplateColumns: "repeat(4, auto)", gap: 4, padding: 4, borderRadius: 12, border: "1px solid var(--border)", background: "rgba(255,255,255,0.03)" }}>
+            <nav role="tablist" aria-label="Navigasi utama" style={{
+              display: "flex", gap: 6, padding: 4,
+              borderRadius: 12, border: "1px solid rgba(255,255,255,0.07)",
+              background: "rgba(255,255,255,0.03)"
+            }}>
               {NAV.map(n => {
                 const active = page === n.id;
                 return (
@@ -3915,24 +4077,23 @@ export default function App({ onLogout }) {
                     role="tab"
                     aria-selected={active}
                     aria-controls={`panel-${n.id}`}
-                    className={`nav-tab ${active ? "nav-tab-active" : ""}`}
                     onClick={() => setPage(n.id)}
                     style={{
-                      display: "flex", alignItems: "center", justifyContent: "center", gap: 8,
-                      padding: "7px 14px", borderRadius: 9,
-                      border: "1px solid transparent",
+                      display: "flex", alignItems: "center", gap: 7,
+                      padding: "8px 14px", borderRadius: 9,
+                      border: `1px solid ${active ? "rgba(99,102,241,0.4)" : "transparent"}`,
                       background: active
-                        ? "linear-gradient(135deg, rgba(124,156,255,0.22), rgba(168,85,247,0.18))"
+                        ? "linear-gradient(135deg, rgba(99,102,241,0.24), rgba(168,85,247,0.18))"
                         : "transparent",
-                      color: active ? "#e0e7ff" : "var(--text-mute)",
-                      borderColor: active ? "rgba(124,156,255,0.35)" : "transparent",
+                      color: active ? "#f1f5f9" : "#94a3b8",
                       fontSize: 13, fontWeight: 600, cursor: "pointer",
                       transition: "all .18s ease",
-                      boxShadow: active ? "0 10px 28px -14px rgba(124,156,255,0.6)" : "none",
+                      boxShadow: active ? "0 8px 24px -8px rgba(99,102,241,0.6)" : "none",
                       minWidth: 0,
                     }}
                   >
-                    <span style={{ fontSize: 14 }}>{n.icon}</span> {n.label}
+                    <span style={{ fontFamily: "'JetBrains Mono', monospace", fontSize: 13, opacity: active ? 1 : 0.8 }}>{n.icon}</span>
+                    <span>{n.label}</span>
                   </button>
                 );
               })}
@@ -3941,18 +4102,44 @@ export default function App({ onLogout }) {
 
           {/* Desktop stats + logout */}
           {!isMobile && (
-            <div style={{ display: "flex", alignItems: "center", gap: 10, fontSize: 12.5, color: "var(--text-mute)" }}>
-              <span style={{
-                padding: "4px 10px", borderRadius: 99,
-                border: "1px solid var(--border)",
-                background: "rgba(34,197,94,0.08)",
-                color: "#86efac", fontWeight: 600, letterSpacing: "0.04em",
-              }}>● {filteredTransactions.length} txs</span>
-              <button onClick={onLogout} className="btn-logout" style={{
-                background: "transparent", border: "1px solid var(--border)",
-                color: "var(--text-dim)", borderRadius: 9, padding: "6px 12px",
-                fontSize: 12, cursor: "pointer", fontFamily: "inherit",
-              }}>Logout</button>
+            <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+              <div style={{
+                display: "flex", alignItems: "center", gap: 7,
+                padding: "7px 11px", borderRadius: 9,
+                border: "1px solid rgba(34,197,94,.25)",
+                background: "rgba(34,197,94,.08)",
+              }}>
+                <span style={{
+                  width: 6, height: 6, borderRadius: "50%", background: "#22c55e",
+                  boxShadow: "0 0 8px #22c55e", animation: "dcPulse 2.4s ease-in-out infinite"
+                }} />
+                <span style={{ fontFamily: "'JetBrains Mono', monospace", fontSize: 12, fontWeight: 600, color: "#86efac", fontVariantNumeric: "tabular-nums" }}>
+                  {filteredTransactions.length} txs
+                </span>
+              </div>
+
+              <button
+                onClick={onLogout}
+                aria-label="Akun & Keluar"
+                style={{
+                  display: "flex", alignItems: "center", gap: 8,
+                  padding: "5px 11px 5px 5px", borderRadius: 9,
+                  border: "1px solid rgba(255,255,255,0.09)", background: "rgba(255,255,255,0.03)",
+                  color: "#94a3b8", fontSize: 12.5, fontWeight: 500, cursor: "pointer",
+                  transition: "all .18s"
+                }}
+                onMouseEnter={e => { e.currentTarget.style.color = "#fda4af"; e.currentTarget.style.borderColor = "rgba(244,63,94,.35)"; }}
+                onMouseLeave={e => { e.currentTarget.style.color = "#94a3b8"; e.currentTarget.style.borderColor = "rgba(255,255,255,0.09)"; }}
+              >
+                <span style={{
+                  width: 24, height: 24, borderRadius: 7,
+                  background: "linear-gradient(135deg, #334155, #1e293b)",
+                  border: "1px solid rgba(255,255,255,0.1)",
+                  display: "flex", alignItems: "center", justifyContent: "center",
+                  fontSize: 11, fontWeight: 700, color: "#e2e8f0"
+                }}>RA</span>
+                <span>Keluar</span>
+              </button>
             </div>
           )}
         </div>
