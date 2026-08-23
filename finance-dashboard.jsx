@@ -915,7 +915,7 @@ export const PORTFOLIO_PROFILES = {
   },
   hybrid_defi: {
     id: "hybrid_defi",
-    name: "⚡ Hybrid DeFi Yield (Recommended)",
+    name: "⚡ Hybrid DeFi Yield",
     tagline: "Stocks Index + Krystal DLMM & Auto-Farm Vaults",
     expectedGrossReturn: 0.145,
     taxAndDrag: 0.018,
@@ -2374,24 +2374,38 @@ function DashboardPage({
                 {Object.values(PORTFOLIO_PROFILES).map((p) => {
                   const active = (portfolioProfile || "hybrid_defi") === p.id;
                   const isRec = p.id === "hybrid_defi";
-                  const isHigh = p.id === "defi_yield";
+                  const isHigh = p.id === "defi_max" || p.id === "defi_yield";
                   return (
                     <button
                       key={p.id}
                       aria-pressed={active}
                       onClick={() => setPortfolioProfile?.(p.id)}
                       style={{
-                        position: "relative", display: "grid", gap: 6, padding: 14, borderRadius: 13,
+                        position: "relative", display: "grid", gap: 6, padding: "14px 14px 12px", borderRadius: 13,
                         border: `1px solid ${active ? "rgba(99,102,241,.65)" : "rgba(255,255,255,.08)"}`,
                         background: active ? "rgba(99,102,241,.18)" : "rgba(255,255,255,.025)",
                         color: "#f1f5f9", textAlign: "left", cursor: "pointer", transition: "all .2s",
                         boxShadow: active ? "0 8px 26px -8px rgba(99,102,241,.5)" : "none"
                       }}
                     >
-                      <span style={{ display: "flex", alignItems: "center", gap: 8 }}>
-                        <span aria-hidden="true" style={{ fontSize: 15 }}>{p.icon || "⚙️"}</span>
-                        <span style={{ fontSize: 13.5, fontWeight: 600, letterSpacing: "-0.01em" }}>{p.name}</span>
-                      </span>
+                      <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8 }}>
+                        <span style={{ fontSize: 13.5, fontWeight: 600, letterSpacing: "-0.01em", color: active ? "#e0e7ff" : "#f1f5f9" }}>
+                          {p.name}
+                        </span>
+                        {(isRec || isHigh) && (
+                          <span style={{
+                            flexShrink: 0,
+                            fontFamily: "'JetBrains Mono', monospace", fontSize: 9.5, fontWeight: 700,
+                            letterSpacing: ".08em", textTransform: "uppercase", whiteSpace: "nowrap",
+                            color: isRec ? "#fcd34d" : "#ec4899",
+                            background: isRec ? "rgba(245,158,11,.14)" : "rgba(236,72,153,.14)",
+                            border: `1px solid ${isRec ? "rgba(245,158,11,.3)" : "rgba(236,72,153,.3)"}`,
+                            borderRadius: 5, padding: "2px 6px"
+                          }}>
+                            {isRec ? "RECOMMENDED" : "HIGH YIELD"}
+                          </span>
+                        )}
+                      </div>
                       <span style={{ fontSize: 11.5, color: "#94a3b8", lineHeight: 1.5 }}>{p.tagline}</span>
                       <span style={{ display: "flex", alignItems: "center", gap: 8, marginTop: 2 }}>
                         <span style={{ fontFamily: "'JetBrains Mono', monospace", fontSize: 12, fontWeight: 700, color: "#86efac", fontVariantNumeric: "tabular-nums" }}>
@@ -2399,19 +2413,6 @@ function DashboardPage({
                         </span>
                         <span style={{ fontSize: 10.5, color: "#64748b" }}>net compound</span>
                       </span>
-                      {(isRec || isHigh) && (
-                        <span style={{
-                          position: "absolute", top: 12, right: 12,
-                          fontFamily: "'JetBrains Mono', monospace", fontSize: 9.5, fontWeight: 700,
-                          letterSpacing: ".08em", textTransform: "uppercase", whiteSpace: "nowrap",
-                          color: isRec ? "#fcd34d" : "#ec4899",
-                          background: isRec ? "rgba(245,158,11,.14)" : "rgba(236,72,153,.14)",
-                          border: `1px solid ${isRec ? "rgba(245,158,11,.3)" : "rgba(236,72,153,.3)"}`,
-                          borderRadius: 5, padding: "2px 6px"
-                        }}>
-                          {isRec ? "RECOMMENDED" : "HIGH YIELD"}
-                        </span>
-                      )}
                     </button>
                   );
                 })}
