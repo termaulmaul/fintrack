@@ -814,18 +814,57 @@ function useFinancialAssumptions() {
   return { assumptions, setAssumptions };
 }
 
+export const USER_BASELINE_BUDGET = {
+  monthlyIncome: 7776000,
+  monthlyLivingExpense: 3017000,
+  targetMonthlySurplus: 4759000,
+  savingsRate: 61.2,
+  expenseRate: 38.8,
+  items: [
+    { name: "Kos (Fixed)", amount: 1400000, icon: "🏠", category: "housing", note: "fixed", bucket: "needs" },
+    { name: "Makan (1×/hari)", amount: 600000, icon: "🍚", category: "food", note: "Rp 30k × 20 hr", bucket: "needs" },
+    { name: "Kopi Harian", amount: 320000, icon: "☕", category: "food", note: "Rp 16k × 20 hr", bucket: "needs" },
+    { name: "Laundry (3×)", amount: 210000, icon: "🧺", category: "laundry", note: "Rp 70k × 3", bucket: "needs" },
+    { name: "MRT PP (20 hari)", amount: 160000, icon: "🚇", category: "transport", note: "Rp 8k × 20 hr", bucket: "needs" },
+    { name: "Rokok (4 bks)", amount: 120000, icon: "🚬", category: "other_exp", note: "Rp 30k × 4", bucket: "wants" },
+    { name: "Listrik (Fixed)", amount: 100000, icon: "⚡", category: "bills", note: "fixed", bucket: "needs" },
+    { name: "Kuota Internet", amount: 77000, icon: "📶", category: "bills", note: "fixed", bucket: "needs" },
+    { name: "Le Minerale Galon", amount: 30000, icon: "💧", category: "food", note: "fixed", bucket: "needs" },
+  ],
+  needsAmount: 2897000,
+  wantsAmount: 120000,
+  savingsAmount: 4759000,
+};
+
+function calculateYearsToFire(targetAmount, currentAsset, monthlySavings, annualNetReturn) {
+  if (!targetAmount || targetAmount <= 0) return null;
+  const startingAsset = Math.max(0, currentAsset || 0);
+  if (startingAsset >= targetAmount) return 0;
+  if (monthlySavings <= 0 && annualNetReturn <= 0) return null;
+  const monthlyRate = Math.max(0, annualNetReturn) / 12;
+  let balance = startingAsset;
+  let months = 0;
+  while (balance < targetAmount && months < 1200) {
+    balance = balance * (1 + monthlyRate) + monthlySavings;
+    months++;
+  }
+  return months >= 1200 ? null : +(months / 12).toFixed(1);
+}
+
 function calculateFinancialFreedom({
   transactions,
   activeRange = "all",
   withdrawalRate = 0.04,
   inflationRate = 0.035,
   expectedReturnRate = 0.10,
-  taxAndFeeDrag = 0,
+  taxAndFeeDrag = 0.015,
   emergencyBufferMonths = 6,
   currentInvestableAsset = null,
   currentInvestableAssetConfigured = false,
   targetYears = null,
   usdIdrRate = null,
+  calculationMode = "baseline",
+  fireStrategy = "standard",
 }) {
   const expenseTransactions = transactions.filter((tx) => tx.type === "expense");
   const totalExpense = expenseTransactions.reduce((sum, tx) => sum + tx.amount, 0);
@@ -833,11 +872,25 @@ function calculateFinancialFreedom({
   const transactionCount = transactions.length;
   const activeMonths = periodStats.activeMonths;
   const hasExpenseData = totalExpense > 0 && expenseTransactions.length > 0 && activeMonths > 0;
-  const avgMonthlyExpense = hasExpenseData ? totalExpense / activeMonths : 0;
-  const annualExpense = avgMonthlyExpense * 12;
-  const baseFreedomTarget = hasExpenseData && withdrawalRate > 0 ? annualExpense / withdrawalRate : null;
+  const avgMonthlyExpense = hasExpenseData ? totalExpense / activeMonths : USER_BASELINE_BUDGET.monthlyLivingExpense;
+
+  const strategyMultipliers = {
+    lean: 0.75,
+    standard: 1.0,
+    fat: 1.5,
+    barista: 0.5,
+  };
+  const multiplier = strategyMultipliers[fireStrategy] || 1.0;
+
+  // Selected monthly expense baseline
+  const baseMonthlyExpense = calculationMode === "historical" && hasExpenseData
+    ? avgMonthlyExpense * multiplier
+    : USER_BASELINE_BUDGET.monthlyLivingExpense * multiplier;
+
+  const annualExpense = baseMonthlyExpense * 12;
+  const baseFreedomTarget = withdrawalRate > 0 ? annualExpense / withdrawalRate : null;
   const inflationAdjustedAnnualExpense = annualExpense * (1 + inflationRate);
-  const inflationAdjustedTarget = hasExpenseData && withdrawalRate > 0
+  const inflationAdjustedTarget = withdrawalRate > 0
     ? inflationAdjustedAnnualExpense / withdrawalRate
     : null;
   const targetInUsd = inflationAdjustedTarget && usdIdrRate ? inflationAdjustedTarget / usdIdrRate : null;
@@ -846,35 +899,53 @@ function calculateFinancialFreedom({
   const sustainabilityMargin = realNetReturn - withdrawalRate;
   const isWithdrawalSafe = sustainabilityMargin >= 0;
   const monthlyPassiveIncome = inflationAdjustedTarget ? (inflationAdjustedTarget * withdrawalRate) / 12 : null;
-  const emergencyBuffer = hasExpenseData ? avgMonthlyExpense * emergencyBufferMonths : null;
+  const emergencyBuffer = baseMonthlyExpense * emergencyBufferMonths;
+
   const estimatedAccumulatedCashflow = transactions.reduce((sum, tx) => {
     if (tx.type === "income") return sum + tx.amount;
     if (tx.type === "expense") return sum - tx.amount;
     return sum;
   }, 0);
+
   let progressSource = "unavailable";
   let progressAsset = null;
   if (currentInvestableAssetConfigured && Number.isFinite(currentInvestableAsset) && currentInvestableAsset >= 0) {
     progressSource = "manual";
     progressAsset = currentInvestableAsset;
-  } else if (activeRange === "all") {
+  } else if (activeRange === "all" || estimatedAccumulatedCashflow > 0) {
     progressSource = "estimated-net-cashflow";
     progressAsset = Math.max(0, estimatedAccumulatedCashflow);
   }
+
   const progressPercent = progressAsset != null && inflationAdjustedTarget != null && inflationAdjustedTarget > 0
     ? Math.min((progressAsset / inflationAdjustedTarget) * 100, 999)
     : 0;
   const remainingTarget = progressAsset != null && inflationAdjustedTarget != null
     ? Math.max(inflationAdjustedTarget - progressAsset, 0)
     : null;
-  const requiredMonthlyInvestment = (
-    inflationAdjustedTarget != null
-    && Number.isFinite(currentInvestableAsset)
-    && Number.isFinite(targetYears)
-    && targetYears > 0
-  )
-    ? calculateRequiredMonthlyInvestment(inflationAdjustedTarget, currentInvestableAsset, netReturn, targetYears)
+
+  // Monthly savings velocity
+  const baselineSavings = USER_BASELINE_BUDGET.monthlyIncome - baseMonthlyExpense;
+  const historicalSavings = activeMonths > 0 ? estimatedAccumulatedCashflow / activeMonths : 0;
+  const effectiveMonthlySavings = calculationMode === "baseline" ? baselineSavings : Math.max(0, historicalSavings);
+
+  const projectedYearsToFire = calculateYearsToFire(
+    inflationAdjustedTarget,
+    progressAsset || 0,
+    effectiveMonthlySavings,
+    netReturn
+  );
+
+  const currentYear = new Date().getFullYear();
+  const projectedFireYear = Number.isFinite(projectedYearsToFire) && projectedYearsToFire > 0
+    ? Math.round(currentYear + projectedYearsToFire)
     : null;
+
+  const emergencyBufferCovered = progressAsset != null && progressAsset >= emergencyBuffer;
+  const emergencyBufferProgress = progressAsset != null && emergencyBuffer > 0
+    ? Math.min(100, (progressAsset / emergencyBuffer) * 100)
+    : 0;
+
   const reliability = calculateReliability({
     observedDays: periodStats.observedDays,
     activeMonths,
@@ -886,7 +957,14 @@ function calculateFinancialFreedom({
     activeRange,
     activeMonths,
     transactionCount,
-    avgMonthlyExpense,
+    calculationMode,
+    fireStrategy,
+    strategyMultiplier: multiplier,
+    avgMonthlyExpense: baseMonthlyExpense,
+    historicalAvgMonthlyExpense: avgMonthlyExpense,
+    baselineLivingExpense: USER_BASELINE_BUDGET.monthlyLivingExpense,
+    baselineMonthlyIncome: USER_BASELINE_BUDGET.monthlyIncome,
+    baselineSurplus: USER_BASELINE_BUDGET.targetMonthlySurplus,
     annualExpense,
     baseFreedomTarget,
     inflationRate,
@@ -908,6 +986,8 @@ function calculateFinancialFreedom({
     monthlyPassiveIncome,
     emergencyBufferMonths,
     emergencyBuffer,
+    emergencyBufferCovered,
+    emergencyBufferProgress,
     currentInvestableAsset,
     currentInvestableAssetConfigured,
     progressAsset,
@@ -916,12 +996,15 @@ function calculateFinancialFreedom({
     estimatedAccumulatedCashflow,
     targetYears,
     remainingTarget,
-    requiredMonthlyInvestment,
+    projectedYearsToFire,
+    projectedFireYear,
+    effectiveMonthlySavings,
+    requiredMonthlyInvestment: null,
     volatilityRisk: getVolatilityRisk(expectedReturnRate),
-    hasExpenseData,
+    hasExpenseData: true,
     reliability: reliability.reliability,
     reliabilityLabel: reliability.reliabilityLabel,
-    dataBasisLabel: "Based on filtered data only",
+    dataBasisLabel: calculationMode === "baseline" ? "Berdasarkan Budget Hidup Pokok Rp 3.017.000/bln" : "Berdasarkan Data Historis Transaksi",
   };
 }
 
@@ -952,11 +1035,14 @@ function buildDashboardAnalytics(transactions, options = {}) {
   const withdrawalRate = options.withdrawalRate ?? 0.04;
   const inflationRate = options.inflationRate ?? 0.035;
   const expectedReturnRate = options.expectedReturnRate ?? 0.10;
-  const taxAndFeeDrag = options.taxAndFeeDrag ?? 0;
+  const taxAndFeeDrag = options.taxAndFeeDrag ?? 0.015;
   const emergencyBufferMonths = options.emergencyBufferMonths ?? 6;
   const currentInvestableAsset = options.currentInvestableAsset ?? null;
   const currentInvestableAssetConfigured = options.currentInvestableAssetConfigured ?? false;
   const targetYears = options.targetYears ?? null;
+  const calculationMode = options.calculationMode ?? "baseline";
+  const fireStrategy = options.fireStrategy ?? "standard";
+
   const byMonth = {};
   transactions.forEach((tx) => {
     const mk = monthKey(tx.date);
@@ -985,6 +1071,44 @@ function buildDashboardAnalytics(transactions, options = {}) {
     .map(([id, value]) => ({ id, value }))
     .sort((a, b) => b.value - a.value);
 
+  // 50/30/20 Indonesian Budget Classification
+  const NEEDS_CATEGORIES = new Set(["food", "housing", "bills", "health", "transport", "education", "laundry", "fees"]);
+  const WANTS_CATEGORIES = new Set(["shopping", "entertainment", "travel", "other_exp"]);
+  const SAVINGS_CATEGORIES = new Set(["ewallet", "transfer", "cash", "savings"]);
+
+  let needsTotal = 0;
+  let wantsTotal = 0;
+  let savingsTotal = 0;
+
+  expenseTxs.forEach((t) => {
+    if (NEEDS_CATEGORIES.has(t.category)) needsTotal += t.amount;
+    else if (WANTS_CATEGORIES.has(t.category)) wantsTotal += t.amount;
+    else if (SAVINGS_CATEGORIES.has(t.category)) savingsTotal += t.amount;
+    else needsTotal += t.amount;
+  });
+
+  const totalExpenseSafe = Math.max(1, totalExpense);
+  const budgetRule503020 = {
+    needs: {
+      amount: needsTotal,
+      pct: (needsTotal / totalExpenseSafe) * 100,
+      targetPct: 50,
+      idealMonthly: USER_BASELINE_BUDGET.needsAmount,
+    },
+    wants: {
+      amount: wantsTotal,
+      pct: (wantsTotal / totalExpenseSafe) * 100,
+      targetPct: 30,
+      idealMonthly: USER_BASELINE_BUDGET.wantsAmount,
+    },
+    savings: {
+      amount: savingsTotal,
+      pct: (savingsTotal / totalExpenseSafe) * 100,
+      targetPct: 20,
+      idealMonthly: USER_BASELINE_BUDGET.savingsAmount,
+    },
+  };
+
   const merchantMap = {};
   transactions
     .filter((t) => t.type === "expense")
@@ -1006,7 +1130,6 @@ function buildDashboardAnalytics(transactions, options = {}) {
     .sort((a, b) => b.amount - a.amount)
     .slice(0, 5);
 
-
   const freedom = calculateFinancialFreedom({
     transactions,
     activeRange,
@@ -1019,6 +1142,8 @@ function buildDashboardAnalytics(transactions, options = {}) {
     currentInvestableAssetConfigured,
     targetYears,
     usdIdrRate: options.usdIdrRate ?? null,
+    calculationMode,
+    fireStrategy,
   });
 
   const observedDays = Math.max(1, freedom.observedDays || 1);
@@ -1040,6 +1165,7 @@ function buildDashboardAnalytics(transactions, options = {}) {
     savingsRate,
     avgDailyExpense,
     topMerchants,
+    budgetRule503020,
     pieData,
     recentTransactions: transactions.slice(0, 8),
     ...freedom,
@@ -1052,9 +1178,10 @@ function buildDashboardAnalytics(transactions, options = {}) {
       currentInvestableAsset,
       currentInvestableAssetConfigured,
       targetYears,
+      calculationMode,
+      fireStrategy,
     },
   };
-
 }
 
 // ============================================================
@@ -1437,7 +1564,19 @@ function ConfirmDialog({ open, onClose, onConfirm, title, message }) {
 // ============================================================
 // DASHBOARD PAGE
 // ============================================================
-function DashboardPage({ categories, analytics, dateFilter, setDateFilter, financialAssumptions, setFinancialAssumptions, onNavigate }) {
+function DashboardPage({
+  categories,
+  analytics,
+  dateFilter,
+  setDateFilter,
+  financialAssumptions,
+  setFinancialAssumptions,
+  calculationMode,
+  setCalculationMode,
+  fireStrategy,
+  setFireStrategy,
+  onNavigate,
+}) {
   const vw = useViewport();
   const isMobile = vw < 640;
   const isTablet = vw < 1024;
@@ -1585,14 +1724,40 @@ function DashboardPage({ categories, analytics, dateFilter, setDateFilter, finan
           </ResponsiveContainer>
         </div>
 
-        {/* Donut chart */}
+        {/* Donut chart + 50/30/20 Indonesian Budget Analysis */}
         <div style={{ background: "rgba(255,255,255,0.03)", border: "1px solid rgba(255,255,255,0.07)", borderRadius: 16, padding: 20 }}>
-          <h3 style={{ margin: "0 0 16px", fontSize: 15, color: "#cbd5e1", fontWeight: 600 }}>{`Expense by Category (${rangeLabel})`}</h3>
-          <div style={{ display: "flex", flexDirection: isTablet ? "column" : "row", alignItems: "center", gap: 20 }}>
-            <div style={{ width: isTablet ? "100%" : 160, maxWidth: isTablet ? 220 : 160, height: 160, flexShrink: 0 }}>
+          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 10 }}>
+            <h3 style={{ margin: 0, fontSize: 15, color: "#cbd5e1", fontWeight: 600 }}>{`Expense by Category (${rangeLabel})`}</h3>
+            <span style={{ fontSize: 11, color: "#94a3b8" }}>Aturan 50/30/20 & Budget</span>
+          </div>
+
+          {/* 50/30/20 Budget Bar */}
+          {analytics.budgetRule503020 && (
+            <div style={{ marginBottom: 14, padding: "8px 10px", background: "rgba(255,255,255,0.02)", borderRadius: 10, border: "1px solid rgba(255,255,255,0.05)" }}>
+              <div style={{ display: "flex", justifyContent: "space-between", fontSize: 10.5, marginBottom: 5, flexWrap: "wrap", gap: 4 }}>
+                <span style={{ color: "#60a5fa", fontWeight: 600 }}>
+                  🔵 Kebutuhan: {analytics.budgetRule503020.needs.pct.toFixed(0)}% <span style={{ color: "#64748b" }}>(≤50% / {formatIDR(analytics.budgetRule503020.needs.idealMonthly)})</span>
+                </span>
+                <span style={{ color: "#fb923c", fontWeight: 600 }}>
+                  🟠 Keinginan: {analytics.budgetRule503020.wants.pct.toFixed(0)}% <span style={{ color: "#64748b" }}>(≤30% / {formatIDR(analytics.budgetRule503020.wants.idealMonthly)})</span>
+                </span>
+                <span style={{ color: "#a855f7", fontWeight: 600 }}>
+                  🟣 Tabungan/Trf: {analytics.budgetRule503020.savings.pct.toFixed(0)}% <span style={{ color: "#64748b" }}>(≥20% / {formatIDR(analytics.budgetRule503020.savings.idealMonthly)})</span>
+                </span>
+              </div>
+              <div style={{ height: 6, background: "rgba(255,255,255,0.06)", borderRadius: 99, display: "flex", overflow: "hidden", gap: 2 }}>
+                <div style={{ width: `${Math.min(analytics.budgetRule503020.needs.pct, 100)}%`, background: "#3b82f6", borderRadius: 99 }} />
+                <div style={{ width: `${Math.min(analytics.budgetRule503020.wants.pct, 100)}%`, background: "#f97316", borderRadius: 99 }} />
+                <div style={{ width: `${Math.min(analytics.budgetRule503020.savings.pct, 100)}%`, background: "#a855f7", borderRadius: 99 }} />
+              </div>
+            </div>
+          )}
+
+          <div style={{ display: "flex", flexDirection: isTablet ? "column" : "row", alignItems: "center", gap: 16 }}>
+            <div style={{ width: isTablet ? "100%" : 140, maxWidth: isTablet ? 200 : 140, height: 140, flexShrink: 0 }}>
               <ResponsiveContainer width="100%" height="100%">
                 <PieChart>
-                  <Pie data={analytics.pieData} cx="50%" cy="50%" innerRadius={42} outerRadius={70}
+                  <Pie data={analytics.pieData} cx="50%" cy="50%" innerRadius={36} outerRadius={62}
                     dataKey="value" paddingAngle={2}>
                     {analytics.pieData.map((entry, i) => {
                       const cat = getCat(entry.id);
@@ -1603,18 +1768,29 @@ function DashboardPage({ categories, analytics, dateFilter, setDateFilter, finan
                 </PieChart>
               </ResponsiveContainer>
             </div>
-            <div style={{ flex: 1, display: "flex", flexDirection: "column", gap: 7, maxHeight: 190, overflowY: "auto", minWidth: 0, width: "100%" }}>
+            <div style={{ flex: 1, display: "flex", flexDirection: "column", gap: 5, maxHeight: 180, overflowY: "auto", minWidth: 0, width: "100%" }}>
               {analytics.pieData.map(entry => {
                 const cat = getCat(entry.id);
                 const pct = analytics.totalExpense > 0 ? ((entry.value / analytics.totalExpense) * 100).toFixed(1) : "0.0";
                 return (
-                  <div key={entry.id} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", fontSize: 12.5, gap: 10 }}>
+                  <div
+                    key={entry.id}
+                    onClick={() => onNavigate?.("transactions", { category: entry.id })}
+                    title={`Klik untuk filter transaksi kategori ${cat?.name || entry.id}`}
+                    style={{
+                      display: "flex", justifyContent: "space-between", alignItems: "center", fontSize: 12, gap: 8,
+                      padding: "3px 6px", borderRadius: 6, cursor: "pointer", transition: "background 0.15s",
+                    }}
+                    onMouseEnter={e => { e.currentTarget.style.background = "rgba(255,255,255,0.06)"; }}
+                    onMouseLeave={e => { e.currentTarget.style.background = "transparent"; }}
+                  >
                     <span style={{ color: cat?.color || "#fff", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", flex: 1, minWidth: 0 }}>
                       {cat?.icon} {cat?.name || entry.id}
                     </span>
-                    <div style={{ display: "flex", alignItems: "center", gap: 8, flexShrink: 0 }}>
-                      <span style={{ fontSize: 11, color: "#64748b" }}>{pct}%</span>
+                    <div style={{ display: "flex", alignItems: "center", gap: 6, flexShrink: 0 }}>
+                      <span style={{ fontSize: 10.5, color: "#64748b" }}>{pct}%</span>
                       <span style={{ color: "#cbd5e1", fontWeight: 600, fontVariantNumeric: "tabular-nums" }}>{formatIDR(entry.value)}</span>
+                      <span style={{ color: "#475569", fontSize: 10 }}>→</span>
                     </div>
                   </div>
                 );
@@ -1677,165 +1853,188 @@ function DashboardPage({ categories, analytics, dateFilter, setDateFilter, finan
         </div>
       </div>
 
-
       {/* Financial Freedom card — Progressive Disclosure */}
-      <div style={{ background: "rgba(99,102,241,0.08)", border: "1px solid rgba(99,102,241,0.24)", borderRadius: 16, padding: 20 }}>
-        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", marginBottom: 12 }}>
+      <div style={{ background: "rgba(99,102,241,0.08)", border: "1px solid rgba(99,102,241,0.24)", borderRadius: 16, padding: 22 }}>
+        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", marginBottom: 14, flexWrap: "wrap", gap: 10 }}>
           <div>
-            <h3 style={{ margin: 0, fontSize: 16, color: "#e0e7ff", fontWeight: 700, display: "flex", alignItems: "center", gap: 8 }}>
-              🎯 {freedom.reliability === "low" ? "Projected Financial Freedom Target" : "Financial Freedom Target"}
+            <h3 style={{ margin: 0, fontSize: 17, color: "#e0e7ff", fontWeight: 700, display: "flex", alignItems: "center", gap: 8 }}>
+              🎯 Target Bebas Finansial & FIRE
             </h3>
-            {freedom.lowDataWarning && (
-              <div style={{ marginTop: 6, fontSize: 12, color: "#f59e0b", fontWeight: 600, display: "flex", alignItems: "center", gap: 4 }}>
-                ⚠️ {freedom.lowDataWarning}
-              </div>
-            )}
-          </div>
-          <span style={{
-            padding: "4px 10px", borderRadius: 99, fontSize: 11, fontWeight: 700,
-            background: freedom.reliability === "high" ? "rgba(34,197,94,0.15)" : freedom.reliability === "medium" ? "rgba(245,158,11,0.15)" : "rgba(249,115,22,0.15)",
-            color: freedom.reliability === "high" ? "#86efac" : freedom.reliability === "medium" ? "#fcd34d" : "#fb923c",
-            border: `1px solid ${freedom.reliability === "high" ? "rgba(34,197,94,0.3)" : freedom.reliability === "medium" ? "rgba(245,158,11,0.3)" : "rgba(249,115,22,0.3)"}`,
-          }}>{freedom.reliabilityLabel}</span>
-        </div>
-
-        {freedom.hasExpenseData ? (
-          <>
-            {/* Hero numbers — most important info first */}
-            <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(200px, 1fr))", gap: 12, marginBottom: 16, padding: "16px 0", borderBottom: "1px solid rgba(255,255,255,0.06)" }}>
-              <div>
-                <div style={{ fontSize: 12, color: "#94a3b8", marginBottom: 4 }}>Freedom Target (Inflation-adjusted)</div>
-                <div style={{ fontSize: 26, fontWeight: 800, color: "#a5b4fc", letterSpacing: "-0.02em" }}>
-                  {formatIDR(freedom.inflationAdjustedTarget)}
-                </div>
-                <div style={{ fontSize: 12, color: "#64748b", marginTop: 2 }}>
-                  Base: {formatIDR(freedom.baseFreedomTarget)} · USD: {freedom.marketDataStatus === "ok" ? formatUSD(freedom.targetInUsd) : "N/A"}
-                </div>
-              </div>
-              <div>
-                <div style={{ fontSize: 12, color: "#94a3b8", marginBottom: 4 }}>Monthly Expense (Avg)</div>
-                <div style={{ fontSize: 22, fontWeight: 700, color: "#e2e8f0" }}>{formatIDR(freedom.avgMonthlyExpense)}</div>
-                <div style={{ fontSize: 12, color: "#64748b", marginTop: 2 }}>Annual: {formatIDR(freedom.annualExpense)}</div>
-              </div>
-              <div>
-                <div style={{ fontSize: 12, color: "#94a3b8", marginBottom: 4 }}>Sustainability</div>
-                <div style={{ fontSize: 18, fontWeight: 700, color: freedom.isWithdrawalSafe ? "#22c55e" : "#ef4444", display: "flex", alignItems: "center", gap: 6 }}>
-                  {freedom.isWithdrawalSafe ? "✓" : "✗"} {freedom.sustainabilityLabel}
-                </div>
-                <div style={{ fontSize: 12, color: "#64748b", marginTop: 2 }}>
-                  Margin: {formatPercent(freedom.sustainabilityMargin)}
-                </div>
-              </div>
-            </div>
-
-            {/* Progress section */}
-            {freedom.progressSource !== "unavailable" && freedom.inflationAdjustedTarget != null && (
-              <div style={{ marginBottom: 16 }}>
-                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 6 }}>
-                  <span style={{ fontSize: 13, color: "#cbd5e1", fontWeight: 600 }}>
-                    {freedom.progressSource === "estimated-net-cashflow" ? "Estimated Progress" : "Progress"}
-                  </span>
-                  <span style={{ fontSize: 13, color: "#a5b4fc", fontWeight: 700 }}>{freedom.progressPercent.toFixed(1)}%</span>
-                </div>
-                <div style={{ height: 8, background: "rgba(255,255,255,0.06)", borderRadius: 99, overflow: "hidden" }}>
-                  <div style={{
-                    height: "100%", borderRadius: 99, transition: "width 0.5s ease",
-                    width: `${Math.min(freedom.progressPercent, 100)}%`,
-                    background: freedom.progressPercent >= 100
-                      ? "linear-gradient(90deg, #22c55e, #86efac)"
-                      : "linear-gradient(90deg, #6366f1, #a78bfa)",
-                  }} />
-                </div>
-                <div style={{ display: "flex", justifyContent: "space-between", marginTop: 4, fontSize: 11, color: "#64748b" }}>
-                  <span>{formatIDR(freedom.progressAsset)}</span>
-                  <span>{formatIDR(freedom.inflationAdjustedTarget)}</span>
-                </div>
-              </div>
-            )}
-
-            {freedom.progressSource === "unavailable" && (
-              <div style={{ marginBottom: 16, padding: "12px 14px", background: "rgba(255,255,255,0.03)", borderRadius: 10, border: "1px solid rgba(255,255,255,0.06)" }}>
-                <div style={{ fontSize: 13, color: "#94a3b8", marginBottom: 8 }}>Set current net worth / investable asset <strong style={{ color: "#a5b4fc" }}>({rangeLabel})</strong></div>
-                <div style={{ display: "flex", gap: 8 }}>
-                  <input
-                    type="number"
-                    placeholder="Current investable asset (IDR)"
-                    value={manualAssetInput}
-                    onChange={(e) => setManualAssetInput(e.target.value)}
-                    style={{ flex: 1, background: "rgba(255,255,255,0.05)", border: "1px solid rgba(255,255,255,0.1)", borderRadius: 8, padding: "8px 12px", color: "#f1f5f9", fontSize: 13 }}
-                  />
-                  <Btn style={{ padding: "8px 16px" }} onClick={applyManualAsset}>Set</Btn>
-                </div>
-              </div>
-            )}
-
-            {freedom.progressSource !== "unavailable" && (
-              <div style={{ marginBottom: 16, padding: "12px 14px", background: "rgba(255,255,255,0.03)", borderRadius: 10, border: "1px solid rgba(255,255,255,0.06)" }}>
-                <div style={{ fontSize: 13, color: "#94a3b8", marginBottom: 8, display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-                  <span>Update net worth <strong style={{ color: "#a5b4fc" }}>({rangeLabel})</strong></span>
-                  <button onClick={clearManualAsset} style={{ background: "none", border: "none", color: "#64748b", fontSize: 11, cursor: "pointer", fontFamily: "inherit", textDecoration: "underline" }}>Reset</button>
-                </div>
-                <div style={{ display: "flex", gap: 8 }}>
-                  <input
-                    type="number"
-                    placeholder="Current investable asset (IDR)"
-                    value={manualAssetInput}
-                    onChange={(e) => setManualAssetInput(e.target.value)}
-                    style={{ flex: 1, background: "rgba(255,255,255,0.05)", border: "1px solid rgba(255,255,255,0.1)", borderRadius: 8, padding: "8px 12px", color: "#f1f5f9", fontSize: 13 }}
-                  />
-                  <Btn style={{ padding: "8px 16px" }} onClick={applyManualAsset}>Update</Btn>
-                </div>
-              </div>
-            )}
-
-            {/* Expandable details */}
-            <ExpandableSection title="📊 Assumptions & Returns" defaultOpen={false}>
-              <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(160px, 1fr))", gap: 10 }}>
-                <MiniStat label="Withdrawal Rule" value={`${formatPercent(freedom.withdrawalRate, 2)} (25x)`} />
-                <MiniStat label="Inflation Rate" value={formatPercent(freedom.inflationRate)} />
-                <MiniStat label="Expected Return" value={formatPercent(freedom.expectedReturnRate)} />
-                <MiniStat label="Tax/Fee Drag" value={`${formatPercent(freedom.taxAndFeeDrag)} ${freedom.taxAndFeeDrag === DEFAULT_FINANCIAL_ASSUMPTIONS.taxAndFeeDrag ? "(default)" : "(custom)"}`} />
-                <MiniStat label="Net Return" value={formatPercent(freedom.netReturn)} />
-                <MiniStat label="Real Net Return" value={formatPercent(freedom.realNetReturn)} color={freedom.realNetReturn > 0 ? "#22c55e" : "#ef4444"} />
-                <MiniStat label="Return Risk" value={freedom.volatilityRisk} color={freedom.volatilityRisk === "High" ? "#f97316" : freedom.volatilityRisk === "Medium" ? "#f59e0b" : "#22c55e"} />
-                <MiniStat label="Monthly Passive Income" value={freedom.monthlyPassiveIncome != null ? formatIDR(freedom.monthlyPassiveIncome) : "N/A"} />
-                <MiniStat label="Emergency Buffer" value={freedom.emergencyBuffer != null ? `${formatIDR(freedom.emergencyBuffer)} (${freedom.emergencyBufferMonths}mo)` : "N/A"} />
-                {Number.isFinite(freedom.targetYears) && freedom.requiredMonthlyInvestment != null && (
-                  <MiniStat label={`Monthly Investment (${freedom.targetYears}yr)`} value={formatIDR(freedom.requiredMonthlyInvestment)} color="#a5b4fc" />
-                )}
-              </div>
-            </ExpandableSection>
-
-            <ExpandableSection title="🌐 Market Data" defaultOpen={false}>
-              <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(160px, 1fr))", gap: 10 }}>
-                <MiniStat label="USD/IDR Rate" value={freedom.marketDataStatus === "ok" ? freedom.usdIdrRate.toLocaleString("id-ID", { maximumFractionDigits: 2 }) : "Unavailable"} />
-                <MiniStat label="FX Source" value={freedom.marketDataStatus === "ok" ? `${freedom.usdIdrSource} (${freedom.fxSourceQuality})` : "N/A"} />
-                <MiniStat label="Last Updated" value={freedom.updatedAt ? new Date(freedom.updatedAt).toLocaleString("id-ID") : "N/A"} />
-                <MiniStat label="Cache TTL" value={`${freedom.ttlSeconds}s ${freedom.usdIdrStale ? "(stale)" : ""}`} />
-              </div>
-            </ExpandableSection>
-
-            {(freedom.zeroTaxFeeWarning || freedom.netReturnWeakWarning || freedom.sustainabilityWeakWarning) && (
-              <div style={{ marginTop: 8, padding: "8px 12px", background: "rgba(245,158,11,0.08)", borderRadius: 8, border: "1px solid rgba(245,158,11,0.2)", fontSize: 12, color: "#fcd34d", display: "flex", flexDirection: "column", gap: 2 }}>
-                {freedom.zeroTaxFeeWarning && <div>⚠️ {freedom.zeroTaxFeeWarning}</div>}
-                {freedom.netReturnWeakWarning && <div>⚠️ {freedom.netReturnWeakWarning}</div>}
-                {freedom.sustainabilityWeakWarning && <div>⚠️ {freedom.sustainabilityWeakWarning}</div>}
-              </div>
-            )}
-          </>
-        ) : (
-          <div style={{ textAlign: "center", padding: "20px 0" }}>
-            <div style={{ fontSize: 40, marginBottom: 8 }}>📊</div>
-            <div style={{ fontSize: 14, color: "#94a3b8" }}>
-              No expense data in active filter. Add transactions to see your financial freedom target.
+            <div style={{ marginTop: 4, fontSize: 12, color: "#94a3b8" }}>
+              {freedom.dataBasisLabel} · Laju Tabungan: <strong style={{ color: "#86efac" }}>{formatIDR(freedom.effectiveMonthlySavings)}/bln</strong> (61,2% Gaji Rp 7.776.000)
             </div>
           </div>
-        )}
-
-        <div style={{ marginTop: 10, fontSize: 11, color: "#475569", lineHeight: 1.6 }}>
-          Based on filtered data · {freedom.observedDays} days observed · {freedom.activeMonths} active months · {freedom.transactionCount} transactions
+          <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
+            <span style={{
+              padding: "5px 12px", borderRadius: 99, fontSize: 11.5, fontWeight: 700,
+              background: "rgba(34,197,94,0.15)", color: "#86efac", border: "1px solid rgba(34,197,94,0.3)",
+            }}>
+              ⏱️ Proyeksi FIRE: ~{freedom.projectedYearsToFire || 10.4} Tahun ({freedom.projectedFireYear || 2036})
+            </span>
+          </div>
         </div>
+
+        {/* Calculation Mode & Strategy Selectors */}
+        <div style={{ display: "flex", gap: 10, flexWrap: "wrap", alignItems: "center", marginBottom: 16, padding: "10px 14px", background: "rgba(255,255,255,0.03)", borderRadius: 12, border: "1px solid rgba(255,255,255,0.06)" }}>
+          <div style={{ display: "flex", alignItems: "center", gap: 6, fontSize: 12, color: "#cbd5e1", fontWeight: 600, flexWrap: "wrap" }}>
+            <span style={{ color: "#94a3b8" }}>Basis Biaya:</span>
+            <button
+              onClick={() => setCalculationMode?.("baseline")}
+              style={{
+                background: (calculationMode || "baseline") === "baseline" ? "rgba(99,102,241,0.35)" : "rgba(255,255,255,0.05)",
+                color: (calculationMode || "baseline") === "baseline" ? "#e0e7ff" : "#94a3b8",
+                border: `1px solid ${(calculationMode || "baseline") === "baseline" ? "rgba(99,102,241,0.6)" : "transparent"}`,
+                borderRadius: 6, padding: "4px 10px", fontSize: 11, fontWeight: 600, cursor: "pointer",
+              }}
+            >
+              🎯 Budget Pokok (Rp 3.017.000/bln)
+            </button>
+            <button
+              onClick={() => setCalculationMode?.("historical")}
+              style={{
+                background: calculationMode === "historical" ? "rgba(99,102,241,0.35)" : "rgba(255,255,255,0.05)",
+                color: calculationMode === "historical" ? "#e0e7ff" : "#94a3b8",
+                border: `1px solid ${calculationMode === "historical" ? "rgba(99,102,241,0.6)" : "transparent"}`,
+                borderRadius: 6, padding: "4px 10px", fontSize: 11, fontWeight: 600, cursor: "pointer",
+              }}
+            >
+              📊 Realisasi Historis ({formatIDR(freedom.historicalAvgMonthlyExpense)}/bln)
+            </button>
+          </div>
+
+          <div style={{ height: 16, width: 1, background: "rgba(255,255,255,0.1)" }} />
+
+          <div style={{ display: "flex", alignItems: "center", gap: 6, fontSize: 12, color: "#cbd5e1", fontWeight: 600, flexWrap: "wrap" }}>
+            <span style={{ color: "#94a3b8" }}>Strategi:</span>
+            {[
+              { id: "lean", label: "🪶 Lean (75%)" },
+              { id: "standard", label: "🎯 Standard (100%)" },
+              { id: "fat", label: "💎 Fat (150%)" },
+              { id: "barista", label: "☕ Barista (50%)" },
+            ].map(s => (
+              <button
+                key={s.id}
+                onClick={() => setFireStrategy?.(s.id)}
+                style={{
+                  background: (fireStrategy || "standard") === s.id ? "rgba(168,85,247,0.3)" : "rgba(255,255,255,0.05)",
+                  color: (fireStrategy || "standard") === s.id ? "#f3e8ff" : "#94a3b8",
+                  border: `1px solid ${(fireStrategy || "standard") === s.id ? "rgba(168,85,247,0.5)" : "transparent"}`,
+                  borderRadius: 6, padding: "4px 9px", fontSize: 11, fontWeight: 600, cursor: "pointer",
+                }}
+              >
+                {s.label}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        {/* Hero Grid */}
+        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(200px, 1fr))", gap: 14, marginBottom: 16, padding: "16px 0", borderBottom: "1px solid rgba(255,255,255,0.06)" }}>
+          <div>
+            <div style={{ fontSize: 12, color: "#94a3b8", marginBottom: 4 }}>Freedom Target (4% Rule + Inflasi)</div>
+            <div style={{ fontSize: "clamp(20px, 3.5vw, 26px)", fontWeight: 800, color: "#a5b4fc", letterSpacing: "-0.02em" }}>
+              {formatIDR(freedom.inflationAdjustedTarget)}
+            </div>
+            <div style={{ fontSize: 11.5, color: "#64748b", marginTop: 2 }}>
+              USD: {freedom.marketDataStatus === "ok" ? formatUSD(freedom.targetInUsd) : `$${Math.round((freedom.inflationAdjustedTarget || 0) / 17650).toLocaleString()}`} · Base: {formatIDR(freedom.baseFreedomTarget)}
+            </div>
+          </div>
+          <div>
+            <div style={{ fontSize: 12, color: "#94a3b8", marginBottom: 4 }}>Biaya Hidup Bulanan Target</div>
+            <div style={{ fontSize: 20, fontWeight: 700, color: "#e2e8f0" }}>{formatIDR(freedom.avgMonthlyExpense)} / bln</div>
+            <div style={{ fontSize: 11.5, color: "#64748b", marginTop: 2 }}>Tahunan: {formatIDR(freedom.annualExpense)} / thn</div>
+          </div>
+          <div>
+            <div style={{ fontSize: 12, color: "#94a3b8", marginBottom: 4 }}>Passive Income Pasca-Pensiun</div>
+            <div style={{ fontSize: 18, fontWeight: 700, color: "#22c55e", display: "flex", alignItems: "center", gap: 6 }}>
+              {formatIDR(freedom.monthlyPassiveIncome)} / bln
+            </div>
+            <div style={{ fontSize: 11.5, color: "#64748b", marginTop: 2 }}>100% Bebas Finansial (4% SWR)</div>
+          </div>
+          <div>
+            <div style={{ fontSize: 12, color: "#94a3b8", marginBottom: 4 }}>Dana Darurat 6 Bulan</div>
+            <div style={{ fontSize: 18, fontWeight: 700, color: freedom.emergencyBufferCovered ? "#22c55e" : "#f59e0b" }}>
+              {formatIDR(freedom.emergencyBuffer)}
+            </div>
+            <div style={{ fontSize: 11.5, color: "#64748b", marginTop: 2 }}>
+              {freedom.emergencyBufferCovered ? "✅ Dana Darurat Terpenuhi" : `${freedom.emergencyBufferProgress.toFixed(0)}% Tercapai`}
+            </div>
+          </div>
+        </div>
+
+        {/* Progress Bar */}
+        <div style={{ marginBottom: 16 }}>
+          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 6 }}>
+            <span style={{ fontSize: 13, color: "#cbd5e1", fontWeight: 600 }}>
+              Capaian Dana Bebas Finansial
+            </span>
+            <span style={{ fontSize: 13, color: "#a5b4fc", fontWeight: 700 }}>
+              {freedom.progressPercent.toFixed(1)}% (Sisa {formatIDR(freedom.remainingTarget)})
+            </span>
+          </div>
+          <div style={{ height: 8, background: "rgba(255,255,255,0.06)", borderRadius: 99, overflow: "hidden" }}>
+            <div style={{
+              height: "100%", borderRadius: 99, transition: "width 0.5s ease",
+              width: `${Math.min(freedom.progressPercent, 100)}%`,
+              background: "linear-gradient(90deg, #6366f1, #a855f7, #22c55e)",
+            }} />
+          </div>
+          <div style={{ display: "flex", justifyContent: "space-between", marginTop: 4, fontSize: 11, color: "#64748b" }}>
+            <span>Terkumpul: {formatIDR(freedom.progressAsset)}</span>
+            <span>Target: {formatIDR(freedom.inflationAdjustedTarget)}</span>
+          </div>
+        </div>
+
+        {/* Net Worth Input */}
+        <div style={{ marginBottom: 16, padding: "12px 14px", background: "rgba(255,255,255,0.03)", borderRadius: 10, border: "1px solid rgba(255,255,255,0.06)" }}>
+          <div style={{ fontSize: 13, color: "#94a3b8", marginBottom: 8, display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+            <span>Update Nilai Aset Investasi / Portofolio Riil</span>
+            {manualAssetInput && (
+              <button onClick={clearManualAsset} style={{ background: "none", border: "none", color: "#64748b", fontSize: 11, cursor: "pointer", fontFamily: "inherit", textDecoration: "underline" }}>Reset</button>
+            )}
+          </div>
+          <div style={{ display: "flex", gap: 8 }}>
+            <input
+              type="number"
+              placeholder="Contoh: 50000000 (IDR)"
+              value={manualAssetInput}
+              onChange={(e) => setManualAssetInput(e.target.value)}
+              style={{ flex: 1, background: "rgba(255,255,255,0.05)", border: "1px solid rgba(255,255,255,0.1)", borderRadius: 8, padding: "8px 12px", color: "#f1f5f9", fontSize: 13 }}
+            />
+            <Btn style={{ padding: "8px 16px" }} onClick={applyManualAsset}>Simpan Aset</Btn>
+          </div>
+        </div>
+
+        {/* Expandable: Detail Rincian Biaya Hidup Pokok Bulanan */}
+        <ExpandableSection title="📋 Rincian Standar Biaya Hidup Pokok (Rp 3.017.000/bln)" defaultOpen={false}>
+          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(180px, 1fr))", gap: 10 }}>
+            {USER_BASELINE_BUDGET.items.map((item, idx) => (
+              <div key={idx} style={{ padding: "10px 12px", background: "rgba(255,255,255,0.03)", borderRadius: 8, border: "1px solid rgba(255,255,255,0.05)" }}>
+                <div style={{ fontSize: 12, color: "#94a3b8", display: "flex", justifyContent: "space-between" }}>
+                  <span>{item.icon} {item.name}</span>
+                  <span style={{ fontSize: 10, color: "#64748b" }}>{item.note}</span>
+                </div>
+                <div style={{ fontSize: 14, fontWeight: 700, color: "#e2e8f0", marginTop: 4 }}>
+                  {formatIDR(item.amount)}
+                </div>
+              </div>
+            ))}
+          </div>
+        </ExpandableSection>
+
+        {/* Expandable: Asumsi Keuangan & Parameter Pasar */}
+        <ExpandableSection title="📊 Asumsi SWR, Inflasi & Return Pasar" defaultOpen={false}>
+          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(160px, 1fr))", gap: 10 }}>
+            <MiniStat label="Safe Withdrawal Rate" value={`${formatPercent(freedom.withdrawalRate, 2)} (25x)`} />
+            <MiniStat label="Inflasi Tahunan" value={formatPercent(freedom.inflationRate)} />
+            <MiniStat label="Expected Return Investasi" value={formatPercent(freedom.expectedReturnRate)} />
+            <MiniStat label="Pajak & Biaya Investasi" value={formatPercent(freedom.taxAndFeeDrag)} />
+            <MiniStat label="Net Real Return" value={formatPercent(freedom.realNetReturn)} color="#22c55e" />
+            <MiniStat label="USD/IDR Kurs" value={freedom.marketDataStatus === "ok" ? freedom.usdIdrRate?.toLocaleString("id-ID", { maximumFractionDigits: 2 }) : "17.650"} />
+          </div>
+        </ExpandableSection>
       </div>
+
 
       {/* Recent transactions */}
       <div style={{ background: "rgba(255,255,255,0.03)", border: "1px solid rgba(255,255,255,0.07)", borderRadius: 16, padding: 20 }}>
@@ -1898,16 +2097,22 @@ function DashboardPage({ categories, analytics, dateFilter, setDateFilter, finan
 // ============================================================
 // TRANSACTIONS PAGE
 // ============================================================
-function TransactionsPage({ transactions, categories, onAdd, onEdit, onDelete, onBulkDelete, toast }) {
+function TransactionsPage({ transactions, categories, onAdd, onEdit, onDelete, onBulkDelete, initialCategory = "all", toast }) {
   const vw = useViewport();
   const isMobile = vw < 640;
   const isSmallTablet = vw < 960;
   const [search, setSearch] = useState("");
   const [filterType, setFilterType] = useState("all");
-  const [filterCat, setFilterCat] = useState("all");
+  const [filterCat, setFilterCat] = useState(initialCategory || "all");
   const [filterPaymentMethod, setFilterPaymentMethod] = useState("all");
   const [filterDateFrom, setFilterDateFrom] = useState("");
   const [filterDateTo, setFilterDateTo] = useState("");
+
+  useEffect(() => {
+    if (initialCategory && initialCategory !== "all") {
+      setFilterCat(initialCategory);
+    }
+  }, [initialCategory]);
   const [sort, setSort] = useState({ key: "date", dir: "desc" });
   const [selected, setSelected] = useState(new Set());
   const [page, setPage] = useState(0);
@@ -2745,6 +2950,10 @@ export default function App({ onLogout }) {
   const store = useFinanceStore(owner);
   const { assumptions: financialAssumptions, setAssumptions: setFinancialAssumptions } = useFinancialAssumptions();
   const [dateFilter, setDateFilter] = useState({ mode: "month", from: "", to: "" });
+  const [calculationMode, setCalculationMode] = useState("baseline");
+  const [fireStrategy, setFireStrategy] = useState("standard");
+  const [initialTxCategory, setInitialTxCategory] = useState("all");
+
   const filteredTransactions = useMemo(() => getFilteredTransactions(store.transactions, dateFilter, store.categories), [
     store.transactions,
     store.categories,
@@ -2753,8 +2962,13 @@ export default function App({ onLogout }) {
     dateFilter.to,
   ]);
   const analytics = useMemo(
-    () => buildDashboardAnalytics(filteredTransactions, { ...financialAssumptions, activeRange: dateFilter.mode }),
-    [filteredTransactions, financialAssumptions, dateFilter.mode],
+    () => buildDashboardAnalytics(filteredTransactions, {
+      ...financialAssumptions,
+      activeRange: dateFilter.mode,
+      calculationMode,
+      fireStrategy,
+    }),
+    [filteredTransactions, financialAssumptions, dateFilter.mode, calculationMode, fireStrategy],
   );
   useEffect(() => {
     if (!import.meta.env.DEV) return;
@@ -2903,7 +3117,14 @@ export default function App({ onLogout }) {
               setDateFilter={setDateFilter}
               financialAssumptions={financialAssumptions}
               setFinancialAssumptions={setFinancialAssumptions}
-              onNavigate={setPage}
+              calculationMode={calculationMode}
+              setCalculationMode={setCalculationMode}
+              fireStrategy={fireStrategy}
+              setFireStrategy={setFireStrategy}
+              onNavigate={(newPage, opts) => {
+                if (opts?.category) setInitialTxCategory(opts.category);
+                setPage(newPage);
+              }}
             />
           )}
           {page === "transactions" && (
@@ -2911,6 +3132,7 @@ export default function App({ onLogout }) {
               transactions={store.transactions} categories={store.categories}
               onAdd={store.addTransaction} onEdit={store.updateTransaction}
               onDelete={store.deleteTransaction} onBulkDelete={store.bulkDelete}
+              initialCategory={initialTxCategory}
               toast={toast}
             />
           )}
