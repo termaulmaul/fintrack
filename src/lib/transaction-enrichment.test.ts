@@ -1,5 +1,5 @@
 import { describe, expect, it } from "bun:test";
-import { inferCategory, inferPaymentMethod, parseTransactionDescription } from "./transaction-enrichment";
+import { inferCategory, inferPaymentMethod, parseTransactionDescription, enrichTransaction, sanitizeStatementNoise } from "./transaction-enrichment";
 
 const CATEGORIES = [
   { id: "fees", name: "Bank Fees", type: "expense" as const },
@@ -246,5 +246,38 @@ describe("transaction enrichment parser", () => {
     const iphoneParsed = parseTransactionDescription("Transfer ke BANK MANDIRI FLIPTECH LENTERA INS 1570006217393 16 pro");
     expect(inferCategory({ type: "expense", description: "Transfer ke BANK MANDIRI FLIPTECH LENTERA INS 1570006217393 16 pro" }, CATEGORIES, iphoneParsed).categoryId).toBe("shopping");
   });
-});
 
+  it("sanitizes Mandiri statement page header and footer noise completely", () => {
+    const noisyMandiri1 = "PT Bank Mandiri (Persero) Tbk. berizin dan diawasi oleh Otoritas Jasa Keuangan (OJK) dan Bank Indonesia (BI), serta merupakan peserta penjamin Lembaga Penjamin Simpanan (LPS) Mandiri Call 14000 Menara Mandiri 1 Jalan Jenderal Sudirman Kav. 54-55, Jakarta 12190, Indonesia e-Statement Nama/ Name Cabang/ Branch : : Dicetak pada/ Issued on Periode/ Period : : MAULANA RAFI NURDIANSYAH KCP Cilacap Sampang 01 Aug 2026 - 22 Aug 2026 23 Aug 2026 7 of 8 8 7 dari No No Date Tanggal Saldo (IDR) Balance (IDR) Nominal (IDR) Amount (IDR) Keterangan Remarks Transfer ke BANK MANDIRI FLIPTECH LENTERA INS 1570006217393 kuota darurat";
+
+    const enriched1 = enrichTransaction({
+      description: noisyMandiri1,
+      type: "expense",
+    }, CATEGORIES);
+
+    expect(enriched1.description).toBe("Transfer ke BANK MANDIRI FLIPTECH LENTERA INS 1570006217393 kuota darurat");
+    expect(enriched1.merchant).toBe("Flip");
+    expect(enriched1.paymentMethod).toBe("bank_transfer");
+
+    const noisyMandiri2 = "PT Bank Mandiri (Persero) Tbk. berizin dan diawasi oleh Otoritas Jasa Keuangan (OJK) dan Bank Indonesia (BI), serta merupakan peserta penjamin Lembaga Penjamin Simpanan (LPS) Mandiri Call 14000 Menara Mandiri 1 Jalan Jenderal Sudirman Kav. 54-55, Jakarta 12190, Indonesia e-Statement Nama/ Name Cabang/ Branch : : Dicetak pada/ Issued on Periode/ Period : : MAULANA RAFI NURDIANSYAH KCP Cilacap Sampang 01 May 2026 - 31 May 2026 06 Jun 2026 7 of 11 11 7 dari No No Date Tanggal Saldo (IDR) Balance (IDR) Nominal (IDR) Amount (IDR) Keterangan Remarks Pembayaran QR ke Ayam Penyet Benhil 88 605640935269";
+
+    const enriched2 = enrichTransaction({
+      description: noisyMandiri2,
+      type: "expense",
+    }, CATEGORIES);
+
+    expect(enriched2.description).toBe("Pembayaran QR ke Ayam Penyet Benhil 88 605640935269");
+    expect(enriched2.paymentMethod).toBe("qris");
+    expect(enriched2.categoryId).toBe("food");
+
+    const noisyDisclaimer = "ini adalah batas akhir transaksi anda 4. Disclaimer 3. Nasabah tunduk dan terikat pada Syarat dan Ketentuan Livin yang dapat diakses melalui laman resmi Bank Mandiri./ Customers are subject to and bound by the Livin Term and Conditions which can be accessed via the offical Bank Mandiri website. e-Statement ini merupakan dokumen elektronik bersifat utuh yang dihasilkan oleh sistem Bank Mandiri dan sah digunakan tanpa tanda tangan dari pejabat Bank Mandri./ This e-Statement is an electronic document issued by Bank Mandiri system and is valid for use without an official signature from Bank Mandiri. Segala bentuk penggunaan e-Statement ini menjadi tanggung jawab Nasabah sepenuhnya./ All forms of usage of this e-Statement are the Customer role responsibility. 2. Nasabah dapat mengajukan keberatan atas ketidaksesuaian informasi di e-Statement dalam batas waktu 14 hari kalender. / Customers can submit objections regarding information discrepancies in the e-Statement within 14 calendar days. 1. /* === FILE: mar.pdf === */ 1800011493386 : : IDR 995.705,00 + 23.809.793,00 - 24.773.603,00 31.895,00 Tabungan NOW IDR 9 1 dari Transfer dari BANK MANDIRI DANI NURDIN 1330013221148 proyek Jember 6 1server";
+
+    const enriched3 = enrichTransaction({
+      description: noisyDisclaimer,
+      type: "income",
+    }, CATEGORIES);
+
+    expect(enriched3.description).toBe("Transfer dari BANK MANDIRI DANI NURDIN 1330013221148 proyek Jember 6 1server");
+    expect(enriched3.categoryId).toBe("sales");
+  });
+});

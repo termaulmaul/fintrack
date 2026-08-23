@@ -48,11 +48,58 @@ const RE_TIME = /(\d{2}:\d{2}:\d{2})(?:\s*)?(WIB|WITA|WIT)/gi;
 const RE_SIGNED = /[+-]\s*\d{1,3}(?:\.\d{3})*,\d{2}/g;
 const RE_AMOUNT = /\d{1,3}(?:\.\d{3})*,\d{2}/;
 
+export function sanitizeStatementNoise(text: string): string {
+  if (!text) return "";
+  let clean = text;
+
+  // 1. Remove Bank Mandiri legal / regulator boilerplate
+  clean = clean.replace(/PT\s+Bank\s+Mandiri\s*\(Persero\)\s*Tbk\.?\s*berizin\s+dan\s+diawasi\s+oleh\s+Otoritas\s+Jasa\s+Keuangan\s*\(OJK\)\s*dan\s+Bank\s+Indonesia\s*\(BI\),?\s*serta\s+merupakan\s+peserta\s+penjamin\s+Lembaga\s+Penjamin\s+Simpanan\s*\(LPS\)/gi, " ");
+
+  // 2. Remove Bank Mandiri address & call center
+  clean = clean.replace(/Mandiri\s+Call\s+14000\s+Menara\s+Mandiri\s+1\s+Jalan\s+Jenderal\s+Sudirman\s+Kav\.?\s*54-55,?\s*Jakarta\s+12190,?\s*Indonesia/gi, " ");
+  clean = clean.replace(/Menara\s+Mandiri\s+1\s+Jalan\s+Jenderal\s+Sudirman\s+Kav\.?\s*54-55,?\s*Jakarta\s+12190,?\s*Indonesia/gi, " ");
+  clean = clean.replace(/Mandiri\s+Call\s+14000/gi, " ");
+
+  // 3. Remove Disclaimer & End of Transaction notes
+  clean = clean.replace(/ini\s+adalah\s+batas\s+akhir\s+transaksi\s+anda[^.]*?\.\s*(?:\d+\.\s*Disclaimer)?.*?14\s+calendar\s+days\.\s*\d+\.?/gis, " ");
+  clean = clean.replace(/\/\*\s*===\s*FILE:[^=]+===\s*\*\//gi, " ");
+  clean = clean.replace(/\d{10,}\s*:?\s*:?\s*IDR\s+[\d.,]+\s*\+\s*[\d.,]+\s*-\s*[\d.,]+\s*[\d.,]+\s*Tabungan\s+NOW\s+IDR\s+\d+\s+\d+\s+dari/gi, " ");
+
+  // 4. Remove e-Statement metadata block: e-Statement Nama/Name ... Dicetak pada... Periode...
+  clean = clean.replace(/e-?Statement\s+Nama\/?\s*Name\s+Cabang\/?\s*Branch\s*:?\s*:?\s*Dicetak\s+pada\/?\s*Issued\s+on\s+Periode\/?\s*Period\s*:?\s*:?\s*[^0-9\n\r]+(?:KCP\s+[A-Za-z\s]+)?\s*\d{1,2}\s+[A-Za-z]{3,}\s+\d{4}\s*-\s*\d{1,2}\s+[A-Za-z]{3,}\s+\d{4}\s*\d{1,2}\s+[A-Za-z]{3,}\s+\d{4}/gi, " ");
+  clean = clean.replace(/Nama\/?\s*Name\s+Cabang\/?\s*Branch\s*:?\s*:?\s*Dicetak\s+pada\/?\s*Issued\s+on\s+Periode\/?\s*Period\s*:?\s*:?[^|;\n]+(?=No\s+No|Date\s+Tanggal|Transfer|Pembayaran|Transaksi|Penarikan|Penyetoran|Biaya|$)/gi, " ");
+
+  // 5. Remove page numbering fragments like "7 of 8 8 7 dari" or "1 of 2 2 1 dari"
+  clean = clean.replace(/\b\d+\s+of\s+\d+\s+\d+\s+\d+\s+dari\b/gi, " ");
+  clean = clean.replace(/\b\d+\s+of\s+\d+\b/gi, " ");
+  clean = clean.replace(/\b\d+\s+dari\s+\d+\b/gi, " ");
+
+  // 6. Remove column header rows
+  clean = clean.replace(/\bNo\s+No\s+Date\s+Tanggal\s+Saldo\s*\(IDR\)\s+Balance\s*\(IDR\)\s+Nominal\s*\(IDR\)\s+Amount\s*\(IDR\)\s+Keterangan\s+Remarks\b/gi, " ");
+  clean = clean.replace(/\bNo\s+Date\s+Tanggal\s+Saldo\s*\(IDR\)\s+Balance\s*\(IDR\)\s+Nominal\s*\(IDR\)\s+Amount\s*\(IDR\)\s+Keterangan\s+Remarks\b/gi, " ");
+  clean = clean.replace(/\bDate\s+Tanggal\s+Saldo\s*\(IDR\)\s+Balance\s*\(IDR\)\s+Nominal\s*\(IDR\)\s+Amount\s*\(IDR\)\s+Keterangan\s+Remarks\b/gi, " ");
+  clean = clean.replace(/\bKeterangan\s+Remarks\b/gi, " ");
+  clean = clean.replace(/\bSaldo\s*\(IDR\)\s+Balance\s*\(IDR\)\s+Nominal\s*\(IDR\)\s+Amount\s*\(IDR\)\b/gi, " ");
+
+  // 7. Generic regex cleanup for residual Mandiri header boilerplate
+  clean = clean.replace(/^.*?(?:Keterangan\s+Remarks|Remarks)\s*/i, "");
+  clean = clean.replace(/PT\s+Bank\s+Mandiri\s*\(Persero\)\s*Tbk\.?[^.]{0,250}?(?:Remarks|dari\s+\d+|KCP\s+[\w\s]+)/gi, " ");
+
+  // 8. Trim prefix noise if starts before known transaction keywords
+  const txStartMatch = clean.match(/\b(Transfer\s+(?:ke|dari|antar|QR)|Pembayaran\s+(?:QR\s+ke|GoPay|Shopee|OVO|DANA|PLN|Telkom|Token)|Transaksi\s+di\s+EDC|Penarikan\s+tunai|Penyetoran\s+tunai|Biaya\s+transaksi|Biaya\s+administrasi|Bunga\s+tabungan|Setoran\s+tunai|Gaji|Payroll)\b/i);
+  if (txStartMatch && txStartMatch.index && txStartMatch.index > 0) {
+    clean = clean.slice(txStartMatch.index);
+  }
+
+  return clean.replace(/\s+/g, " ").trim();
+}
+
 const HEADER_NOISE =
   /^(no|tanggal|keterangan|nominal|saldo|balance|amount|remarks|date|e-?statement|tabungan|saldo awal|initial balance|nama|name|cabang|branch|periode|period|mata uang|currency|dicetak pada|issued on|pt bank mandiri persero tbk|menara mandiri|jalan jenderal sudirman|jakarta \d+|indonesia|mandiri call|kcp .*)$/i;
 
 export function flattenStatementText(raw: string): string {
-  return raw
+  const sanitized = sanitizeStatementNoise(raw);
+  return sanitized
     .replace(/<!--[^>]*-->/g, " ")
     .replace(/\r/g, "\n")
     .split("\n")

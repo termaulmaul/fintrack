@@ -4,7 +4,7 @@ import {
   XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer
 } from "recharts";
 import { financeRepository } from "./src/repositories/financeRepository";
-import { enrichTransaction, inferPaymentMethod, PAYMENT_METHODS, inferCategory } from "./src/lib/transaction-enrichment";
+import { enrichTransaction, inferPaymentMethod, PAYMENT_METHODS, inferCategory, sanitizeStatementNoise } from "./src/lib/transaction-enrichment";
 
 // ============================================================
 // DATA TYPES (as JSDoc for runtime clarity)
@@ -27,31 +27,31 @@ import { enrichTransaction, inferPaymentMethod, PAYMENT_METHODS, inferCategory }
 // CONSTANTS & DEFAULTS
 // ============================================================
 const DEFAULT_EXPENSE_CATEGORIES = [
-  { id: "food", name: "Food & Groceries", type: "expense", color: "#f97316", icon: "🍔" },
-  { id: "transport", name: "Transport", type: "expense", color: "#3b82f6", icon: "🚗" },
-  { id: "bills", name: "Bills & Utilities", type: "expense", color: "#8b5cf6", icon: "⚡" },
-  { id: "shopping", name: "Shopping", type: "expense", color: "#ec4899", icon: "🛍️" },
-  { id: "health", name: "Health", type: "expense", color: "#10b981", icon: "💊" },
-  { id: "subscriptions", name: "Subscriptions", type: "expense", color: "#6366f1", icon: "📱" },
-  { id: "transfer", name: "Transfer Out", type: "expense", color: "#64748b", icon: "↗️" },
-  { id: "fees", name: "Bank Fees", type: "expense", color: "#ef4444", icon: "💳" },
-  { id: "cash", name: "Cash Withdrawal", type: "expense", color: "#a78bfa", icon: "💵" },
-  { id: "ewallet", name: "E-Wallet Topup", type: "expense", color: "#14b8a6", icon: "📱" },
-  { id: "entertainment", name: "Entertainment", type: "expense", color: "#f59e0b", icon: "🎮" },
-  { id: "education", name: "Education", type: "expense", color: "#06b6d4", icon: "📚" },
-  { id: "laundry", name: "Laundry", type: "expense", color: "#0ea5e9", icon: "🧺" },
-  { id: "travel", name: "Travel", type: "expense", color: "#f472b6", icon: "✈️" },
-  { id: "housing", name: "Housing & Rent", type: "expense", color: "#78716c", icon: "🏠" },
-  { id: "other_exp", name: "Other", type: "expense", color: "#6b7280", icon: "📦" },
+  { id: "food", name: "Makanan & Minuman", type: "expense", color: "#f97316", icon: "🍔" },
+  { id: "transport", name: "Transportasi & Bensin", type: "expense", color: "#3b82f6", icon: "🚗" },
+  { id: "bills", name: "Tagihan & Listrik / Air", type: "expense", color: "#8b5cf6", icon: "⚡" },
+  { id: "shopping", name: "Belanja & Keperluan", type: "expense", color: "#ec4899", icon: "🛍️" },
+  { id: "health", name: "Kesehatan & Obat", type: "expense", color: "#10b981", icon: "💊" },
+  { id: "subscriptions", name: "Langganan Aplikasi", type: "expense", color: "#6366f1", icon: "📱" },
+  { id: "transfer", name: "Transfer Keluar", type: "expense", color: "#64748b", icon: "↗️" },
+  { id: "fees", name: "Biaya Admin Bank", type: "expense", color: "#ef4444", icon: "💳" },
+  { id: "cash", name: "Tarik Tunai", type: "expense", color: "#a78bfa", icon: "💵" },
+  { id: "ewallet", name: "Top Up E-Wallet", type: "expense", color: "#14b8a6", icon: "📱" },
+  { id: "entertainment", name: "Hiburan & Rekreasi", type: "expense", color: "#f59e0b", icon: "🎮" },
+  { id: "education", name: "Pendidikan & Buku", type: "expense", color: "#06b6d4", icon: "📚" },
+  { id: "laundry", name: "Cuci Pakaian (Laundry)", type: "expense", color: "#0ea5e9", icon: "🧺" },
+  { id: "travel", name: "Perjalanan & Wisata", type: "expense", color: "#f472b6", icon: "✈️" },
+  { id: "housing", name: "Kos & Tempat Tinggal", type: "expense", color: "#78716c", icon: "🏠" },
+  { id: "other_exp", name: "Pengeluaran Lainnya", type: "expense", color: "#6b7280", icon: "📦" },
 ];
 const DEFAULT_INCOME_CATEGORIES = [
-  { id: "salary", name: "Salary", type: "income", color: "#22c55e", icon: "💼" },
-  { id: "transfer_in", name: "Transfer In", type: "income", color: "#84cc16", icon: "↙️" },
-  { id: "cashback", name: "Cashback", type: "income", color: "#fbbf24", icon: "💰" },
-  { id: "refund", name: "Refund", type: "income", color: "#34d399", icon: "↩️" },
-  { id: "sales", name: "Sales", type: "income", color: "#38bdf8", icon: "🛒" },
-  { id: "bonus", name: "Bonus", type: "income", color: "#a3e635", icon: "🎁" },
-  { id: "other_inc", name: "Other Income", type: "income", color: "#4ade80", icon: "💡" },
+  { id: "salary", name: "Gaji Pokok", type: "income", color: "#22c55e", icon: "💼" },
+  { id: "transfer_in", name: "Transfer Masuk", type: "income", color: "#84cc16", icon: "↙️" },
+  { id: "cashback", name: "Cashback & Poin", type: "income", color: "#fbbf24", icon: "💰" },
+  { id: "refund", name: "Pengembalian (Refund)", type: "income", color: "#34d399", icon: "↩️" },
+  { id: "sales", name: "Penjualan / Usaha", type: "income", color: "#38bdf8", icon: "🛒" },
+  { id: "bonus", name: "Bonus & THR", type: "income", color: "#a3e635", icon: "🎁" },
+  { id: "other_inc", name: "Pemasukan Lainnya", type: "income", color: "#4ade80", icon: "💡" },
 ];
 
 const ALL_DEFAULT_CATEGORIES = [...DEFAULT_EXPENSE_CATEGORIES, ...DEFAULT_INCOME_CATEGORIES];
@@ -266,8 +266,9 @@ function CategorySection({ cats, title, onEdit }) {
 // PDF PARSER (browser-safe, pdf.js-free fallback with textarea paste)
 // ============================================================
 function parseMandiriStatement(text) {
-  const lines = text.split("\n").map(l => l.trim()).filter(Boolean);
-  const normalizedText = text.replace(/\s+/g, " ").trim();
+  const sanitizedFullText = sanitizeStatementNoise(text || "");
+  const lines = sanitizedFullText.split("\n").map(l => sanitizeStatementNoise(l.trim())).filter(Boolean);
+  const normalizedText = sanitizedFullText.replace(/\s+/g, " ").trim();
   const transactions = [];
   const header = {};
 
@@ -291,14 +292,14 @@ function parseMandiriStatement(text) {
   // Typical: 01/01/2024  +1.000.000,00  9.000.000,00  Transfer dari BCA
   const txPattern = /(\d{2}[/-]\d{2}[/-]\d{4})\s+([-+][\d.,]+)\s+([\d.,]+)\s+(.+?)(?=\d{2}[/-]\d{2}[/-]\d{4}|$)/gs;
   let match;
-  while ((match = txPattern.exec(text)) !== null) {
+  while ((match = txPattern.exec(sanitizedFullText)) !== null) {
     const [, rawDate, rawAmount, rawBal, rawRemarks] = match;
     const [d, m, y] = rawDate.split(/[-/]/);
     const date = `${y}-${m}-${d}`;
     const amount = parseIDRAmount(rawAmount);
     const balance = parseIDRAmount(rawBal);
-    const remarks = rawRemarks.replace(/\s+/g, " ").trim();
-    if (!date || isNaN(amount)) continue;
+    const remarks = sanitizeStatementNoise(rawRemarks.replace(/\s+/g, " ").trim());
+    if (!date || isNaN(amount) || !remarks) continue;
 
     const { category, confidence } = autoCategorize(remarks, amount);
     transactions.push({
@@ -317,11 +318,11 @@ function parseMandiriStatement(text) {
     const rowPattern = /(.+?)\s+(\d{1,3}(?:\.\d{3})*,\d{2})\s+\d+\s+([+-]\d{1,3}(?:\.\d{3})*,\d{2})\s+\d{2}:\d{2}:\d{2}\sWIB\s+(\d{1,2}\s[A-Za-z]{3}\s\d{4})(?=\s+.+?\s+\d{1,3}(?:\.\d{3})*,\d{2}\s+\d+\s+[+-]\d{1,3}(?:\.\d{3})*,\d{2}\s+\d{2}:\d{2}:\d{2}\sWIB\s+\d{1,2}\s[A-Za-z]{3}\s\d{4}|$)/g;
     let m;
     while ((m = rowPattern.exec(dense)) !== null) {
-      const remarks = m[1].replace(/^Keterangan\s+Remarks/i, "").replace(/\s+/g, " ").trim();
+      const remarks = sanitizeStatementNoise(m[1].replace(/^Keterangan\s+Remarks/i, "").replace(/\s+/g, " ").trim());
       const runningBalance = parseIDRAmount(m[2]);
       const amount = parseIDRAmount(m[3]);
       const date = parseDateToken(m[4]);
-      if (!date || isNaN(amount)) continue;
+      if (!date || isNaN(amount) || !remarks) continue;
       const { category, confidence } = autoCategorize(remarks, amount);
       transactions.push({
         id: uid(),
@@ -329,8 +330,8 @@ function parseMandiriStatement(text) {
         amount: Math.abs(amount),
         type: amount >= 0 ? "income" : "expense",
         category,
-        description: remarks || "(no description)",
-        rawRemarks: remarks || "(no description)",
+        description: remarks,
+        rawRemarks: remarks,
         runningBalance: isNaN(runningBalance) ? undefined : runningBalance,
         source: "pdf-import",
         confidence,
@@ -352,7 +353,10 @@ function parseMandiriStatement(text) {
       if (noiseLine.test(line)) continue;
       const parsedDate = parseDateToken(line);
       if (parsedDate && pending) {
-        rows.push({ ...pending, date: parsedDate, remarks: remarkBuffer.join(" ").trim() });
+        const cleanedRemark = sanitizeStatementNoise(remarkBuffer.join(" ").trim());
+        if (cleanedRemark) {
+          rows.push({ ...pending, date: parsedDate, remarks: cleanedRemark });
+        }
         pending = null;
         remarkBuffer = [];
         continue;
@@ -379,7 +383,8 @@ function parseMandiriStatement(text) {
       const amount = parseIDRAmount(row.rawAmount);
       const balance = row.rawBal ? parseIDRAmount(row.rawBal) : undefined;
       if (!row.date || isNaN(amount)) return;
-      const remarks = row.remarks.replace(/\s+/g, " ").trim();
+      const remarks = sanitizeStatementNoise(row.remarks.replace(/\s+/g, " ").trim());
+      if (!remarks) return;
       const { category, confidence } = autoCategorize(remarks, amount);
       transactions.push({
         id: uid(),
@@ -387,8 +392,8 @@ function parseMandiriStatement(text) {
         amount: Math.abs(amount),
         type: amount >= 0 ? "income" : "expense",
         category,
-        description: remarks || "(no description)",
-        rawRemarks: remarks || "(no description)",
+        description: remarks,
+        rawRemarks: remarks,
         runningBalance: balance,
         source: "pdf-import",
         confidence,
@@ -418,13 +423,13 @@ function parseMandiriStatement(text) {
             remarks += " " + cont;
             j++;
           }
-          remarks = remarks.replace(/\s+/g, " ").trim();
-          if (!isNaN(amount)) {
+          remarks = sanitizeStatementNoise(remarks.replace(/\s+/g, " ").trim());
+          if (!isNaN(amount) && remarks) {
             const { category, confidence } = autoCategorize(remarks, amount);
             transactions.push({
               id: uid(), date, amount: Math.abs(amount),
               type: amount >= 0 ? "income" : "expense",
-              category, description: remarks || "(no description)", rawRemarks: remarks || "(no description)",
+              category, description: remarks, rawRemarks: remarks,
               source: "pdf-import", confidence,
               createdAt: new Date().toISOString(), updatedAt: new Date().toISOString(),
             });
@@ -452,7 +457,7 @@ async function extractTextFromPDF(file) {
     const page = await pdf.getPage(pageNum);
     const textContent = await page.getTextContent();
     const pageText = textContent.items.map((i) => i.str).join(" ");
-    parts.push(pageText);
+    parts.push(sanitizeStatementNoise(pageText));
   }
   return parts.join("\n");
 }
@@ -821,37 +826,149 @@ export const USER_BASELINE_BUDGET = {
   savingsRate: 61.2,
   expenseRate: 38.8,
   items: [
-    { name: "Kos (Fixed)", amount: 1400000, icon: "🏠", category: "housing", note: "fixed", bucket: "needs" },
-    { name: "Makan (1×/hari)", amount: 600000, icon: "🍚", category: "food", note: "Rp 30k × 20 hr", bucket: "needs" },
-    { name: "Kopi Harian", amount: 320000, icon: "☕", category: "food", note: "Rp 16k × 20 hr", bucket: "needs" },
-    { name: "Laundry (3×)", amount: 210000, icon: "🧺", category: "laundry", note: "Rp 70k × 3", bucket: "needs" },
-    { name: "MRT PP (20 hari)", amount: 160000, icon: "🚇", category: "transport", note: "Rp 8k × 20 hr", bucket: "needs" },
-    { name: "Rokok (4 bks)", amount: 120000, icon: "🚬", category: "other_exp", note: "Rp 30k × 4", bucket: "wants" },
-    { name: "Listrik (Fixed)", amount: 100000, icon: "⚡", category: "bills", note: "fixed", bucket: "needs" },
-    { name: "Kuota Internet", amount: 77000, icon: "📶", category: "bills", note: "fixed", bucket: "needs" },
-    { name: "Le Minerale Galon", amount: 30000, icon: "💧", category: "food", note: "fixed", bucket: "needs" },
+    { id: "item_kos", name: "Sewa Kos Bulanan", amount: 1400000, icon: "🏠", category: "housing", note: "Biaya tetap sewa kamar", bucket: "needs" },
+    { id: "item_makan", name: "Makan Harian (1×/hari)", amount: 600000, icon: "🍚", category: "food", note: "Rp 30rb × 20 hari kerja", bucket: "needs" },
+    { id: "item_kopi", name: "Kopi Nongkrong / Kerja", amount: 320000, icon: "☕", category: "food", note: "Rp 16rb × 20 hari kerja", bucket: "needs" },
+    { id: "item_laundry", name: "Laundry & Cuci Pakaian", amount: 210000, icon: "🧺", category: "laundry", note: "Rp 70rb × 3 kali", bucket: "needs" },
+    { id: "item_mrt", name: "Ongkos MRT PP (Kantor)", amount: 160000, icon: "🚇", category: "transport", note: "Rp 8rb × 20 hari kerja", bucket: "needs" },
+    { id: "item_rokok", name: "Rokok & Hiburan Ringan", amount: 120000, icon: "🚬", category: "other_exp", note: "Rp 30rb × 4 bungkus", bucket: "wants" },
+    { id: "item_listrik", name: "Token / Tagihan Listrik", amount: 100000, icon: "⚡", category: "bills", note: "Tagihan listrik bulanan", bucket: "needs" },
+    { id: "item_kuota", name: "Paket Data & Kuota HP", amount: 77000, icon: "📶", category: "bills", note: "Internet seluler bulanan", bucket: "needs" },
+    { id: "item_galon", name: "Air Galon Minum (Le Minerale)", amount: 30000, icon: "💧", category: "food", note: "Konsumsi air minum kos", bucket: "needs" },
   ],
   needsAmount: 2897000,
   wantsAmount: 120000,
   savingsAmount: 4759000,
 };
 
-function calculateYearsToFire(targetAmount, currentAsset, monthlySavings, annualNetReturn) {
-  if (!targetAmount || targetAmount <= 0) return null;
-  const startingAsset = Math.max(0, currentAsset || 0);
-  if (startingAsset >= targetAmount) return 0;
-  if (monthlySavings <= 0 && annualNetReturn <= 0) return null;
-  const monthlyRate = Math.max(0, annualNetReturn) / 12;
-  let balance = startingAsset;
+export function normalizeUserBudget(rawBudget) {
+  const monthlyIncome = Number(rawBudget?.monthlyIncome) > 0
+    ? Number(rawBudget.monthlyIncome)
+    : USER_BASELINE_BUDGET.monthlyIncome;
+  const items = Array.isArray(rawBudget?.items) && rawBudget.items.length > 0
+    ? rawBudget.items
+    : USER_BASELINE_BUDGET.items;
+
+  const normalizedItems = items.map((it, idx) => ({
+    id: it.id || `budget_item_${idx}_${Date.now()}`,
+    name: it.name?.trim() || "Biaya Hidup",
+    amount: Math.max(0, Math.round(Number(it.amount) || 0)),
+    icon: it.icon || "💳",
+    category: it.category || "other_exp",
+    note: it.note || "",
+    bucket: it.bucket === "wants" ? "wants" : "needs",
+  }));
+
+  const monthlyLivingExpense = normalizedItems.reduce((sum, it) => sum + it.amount, 0);
+  const targetMonthlySurplus = Math.max(0, monthlyIncome - monthlyLivingExpense);
+  const savingsRate = monthlyIncome > 0 ? +((targetMonthlySurplus / monthlyIncome) * 100).toFixed(1) : 0;
+  const expenseRate = monthlyIncome > 0 ? +((monthlyLivingExpense / monthlyIncome) * 100).toFixed(1) : 0;
+
+  const needsAmount = normalizedItems.filter((it) => it.bucket === "needs").reduce((s, it) => s + it.amount, 0);
+  const wantsAmount = normalizedItems.filter((it) => it.bucket === "wants").reduce((s, it) => s + it.amount, 0);
+  const savingsAmount = targetMonthlySurplus;
+
+  return {
+    monthlyIncome,
+    monthlyLivingExpense,
+    targetMonthlySurplus,
+    savingsRate,
+    expenseRate,
+    items: normalizedItems,
+    needsAmount,
+    wantsAmount,
+    savingsAmount,
+  };
+}
+
+export const PORTFOLIO_PROFILES = {
+  tradfi: {
+    id: "tradfi",
+    name: "🏛️ TradFi Konservatif",
+    tagline: "SBN Ritel + Saham Dividen IDX",
+    expectedGrossReturn: 0.075,
+    taxAndDrag: 0.010,
+    netReturn: 0.065,
+    riskLevel: "Low Risk",
+    riskColor: "#22c55e",
+    description: "Kombinasi obligasi negara (SBN) dan saham dividen bluechip domestik untuk keamanan modal maksimal.",
+    allocation: [
+      { id: "sbn", name: "SBN / Obligasi Negara (ORI/SR/FR)", weight: 0.60, returnRate: 0.065, color: "#38bdf8", icon: "🛡️", note: "Fixed income aman negara" },
+      { id: "indo_div", name: "Saham Dividen IDX (BBCA/BMRI/ASII)", weight: 0.40, returnRate: 0.090, color: "#22c55e", icon: "🇮🇩", note: "Dividen cashflow tunai IDR" },
+    ],
+  },
+  balanced: {
+    id: "balanced",
+    name: "🌍 Global Balanced (Index)",
+    tagline: "US S&P 500 + Indo Stocks + SBN",
+    expectedGrossReturn: 0.098,
+    taxAndDrag: 0.013,
+    netReturn: 0.085,
+    riskLevel: "Moderate",
+    riskColor: "#38bdf8",
+    description: "Pondasi indeks saham global AS (S&P 500) untuk apresiasi jangka panjang dan hedging depresiasi Rupiah.",
+    allocation: [
+      { id: "us_stocks", name: "US Stocks (S&P 500 / VOO / QQQ)", weight: 0.50, returnRate: 0.110, color: "#6366f1", icon: "🇺🇸", note: "USD capital growth & hedging" },
+      { id: "indo_stocks", name: "Saham Indo (IDX30 / Big Caps)", weight: 0.30, returnRate: 0.090, color: "#22c55e", icon: "🇮🇩", note: "Dividen lokal & apresiasi" },
+      { id: "sbn", name: "SBN / Cash Buffer", weight: 0.20, returnRate: 0.065, color: "#38bdf8", icon: "🛡️", note: "Stabilitas nilai pokok" },
+    ],
+  },
+  hybrid_defi: {
+    id: "hybrid_defi",
+    name: "⚡ Hybrid DeFi Yield (Recommended)",
+    tagline: "Stocks Index + Krystal DLMM & Auto-Farm Vaults",
+    expectedGrossReturn: 0.145,
+    taxAndDrag: 0.018,
+    netReturn: 0.127,
+    riskLevel: "Moderate-High",
+    riskColor: "#a855f7",
+    description: "Menggabungkan stabilitas pasar saham (US & Indo) dengan mesin yield likuiditas terpusat (Krystal DLMM Vaults).",
+    allocation: [
+      { id: "us_stocks", name: "US Equities (S&P 500 / VOO)", weight: 0.35, returnRate: 0.110, color: "#6366f1", icon: "🇺🇸", note: "Anchor modal compound USD" },
+      { id: "indo_stocks", name: "Saham Indo (Big Banks IDX)", weight: 0.25, returnRate: 0.090, color: "#22c55e", icon: "🇮🇩", note: "Dividen yield domestik" },
+      { id: "krystal_dlmm", name: "Krystal DLMM & Auto-Farm Vaults", weight: 0.40, returnRate: 0.200, color: "#a855f7", icon: "⚡", note: "Dynamic fee bins & auto-compounding APR" },
+    ],
+  },
+  defi_max: {
+    id: "defi_max",
+    name: "🚀 DeFi Yield Maximizer",
+    tagline: "Concentrated LP & Auto-compounding Vaults",
+    expectedGrossReturn: 0.205,
+    taxAndDrag: 0.025,
+    netReturn: 0.180,
+    riskLevel: "High Yield",
+    riskColor: "#f59e0b",
+    description: "Alokasi agresif pada automated concentrated liquidity pools (DLMM) dan yield auto-compounding vaults.",
+    allocation: [
+      { id: "us_stocks", name: "US Equities Anchor", weight: 0.20, returnRate: 0.110, color: "#6366f1", icon: "🇺🇸", note: "Diversifikasi cadangan" },
+      { id: "krystal_dlmm_major", name: "Krystal DLMM Concentrated (SOL/ETH/USDC)", weight: 0.50, returnRate: 0.220, color: "#f59e0b", icon: "⚡", note: "Max fee APR via narrow bins" },
+      { id: "autofarm_vaults", name: "AI Auto-Farm Compound Vaults", weight: 0.30, returnRate: 0.250, color: "#ec4899", icon: "🚜", note: "Auto-harvest & reinvest compound" },
+    ],
+  },
+};
+
+export function calculateYearsToFire(targetNominal, startingAsset, monthlySavings, annualReturnRate) {
+  if (!targetNominal || targetNominal <= 0) return 0;
+  if (startingAsset >= targetNominal) return 0;
+  if (!monthlySavings || monthlySavings <= 0) {
+    if (!annualReturnRate || annualReturnRate <= 0) return null;
+    if (startingAsset <= 0) return null;
+    const r = annualReturnRate / 12;
+    const months = Math.log(targetNominal / startingAsset) / Math.log(1 + r);
+    return Number.isFinite(months) && months > 0 ? +(months / 12).toFixed(1) : null;
+  }
+
+  const r = (annualReturnRate || 0) / 12;
+  let balance = startingAsset || 0;
   let months = 0;
-  while (balance < targetAmount && months < 1200) {
-    balance = balance * (1 + monthlyRate) + monthlySavings;
+  while (balance < targetNominal && months < 1200) {
+    balance = balance * (1 + r) + monthlySavings;
     months++;
   }
   return months >= 1200 ? null : +(months / 12).toFixed(1);
 }
 
-function calculateFinancialFreedom({
+export function calculateFinancialFreedom({
   transactions,
   activeRange = "all",
   withdrawalRate = 0.04,
@@ -865,14 +982,17 @@ function calculateFinancialFreedom({
   usdIdrRate = null,
   calculationMode = "baseline",
   fireStrategy = "standard",
+  portfolioProfile = "hybrid_defi",
+  customBudget = null,
 }) {
+  const budget = customBudget ? normalizeUserBudget(customBudget) : USER_BASELINE_BUDGET;
   const expenseTransactions = transactions.filter((tx) => tx.type === "expense");
   const totalExpense = expenseTransactions.reduce((sum, tx) => sum + tx.amount, 0);
   const periodStats = getObservedPeriodStats(transactions);
   const transactionCount = transactions.length;
   const activeMonths = periodStats.activeMonths;
   const hasExpenseData = totalExpense > 0 && expenseTransactions.length > 0 && activeMonths > 0;
-  const avgMonthlyExpense = hasExpenseData ? totalExpense / activeMonths : USER_BASELINE_BUDGET.monthlyLivingExpense;
+  const avgMonthlyExpense = hasExpenseData ? totalExpense / activeMonths : budget.monthlyLivingExpense;
 
   const strategyMultipliers = {
     lean: 0.75,
@@ -885,7 +1005,7 @@ function calculateFinancialFreedom({
   // Selected monthly expense baseline
   const baseMonthlyExpense = calculationMode === "historical" && hasExpenseData
     ? avgMonthlyExpense * multiplier
-    : USER_BASELINE_BUDGET.monthlyLivingExpense * multiplier;
+    : budget.monthlyLivingExpense * multiplier;
 
   const annualExpense = baseMonthlyExpense * 12;
   const baseFreedomTarget = withdrawalRate > 0 ? annualExpense / withdrawalRate : null;
@@ -894,7 +1014,12 @@ function calculateFinancialFreedom({
     ? inflationAdjustedAnnualExpense / withdrawalRate
     : null;
   const targetInUsd = inflationAdjustedTarget && usdIdrRate ? inflationAdjustedTarget / usdIdrRate : null;
-  const netReturn = expectedReturnRate - taxAndFeeDrag;
+
+  // Selected Portfolio Profile & Returns
+  const selectedPortfolio = PORTFOLIO_PROFILES[portfolioProfile] || PORTFOLIO_PROFILES.hybrid_defi;
+  const effectiveExpectedReturnRate = selectedPortfolio.expectedGrossReturn;
+  const effectiveTaxAndFeeDrag = selectedPortfolio.taxAndDrag;
+  const netReturn = selectedPortfolio.netReturn;
   const realNetReturn = netReturn - inflationRate;
   const sustainabilityMargin = realNetReturn - withdrawalRate;
   const isWithdrawalSafe = sustainabilityMargin >= 0;
@@ -906,6 +1031,44 @@ function calculateFinancialFreedom({
     if (tx.type === "expense") return sum - tx.amount;
     return sum;
   }, 0);
+
+  // Monthly savings velocity from surplus (Income minus selected monthly expense)
+  const baselineSavings = Math.max(0, budget.monthlyIncome - baseMonthlyExpense);
+  const historicalSavings = activeMonths > 0 ? estimatedAccumulatedCashflow / activeMonths : 0;
+  const effectiveMonthlySavings = calculationMode === "baseline" ? baselineSavings : Math.max(0, historicalSavings);
+
+  function calculateFutureValue(monthlyDeposit, annualRate, months) {
+    if (!monthlyDeposit || monthlyDeposit <= 0) return 0;
+    if (!annualRate || annualRate <= 0) return monthlyDeposit * months;
+    const r = annualRate / 12;
+    return monthlyDeposit * ((Math.pow(1 + r, months) - 1) / r) * (1 + r);
+  }
+
+  // Asset allocation breakdown with monthly savings deposit plan
+  const assetAllocation = selectedPortfolio.allocation.map((a) => {
+    const nominalAmount = inflationAdjustedTarget ? inflationAdjustedTarget * a.weight : 0;
+    const nominalAssetHolding = (currentInvestableAsset || 0) * a.weight;
+    const annualYield = nominalAmount * a.returnRate;
+    const monthlyYield = annualYield / 12;
+    const monthlyDeposit = effectiveMonthlySavings * a.weight;
+    const annualDeposit = monthlyDeposit * 12;
+    const projected1Yr = calculateFutureValue(monthlyDeposit, a.returnRate, 12);
+    const projected5Yr = calculateFutureValue(monthlyDeposit, a.returnRate, 60);
+
+    return {
+      ...a,
+      nominalAmount,
+      nominalAssetHolding,
+      annualYield,
+      monthlyYield,
+      monthlyDeposit,
+      annualDeposit,
+      projected1Yr,
+      projected5Yr,
+    };
+  });
+  const totalMonthlyPortfolioYield = assetAllocation.reduce((sum, a) => sum + a.monthlyYield, 0);
+  const totalMonthlyDeposit = assetAllocation.reduce((sum, a) => sum + a.monthlyDeposit, 0);
 
   let progressSource = "unavailable";
   let progressAsset = null;
@@ -920,14 +1083,9 @@ function calculateFinancialFreedom({
   const progressPercent = progressAsset != null && inflationAdjustedTarget != null && inflationAdjustedTarget > 0
     ? Math.min((progressAsset / inflationAdjustedTarget) * 100, 999)
     : 0;
-  const remainingTarget = progressAsset != null && inflationAdjustedTarget != null
-    ? Math.max(inflationAdjustedTarget - progressAsset, 0)
+  const remainingTarget = inflationAdjustedTarget != null
+    ? Math.max(inflationAdjustedTarget - (progressAsset || 0), 0)
     : null;
-
-  // Monthly savings velocity
-  const baselineSavings = USER_BASELINE_BUDGET.monthlyIncome - baseMonthlyExpense;
-  const historicalSavings = activeMonths > 0 ? estimatedAccumulatedCashflow / activeMonths : 0;
-  const effectiveMonthlySavings = calculationMode === "baseline" ? baselineSavings : Math.max(0, historicalSavings);
 
   const projectedYearsToFire = calculateYearsToFire(
     inflationAdjustedTarget,
@@ -960,11 +1118,18 @@ function calculateFinancialFreedom({
     calculationMode,
     fireStrategy,
     strategyMultiplier: multiplier,
+    portfolioProfile: selectedPortfolio.id,
+    portfolioDetails: selectedPortfolio,
+    assetAllocation,
+    totalMonthlyPortfolioYield,
+    totalMonthlyDeposit,
+    effectiveMonthlySavings,
     avgMonthlyExpense: baseMonthlyExpense,
     historicalAvgMonthlyExpense: avgMonthlyExpense,
-    baselineLivingExpense: USER_BASELINE_BUDGET.monthlyLivingExpense,
-    baselineMonthlyIncome: USER_BASELINE_BUDGET.monthlyIncome,
-    baselineSurplus: USER_BASELINE_BUDGET.targetMonthlySurplus,
+    baselineLivingExpense: budget.monthlyLivingExpense,
+    baselineMonthlyIncome: budget.monthlyIncome,
+    baselineSurplus: budget.targetMonthlySurplus,
+    userBudget: budget,
     annualExpense,
     baseFreedomTarget,
     inflationRate,
@@ -973,15 +1138,15 @@ function calculateFinancialFreedom({
     usdIdrRate,
     targetInUsd,
     withdrawalRate,
-    expectedReturnRate,
-    taxAndFeeDrag,
+    expectedReturnRate: effectiveExpectedReturnRate,
+    taxAndFeeDrag: effectiveTaxAndFeeDrag,
     netReturn,
     realNetReturn,
     sustainabilityMargin,
     isWithdrawalSafe,
     sustainabilityLabel: isWithdrawalSafe ? "Conditionally sustainable" : "Sustainability weak",
-    zeroTaxFeeWarning: taxAndFeeDrag === 0 ? "0% tax/fee is unrealistic for most portfolios" : null,
-    netReturnWeakWarning: expectedReturnRate <= taxAndFeeDrag ? "Net return near zero" : null,
+    zeroTaxFeeWarning: effectiveTaxAndFeeDrag === 0 ? "0% tax/fee is unrealistic for most portfolios" : null,
+    netReturnWeakWarning: effectiveExpectedReturnRate <= effectiveTaxAndFeeDrag ? "Net return near zero" : null,
     sustainabilityWeakWarning: !isWithdrawalSafe ? "Sustainability weak" : null,
     monthlyPassiveIncome,
     emergencyBufferMonths,
@@ -1000,11 +1165,11 @@ function calculateFinancialFreedom({
     projectedFireYear,
     effectiveMonthlySavings,
     requiredMonthlyInvestment: null,
-    volatilityRisk: getVolatilityRisk(expectedReturnRate),
+    volatilityRisk: getVolatilityRisk(effectiveExpectedReturnRate),
     hasExpenseData: true,
     reliability: reliability.reliability,
     reliabilityLabel: reliability.reliabilityLabel,
-    dataBasisLabel: calculationMode === "baseline" ? "Berdasarkan Budget Hidup Pokok Rp 3.017.000/bln" : "Berdasarkan Data Historis Transaksi",
+    dataBasisLabel: calculationMode === "baseline" ? `Berdasarkan Budget Hidup Pokok ${formatIDR(budget.monthlyLivingExpense)}/bln` : `Berdasarkan Rata-Rata Mutasi ${formatIDR(avgMonthlyExpense)}/bln`,
   };
 }
 
@@ -1042,6 +1207,8 @@ function buildDashboardAnalytics(transactions, options = {}) {
   const targetYears = options.targetYears ?? null;
   const calculationMode = options.calculationMode ?? "baseline";
   const fireStrategy = options.fireStrategy ?? "standard";
+  const portfolioProfile = options.portfolioProfile ?? "hybrid_defi";
+  const customBudget = options.customBudget ? normalizeUserBudget(options.customBudget) : USER_BASELINE_BUDGET;
 
   const byMonth = {};
   transactions.forEach((tx) => {
@@ -1093,19 +1260,19 @@ function buildDashboardAnalytics(transactions, options = {}) {
       amount: needsTotal,
       pct: (needsTotal / totalExpenseSafe) * 100,
       targetPct: 50,
-      idealMonthly: USER_BASELINE_BUDGET.needsAmount,
+      idealMonthly: customBudget.needsAmount,
     },
     wants: {
       amount: wantsTotal,
       pct: (wantsTotal / totalExpenseSafe) * 100,
       targetPct: 30,
-      idealMonthly: USER_BASELINE_BUDGET.wantsAmount,
+      idealMonthly: customBudget.wantsAmount,
     },
     savings: {
       amount: savingsTotal,
       pct: (savingsTotal / totalExpenseSafe) * 100,
       targetPct: 20,
-      idealMonthly: USER_BASELINE_BUDGET.savingsAmount,
+      idealMonthly: customBudget.savingsAmount,
     },
   };
 
@@ -1144,6 +1311,8 @@ function buildDashboardAnalytics(transactions, options = {}) {
     usdIdrRate: options.usdIdrRate ?? null,
     calculationMode,
     fireStrategy,
+    portfolioProfile,
+    customBudget,
   });
 
   const observedDays = Math.max(1, freedom.observedDays || 1);
@@ -1180,6 +1349,7 @@ function buildDashboardAnalytics(transactions, options = {}) {
       targetYears,
       calculationMode,
       fireStrategy,
+      portfolioProfile,
     },
   };
 }
@@ -1575,12 +1745,115 @@ function DashboardPage({
   setCalculationMode,
   fireStrategy,
   setFireStrategy,
+  portfolioProfile,
+  setPortfolioProfile,
+  userBudget,
+  setUserBudget,
+  onResetBudget,
   onNavigate,
 }) {
   const vw = useViewport();
   const isMobile = vw < 640;
   const isTablet = vw < 1024;
   const usdIdrMarketData = useUsdIdrRate();
+
+  const currentBudget = userBudget || analytics.userBudget || USER_BASELINE_BUDGET;
+
+  // Add / Edit Budget Item Modal state
+  const [budgetModalOpen, setBudgetModalOpen] = useState(false);
+  const [budgetEditItem, setBudgetEditItem] = useState(null);
+  const [budgetForm, setBudgetForm] = useState({
+    name: "",
+    amount: "",
+    icon: "💳",
+    note: "",
+    bucket: "needs",
+    category: "other_exp",
+  });
+
+  // Inline salary editing state
+  const [isEditingSalary, setIsEditingSalary] = useState(false);
+  const [salaryInput, setSalaryInput] = useState(String(currentBudget.monthlyIncome));
+
+  const handleOpenAddBudgetItem = () => {
+    setBudgetEditItem(null);
+    setBudgetForm({
+      name: "",
+      amount: "",
+      icon: "💳",
+      note: "",
+      bucket: "needs",
+      category: "other_exp",
+    });
+    setBudgetModalOpen(true);
+  };
+
+  const handleOpenEditBudgetItem = (item) => {
+    setBudgetEditItem(item);
+    setBudgetForm({
+      name: item.name,
+      amount: String(item.amount),
+      icon: item.icon || "💳",
+      note: item.note || "",
+      bucket: item.bucket || "needs",
+      category: item.category || "other_exp",
+    });
+    setBudgetModalOpen(true);
+  };
+
+  const handleSaveBudgetItem = () => {
+    const numAmount = Math.max(0, Math.round(Number(budgetForm.amount) || 0));
+    if (!budgetForm.name.trim() || numAmount <= 0) return;
+
+    let updatedItems = [...currentBudget.items];
+    if (budgetEditItem) {
+      updatedItems = updatedItems.map((it) =>
+        it.id === budgetEditItem.id
+          ? { ...it, ...budgetForm, amount: numAmount, name: budgetForm.name.trim() }
+          : it
+      );
+    } else {
+      const newItem = {
+        id: `budget_item_${Date.now()}`,
+        name: budgetForm.name.trim(),
+        amount: numAmount,
+        icon: budgetForm.icon || "💳",
+        note: budgetForm.note.trim(),
+        bucket: budgetForm.bucket,
+        category: budgetForm.category,
+      };
+      updatedItems.push(newItem);
+    }
+
+    const updatedBudget = normalizeUserBudget({
+      ...currentBudget,
+      items: updatedItems,
+    });
+    setUserBudget?.(updatedBudget);
+    setBudgetModalOpen(false);
+  };
+
+  const handleDeleteBudgetItem = (id) => {
+    if (window.confirm && !window.confirm("Apakah Anda yakin ingin menghapus pos biaya ini?")) return;
+    const updatedItems = currentBudget.items.filter((it) => it.id !== id);
+    const updatedBudget = normalizeUserBudget({
+      ...currentBudget,
+      items: updatedItems,
+    });
+    setUserBudget?.(updatedBudget);
+  };
+
+  const handleSaveSalary = () => {
+    const newSalary = Math.max(0, Math.round(Number(salaryInput) || 0));
+    if (newSalary > 0) {
+      const updatedBudget = normalizeUserBudget({
+        ...currentBudget,
+        monthlyIncome: newSalary,
+      });
+      setUserBudget?.(updatedBudget);
+    }
+    setIsEditingSalary(false);
+  };
 
   // Net worth input — per filter mode
   const assetStorageKey = useMemo(() => {
@@ -1855,13 +2128,16 @@ function DashboardPage({
 
       {/* Financial Freedom card — Progressive Disclosure */}
       <div style={{ background: "rgba(99,102,241,0.08)", border: "1px solid rgba(99,102,241,0.24)", borderRadius: 16, padding: 22 }}>
-        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", marginBottom: 14, flexWrap: "wrap", gap: 10 }}>
+        {/* Card Header */}
+        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", marginBottom: 16, flexWrap: "wrap", gap: 10 }}>
           <div>
             <h3 style={{ margin: 0, fontSize: 17, color: "#e0e7ff", fontWeight: 700, display: "flex", alignItems: "center", gap: 8 }}>
               🎯 Target Bebas Finansial & FIRE
             </h3>
             <div style={{ marginTop: 4, fontSize: 12, color: "#94a3b8" }}>
-              {freedom.dataBasisLabel} · Laju Tabungan: <strong style={{ color: "#86efac" }}>{formatIDR(freedom.effectiveMonthlySavings)}/bln</strong> (61,2% Gaji Rp 7.776.000)
+              {calculationMode === "baseline"
+                ? `Biaya Hidup Target: ${formatIDR(freedom.avgMonthlyExpense)}/bln · Surplus Menabung: ${formatIDR(freedom.effectiveMonthlySavings)}/bln (${((freedom.effectiveMonthlySavings / (freedom.baselineMonthlyIncome || 7776000)) * 100).toFixed(1)}% dari Gaji ${formatIDR(freedom.baselineMonthlyIncome || 7776000)})`
+                : `Berdasarkan Realisasi Historis (${formatIDR(freedom.avgMonthlyExpense)}/bln) · Surplus Kas: ${formatIDR(freedom.effectiveMonthlySavings)}/bln`}
             </div>
           </div>
           <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
@@ -1871,15 +2147,22 @@ function DashboardPage({
             }}>
               ⏱️ Proyeksi FIRE: ~{freedom.projectedYearsToFire || 10.4} Tahun ({freedom.projectedFireYear || 2036})
             </span>
+            <span style={{
+              padding: "5px 12px", borderRadius: 99, fontSize: 11.5, fontWeight: 700,
+              background: "rgba(168,85,247,0.15)", color: "#d8b4fe", border: "1px solid rgba(168,85,247,0.3)",
+            }}>
+              ⚡ Net Compound: {formatPercent(freedom.netReturn, 1)} p.a.
+            </span>
           </div>
         </div>
 
-        {/* Calculation Mode & Strategy Selectors */}
-        <div style={{ display: "flex", gap: 10, flexWrap: "wrap", alignItems: "center", marginBottom: 16, padding: "10px 14px", background: "rgba(255,255,255,0.03)", borderRadius: 12, border: "1px solid rgba(255,255,255,0.06)" }}>
+        {/* Row 1: Calculation Mode & Lifestyle Strategy Multipliers */}
+        <div style={{ display: "flex", gap: 10, flexWrap: "wrap", alignItems: "center", marginBottom: 12, padding: "10px 14px", background: "rgba(255,255,255,0.03)", borderRadius: 12, border: "1px solid rgba(255,255,255,0.06)" }}>
           <div style={{ display: "flex", alignItems: "center", gap: 6, fontSize: 12, color: "#cbd5e1", fontWeight: 600, flexWrap: "wrap" }}>
             <span style={{ color: "#94a3b8" }}>Basis Biaya:</span>
             <button
               onClick={() => setCalculationMode?.("baseline")}
+              title="Gunakan standar anggaran biaya hidup pokok (Rp 3.017.000) untuk target FIRE"
               style={{
                 background: (calculationMode || "baseline") === "baseline" ? "rgba(99,102,241,0.35)" : "rgba(255,255,255,0.05)",
                 color: (calculationMode || "baseline") === "baseline" ? "#e0e7ff" : "#94a3b8",
@@ -1887,10 +2170,11 @@ function DashboardPage({
                 borderRadius: 6, padding: "4px 10px", fontSize: 11, fontWeight: 600, cursor: "pointer",
               }}
             >
-              🎯 Budget Pokok (Rp 3.017.000/bln)
+              🎯 Standar Budget ({formatIDR(currentBudget.monthlyLivingExpense)}/bln)
             </button>
             <button
               onClick={() => setCalculationMode?.("historical")}
+              title="Gunakan rata-rata pengeluaran aktual dari seluruh riwayat mutasi/transaksi bank"
               style={{
                 background: calculationMode === "historical" ? "rgba(99,102,241,0.35)" : "rgba(255,255,255,0.05)",
                 color: calculationMode === "historical" ? "#e0e7ff" : "#94a3b8",
@@ -1898,14 +2182,14 @@ function DashboardPage({
                 borderRadius: 6, padding: "4px 10px", fontSize: 11, fontWeight: 600, cursor: "pointer",
               }}
             >
-              📊 Realisasi Historis ({formatIDR(freedom.historicalAvgMonthlyExpense)}/bln)
+              📊 Rata-Rata Mutasi ({formatIDR(freedom.historicalAvgMonthlyExpense)}/bln)
             </button>
           </div>
 
           <div style={{ height: 16, width: 1, background: "rgba(255,255,255,0.1)" }} />
 
           <div style={{ display: "flex", alignItems: "center", gap: 6, fontSize: 12, color: "#cbd5e1", fontWeight: 600, flexWrap: "wrap" }}>
-            <span style={{ color: "#94a3b8" }}>Strategi:</span>
+            <span style={{ color: "#94a3b8" }}>Gaya Hidup FIRE:</span>
             {[
               { id: "lean", label: "🪶 Lean (75%)" },
               { id: "standard", label: "🎯 Standard (100%)" },
@@ -1928,6 +2212,44 @@ function DashboardPage({
           </div>
         </div>
 
+        {/* Row 2: Asset Allocation & Yield Engine Preset Selector */}
+        <div style={{ marginBottom: 16, padding: "12px 14px", background: "rgba(255,255,255,0.03)", borderRadius: 12, border: "1px solid rgba(255,255,255,0.06)" }}>
+          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 8, flexWrap: "wrap", gap: 6 }}>
+            <div style={{ fontSize: 12, color: "#cbd5e1", fontWeight: 700, display: "flex", alignItems: "center", gap: 6 }}>
+              <span>⚙️ Strategi Portofolio & Mesin Yield:</span>
+              <span style={{ fontSize: 11, color: "#94a3b8", fontWeight: 400 }}>(US/Indo Stocks, SBN, Krystal DLMM Vaults)</span>
+            </div>
+            <div style={{ fontSize: 11, color: freedom.portfolioDetails?.riskColor || "#a855f7", fontWeight: 700 }}>
+              Profil Risiko: {freedom.portfolioDetails?.riskLevel || "Moderate"}
+            </div>
+          </div>
+          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(210px, 1fr))", gap: 8 }}>
+            {Object.values(PORTFOLIO_PROFILES).map((p) => {
+              const active = (portfolioProfile || "hybrid_defi") === p.id;
+              return (
+                <div
+                  key={p.id}
+                  onClick={() => setPortfolioProfile?.(p.id)}
+                  style={{
+                    padding: "9px 12px", borderRadius: 9, cursor: "pointer",
+                    background: active ? "rgba(99,102,241,0.22)" : "rgba(255,255,255,0.02)",
+                    border: `1px solid ${active ? "rgba(124,156,255,0.6)" : "rgba(255,255,255,0.06)"}`,
+                    transition: "all 0.15s ease",
+                  }}
+                >
+                  <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+                    <span style={{ fontSize: 12.5, fontWeight: 700, color: active ? "#e0e7ff" : "#cbd5e1" }}>{p.name}</span>
+                    <span style={{ fontSize: 11, fontWeight: 700, color: "#86efac" }}>{formatPercent(p.netReturn, 1)}</span>
+                  </div>
+                  <div style={{ fontSize: 11, color: "#94a3b8", marginTop: 2, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
+                    {p.tagline}
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+
         {/* Hero Grid */}
         <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(200px, 1fr))", gap: 14, marginBottom: 16, padding: "16px 0", borderBottom: "1px solid rgba(255,255,255,0.06)" }}>
           <div>
@@ -1942,24 +2264,154 @@ function DashboardPage({
           <div>
             <div style={{ fontSize: 12, color: "#94a3b8", marginBottom: 4 }}>Biaya Hidup Bulanan Target</div>
             <div style={{ fontSize: 20, fontWeight: 700, color: "#e2e8f0" }}>{formatIDR(freedom.avgMonthlyExpense)} / bln</div>
-            <div style={{ fontSize: 11.5, color: "#64748b", marginTop: 2 }}>Tahunan: {formatIDR(freedom.annualExpense)} / thn</div>
+            <div style={{ fontSize: 11.5, color: "#64748b", marginTop: 2 }}>Tahunan: {formatIDR(freedom.annualExpense)} / thn (×{freedom.strategyMultiplier})</div>
           </div>
           <div>
-            <div style={{ fontSize: 12, color: "#94a3b8", marginBottom: 4 }}>Passive Income Pasca-Pensiun</div>
+            <div style={{ fontSize: 12, color: "#94a3b8", marginBottom: 4 }}>Passive Income & Yield Portofolio</div>
             <div style={{ fontSize: 18, fontWeight: 700, color: "#22c55e", display: "flex", alignItems: "center", gap: 6 }}>
-              {formatIDR(freedom.monthlyPassiveIncome)} / bln
+              {formatIDR(freedom.totalMonthlyPortfolioYield || freedom.monthlyPassiveIncome)} / bln
             </div>
-            <div style={{ fontSize: 11.5, color: "#64748b", marginTop: 2 }}>100% Bebas Finansial (4% SWR)</div>
+            <div style={{ fontSize: 11.5, color: "#64748b", marginTop: 2 }}>100% Meng-cover Biaya Hidup FIRE</div>
           </div>
           <div>
-            <div style={{ fontSize: 12, color: "#94a3b8", marginBottom: 4 }}>Dana Darurat 6 Bulan</div>
-            <div style={{ fontSize: 18, fontWeight: 700, color: freedom.emergencyBufferCovered ? "#22c55e" : "#f59e0b" }}>
-              {formatIDR(freedom.emergencyBuffer)}
+            <div style={{ fontSize: 12, color: "#94a3b8", marginBottom: 4 }}>Waktu Tempuh & Dana Darurat</div>
+            <div style={{ fontSize: 18, fontWeight: 700, color: "#e0e7ff" }}>
+              ~{freedom.projectedYearsToFire || 10.4} Thn <span style={{ fontSize: 12, color: "#94a3b8", fontWeight: 500 }}>({freedom.projectedFireYear || 2036})</span>
             </div>
-            <div style={{ fontSize: 11.5, color: "#64748b", marginTop: 2 }}>
-              {freedom.emergencyBufferCovered ? "✅ Dana Darurat Terpenuhi" : `${freedom.emergencyBufferProgress.toFixed(0)}% Tercapai`}
+            <div style={{ fontSize: 11.5, color: freedom.emergencyBufferCovered ? "#22c55e" : "#f59e0b", marginTop: 2 }}>
+              🛡️ Buffer 6 Bln: {formatIDR(freedom.emergencyBuffer)} ({freedom.emergencyBufferCovered ? "Terpenuhi" : `${freedom.emergencyBufferProgress.toFixed(0)}%`})
             </div>
           </div>
+        </div>
+
+        {/* Visual Asset Allocation & Target Distribution Breakdown */}
+        <div style={{ marginBottom: 16, padding: "14px 16px", background: "rgba(255,255,255,0.02)", borderRadius: 12, border: "1px solid rgba(255,255,255,0.05)" }}>
+          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 10, flexWrap: "wrap", gap: 6 }}>
+            <div style={{ fontSize: 13, fontWeight: 700, color: "#e2e8f0", display: "flex", alignItems: "center", gap: 8 }}>
+              <span>📦 Breakdown Alokasi Portofolio:</span>
+              <span style={{ fontSize: 12, color: "#a5b4fc", fontWeight: 600 }}>{freedom.portfolioDetails?.name}</span>
+            </div>
+            <div style={{ fontSize: 11.5, color: "#94a3b8" }}>
+              Estimasi Yield Arus Kas: <strong style={{ color: "#86efac" }}>{formatIDR(freedom.totalMonthlyPortfolioYield)}/bln</strong>
+            </div>
+          </div>
+
+          {/* Multi-segment Allocation Bar */}
+          <div style={{ height: 10, borderRadius: 99, overflow: "hidden", display: "flex", background: "rgba(255,255,255,0.06)", marginBottom: 12 }}>
+            {freedom.assetAllocation?.map((asset, i) => (
+              <div
+                key={i}
+                title={`${asset.name}: ${(asset.weight * 100).toFixed(0)}%`}
+                style={{
+                  height: "100%",
+                  width: `${asset.weight * 100}%`,
+                  background: asset.color || "#6366f1",
+                  transition: "width 0.3s ease",
+                }}
+              />
+            ))}
+          </div>
+
+          {/* Asset Allocation Grid Cards */}
+          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))", gap: 10 }}>
+            {freedom.assetAllocation?.map((asset, idx) => (
+              <div
+                key={idx}
+                style={{
+                  padding: "10px 12px", background: "rgba(255,255,255,0.03)", borderRadius: 8,
+                  border: `1px solid ${asset.color ? `${asset.color}33` : "rgba(255,255,255,0.06)"}`,
+                }}
+              >
+                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 4 }}>
+                  <span style={{ fontSize: 12, fontWeight: 700, color: "#f1f5f9" }}>{asset.icon} {asset.name}</span>
+                  <span style={{ fontSize: 11, fontWeight: 700, padding: "2px 6px", borderRadius: 4, background: "rgba(255,255,255,0.06)", color: asset.color }}>
+                    {(asset.weight * 100).toFixed(0)}%
+                  </span>
+                </div>
+                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", marginTop: 4 }}>
+                  <span style={{ fontSize: 13, fontWeight: 700, color: "#e2e8f0" }}>{formatIDR(asset.nominalAmount)}</span>
+                  <span style={{ fontSize: 11, color: "#86efac", fontWeight: 600 }}>{formatPercent(asset.returnRate, 1)} p.a.</span>
+                </div>
+                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginTop: 4, fontSize: 11, color: "#94a3b8" }}>
+                  <span>Estimasi Arus Kas:</span>
+                  <span style={{ color: "#86efac", fontWeight: 600 }}>+{formatIDR(asset.monthlyYield)}/bln</span>
+                </div>
+                <div style={{ fontSize: 10.5, color: "#64748b", marginTop: 4, fontStyle: "italic" }}>
+                  {asset.note}
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        {/* Tabel Rencana Setoran Menabung / Investasi Bulanan */}
+        <div style={{ marginBottom: 16, padding: "14px 16px", background: "rgba(255,255,255,0.02)", borderRadius: 12, border: "1px solid rgba(255,255,255,0.06)", overflowX: "auto" }}>
+          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 12, flexWrap: "wrap", gap: 6 }}>
+            <div>
+              <div style={{ fontSize: 13.5, fontWeight: 700, color: "#e2e8f0", display: "flex", alignItems: "center", gap: 8 }}>
+                <span>💰 Rencana Setoran Menabung & Investasi Per Bulan</span>
+                <span style={{ fontSize: 11, padding: "2px 8px", borderRadius: 99, background: "rgba(34,197,94,0.15)", color: "#86efac", fontWeight: 700 }}>
+                  Surplus Bersih: {formatIDR(freedom.effectiveMonthlySavings)}/bln
+                </span>
+              </div>
+              <div style={{ fontSize: 11.5, color: "#94a3b8", marginTop: 3 }}>
+                Surplus dihitung dari Gaji Bersih ({formatIDR(freedom.baselineMonthlyIncome || 7776000)}) − Biaya Target ({formatIDR(freedom.avgMonthlyExpense)}) = <strong style={{ color: "#86efac" }}>{formatIDR(freedom.effectiveMonthlySavings)}/bln</strong>, dialokasikan 100% disiplin ke instrumen <strong>{freedom.portfolioDetails?.name}</strong>.
+              </div>
+            </div>
+          </div>
+
+          <table style={{ width: "100%", borderCollapse: "collapse", textAlign: "left", fontSize: 12.5, minWidth: 620 }}>
+            <thead>
+              <tr style={{ borderBottom: "1px solid rgba(255,255,255,0.08)", color: "#94a3b8", fontSize: 11.5 }}>
+                <th style={{ padding: "8px 10px", fontWeight: 600 }}>Instrumen Investasi</th>
+                <th style={{ padding: "8px 10px", fontWeight: 600 }}>Porsi</th>
+                <th style={{ padding: "8px 10px", fontWeight: 600 }}>Setoran / Bulan</th>
+                <th style={{ padding: "8px 10px", fontWeight: 600 }}>Setoran / Tahun</th>
+                <th style={{ padding: "8px 10px", fontWeight: 600 }}>Target Return</th>
+                <th style={{ padding: "8px 10px", fontWeight: 600 }}>Proyeksi 1 Thn</th>
+                <th style={{ padding: "8px 10px", fontWeight: 600 }}>Peran & Strategi</th>
+              </tr>
+            </thead>
+            <tbody>
+              {freedom.assetAllocation?.map((asset, idx) => (
+                <tr key={idx} style={{ borderBottom: "1px solid rgba(255,255,255,0.04)" }}>
+                  <td style={{ padding: "10px", fontWeight: 600, color: "#f1f5f9" }}>
+                    <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
+                      <span>{asset.icon}</span>
+                      <span>{asset.name}</span>
+                    </div>
+                  </td>
+                  <td style={{ padding: "10px", color: asset.color, fontWeight: 700 }}>
+                    {(asset.weight * 100).toFixed(0)}%
+                  </td>
+                  <td style={{ padding: "10px", fontWeight: 700, color: "#86efac" }}>
+                    {formatIDR(asset.monthlyDeposit)}
+                  </td>
+                  <td style={{ padding: "10px", color: "#cbd5e1" }}>
+                    {formatIDR(asset.annualDeposit)}
+                  </td>
+                  <td style={{ padding: "10px", color: "#38bdf8", fontWeight: 600 }}>
+                    {formatPercent(asset.returnRate, 1)} p.a.
+                  </td>
+                  <td style={{ padding: "10px", color: "#e2e8f0", fontWeight: 600 }}>
+                    ~{formatIDR(asset.projected1Yr)}
+                  </td>
+                  <td style={{ padding: "10px", color: "#94a3b8", fontSize: 11 }}>
+                    {asset.note}
+                  </td>
+                </tr>
+              ))}
+              <tr style={{ background: "rgba(255,255,255,0.03)", fontWeight: 700, borderTop: "1px solid rgba(255,255,255,0.1)" }}>
+                <td style={{ padding: "10px", color: "#e0e7ff" }}>Total Tabungan / Setoran</td>
+                <td style={{ padding: "10px", color: "#a5b4fc" }}>100%</td>
+                <td style={{ padding: "10px", color: "#86efac", fontSize: 13.5 }}>{formatIDR(freedom.effectiveMonthlySavings)}</td>
+                <td style={{ padding: "10px", color: "#f1f5f9" }}>{formatIDR(freedom.effectiveMonthlySavings * 12)}</td>
+                <td style={{ padding: "10px", color: "#38bdf8" }}>{formatPercent(freedom.netReturn, 1)} net</td>
+                <td style={{ padding: "10px", color: "#e2e8f0" }}>~{formatIDR(freedom.assetAllocation?.reduce((s, a) => s + (a.projected1Yr || 0), 0))}</td>
+                <td style={{ padding: "10px", color: "#86efac", fontSize: 11 }}>100% Surplus Disiplin Diinvestasikan</td>
+              </tr>
+            </tbody>
+          </table>
         </div>
 
         {/* Progress Bar */}
@@ -2005,17 +2457,149 @@ function DashboardPage({
           </div>
         </div>
 
-        {/* Expandable: Detail Rincian Biaya Hidup Pokok Bulanan */}
-        <ExpandableSection title="📋 Rincian Standar Biaya Hidup Pokok (Rp 3.017.000/bln)" defaultOpen={false}>
-          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(180px, 1fr))", gap: 10 }}>
-            {USER_BASELINE_BUDGET.items.map((item, idx) => (
-              <div key={idx} style={{ padding: "10px 12px", background: "rgba(255,255,255,0.03)", borderRadius: 8, border: "1px solid rgba(255,255,255,0.05)" }}>
-                <div style={{ fontSize: 12, color: "#94a3b8", display: "flex", justifyContent: "space-between" }}>
-                  <span>{item.icon} {item.name}</span>
-                  <span style={{ fontSize: 10, color: "#64748b" }}>{item.note}</span>
+        {/* Expandable: Panduan Arsitektur DeFi DLMM & Krystal Vaults */}
+        <ExpandableSection title="⚡ Arsitektur DeFi DLMM & Krystal Auto-Farm Vaults (docs.krystal.app)" defaultOpen={false}>
+          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(240px, 1fr))", gap: 10 }}>
+            <div style={{ padding: "12px 14px", background: "rgba(255,255,255,0.03)", borderRadius: 8, border: "1px solid rgba(255,255,255,0.05)" }}>
+              <div style={{ fontSize: 13, fontWeight: 700, color: "#a855f7", marginBottom: 4 }}>🎯 Discrete Price Bins (DLMM)</div>
+              <div style={{ fontSize: 12, color: "#94a3b8", lineHeight: 1.5 }}>
+                Likuiditas dikonsentrasikan pada rentang harga aktif (bins). Efisiensi modal meningkat hingga 10-50x dibandingkan model AMM konvensional, menghasilkan fee transaksi harian jauh lebih tinggi.
+              </div>
+            </div>
+            <div style={{ padding: "12px 14px", background: "rgba(255,255,255,0.03)", borderRadius: 8, border: "1px solid rgba(255,255,255,0.05)" }}>
+              <div style={{ fontSize: 13, fontWeight: 700, color: "#38bdf8", marginBottom: 4 }}>🤖 Automated Rebalancing AI</div>
+              <div style={{ fontSize: 12, color: "#94a3b8", lineHeight: 1.5 }}>
+                Vault Krystal secara otomatis memantau fluktuasi pasar dan menggeser rentang likuiditas aktif saat harga bergerak, mencegah posisi terhenti (out-of-range) tanpa intervensi manual.
+              </div>
+            </div>
+            <div style={{ padding: "12px 14px", background: "rgba(255,255,255,0.03)", borderRadius: 8, border: "1px solid rgba(255,255,255,0.05)" }}>
+              <div style={{ fontSize: 13, fontWeight: 700, color: "#22c55e", marginBottom: 4 }}>🌾 Auto-Compounding Yield</div>
+              <div style={{ fontSize: 12, color: "#94a3b8", lineHeight: 1.5 }}>
+                Fee perdagangan dan reward LP dikumpulkan secara berkala, di-swap kembali ke underlying token, dan di-reinvestasikan ke dalam pool likuiditas untuk efek bunga berbunga maksimal.
+              </div>
+            </div>
+            <div style={{ padding: "12px 14px", background: "rgba(255,255,255,0.03)", borderRadius: 8, border: "1px solid rgba(255,255,255,0.05)" }}>
+              <div style={{ fontSize: 13, fontWeight: 700, color: "#f59e0b", marginBottom: 4 }}>🛡️ Mitigasi Impermanent Loss</div>
+              <div style={{ fontSize: 12, color: "#94a3b8", lineHeight: 1.5 }}>
+                Didominasi oleh stablecoin pairs (USDC/USDT) dan liquid staking tokens (SOL/LST, ETH/LST) dengan deviasi harga minim, melindungi modal pokok sembari mencetak return 15-25%+ APR.
+              </div>
+            </div>
+          </div>
+        </ExpandableSection>
+
+        {/* Expandable: Detail Rincian Biaya Hidup Pokok Bulanan (Editable & Addable) */}
+        <ExpandableSection
+          title={`📋 Rincian Standar Biaya Hidup Pokok (${formatIDR(currentBudget.monthlyLivingExpense)}/bln)`}
+          defaultOpen={false}
+        >
+          {/* Summary bar & Controls */}
+          <div style={{ marginBottom: 14, padding: "12px 14px", background: "rgba(255,255,255,0.03)", borderRadius: 10, border: "1px solid rgba(255,255,255,0.06)", display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 10 }}>
+            <div style={{ display: "flex", alignItems: "center", gap: 14, flexWrap: "wrap" }}>
+              <div>
+                <span style={{ fontSize: 11, color: "#94a3b8", display: "block" }}>Gaji Bersih / Pemasukan:</span>
+                {isEditingSalary ? (
+                  <div style={{ display: "flex", alignItems: "center", gap: 6, marginTop: 2 }}>
+                    <input
+                      type="number"
+                      value={salaryInput}
+                      onChange={(e) => setSalaryInput(e.target.value)}
+                      style={{ width: 130, padding: "4px 8px", fontSize: 12.5, background: "rgba(0,0,0,0.3)", border: "1px solid #6366f1", borderRadius: 6, color: "#fff" }}
+                    />
+                    <button onClick={handleSaveSalary} style={{ padding: "4px 8px", background: "#22c55e", border: "none", borderRadius: 6, color: "#000", fontSize: 11, fontWeight: 700, cursor: "pointer" }}>Simpan</button>
+                    <button onClick={() => setIsEditingSalary(false)} style={{ padding: "4px 8px", background: "transparent", border: "1px solid rgba(255,255,255,0.2)", borderRadius: 6, color: "#94a3b8", fontSize: 11, cursor: "pointer" }}>Batal</button>
+                  </div>
+                ) : (
+                  <div style={{ display: "flex", alignItems: "center", gap: 6, marginTop: 2 }}>
+                    <strong style={{ fontSize: 14, color: "#86efac" }}>{formatIDR(currentBudget.monthlyIncome)}/bln</strong>
+                    <button onClick={() => { setSalaryInput(String(currentBudget.monthlyIncome)); setIsEditingSalary(true); }} style={{ background: "none", border: "none", color: "#a5b4fc", fontSize: 11, cursor: "pointer", textDecoration: "underline" }}>Edit</button>
+                  </div>
+                )}
+              </div>
+              <div style={{ height: 28, width: 1, background: "rgba(255,255,255,0.1)" }} />
+              <div>
+                <span style={{ fontSize: 11, color: "#94a3b8", display: "block" }}>Total Biaya Hidup:</span>
+                <strong style={{ fontSize: 14, color: "#f87171" }}>{formatIDR(currentBudget.monthlyLivingExpense)}/bln</strong>
+              </div>
+              <div style={{ height: 28, width: 1, background: "rgba(255,255,255,0.1)" }} />
+              <div>
+                <span style={{ fontSize: 11, color: "#94a3b8", display: "block" }}>Surplus Menabung:</span>
+                <strong style={{ fontSize: 14, color: "#38bdf8" }}>{formatIDR(currentBudget.targetMonthlySurplus)}/bln ({currentBudget.savingsRate}%)</strong>
+              </div>
+            </div>
+
+            <div style={{ display: "flex", gap: 8 }}>
+              <button
+                onClick={handleOpenAddBudgetItem}
+                style={{
+                  padding: "6px 12px", borderRadius: 8, fontSize: 12, fontWeight: 600,
+                  background: "linear-gradient(135deg, #6366f1, #a855f7)", color: "#fff", border: "none",
+                  cursor: "pointer", display: "flex", alignItems: "center", gap: 5,
+                }}
+              >
+                <span>+</span> Tambah Biaya Baru
+              </button>
+              <button
+                onClick={() => {
+                  if (window.confirm && window.confirm("Reset seluruh rincian anggaran biaya hidup ke default bawaan?")) {
+                    onResetBudget?.();
+                  }
+                }}
+                style={{
+                  padding: "6px 10px", borderRadius: 8, fontSize: 11.5,
+                  background: "rgba(255,255,255,0.05)", color: "#94a3b8", border: "1px solid rgba(255,255,255,0.1)",
+                  cursor: "pointer",
+                }}
+              >
+                Reset ke Default
+              </button>
+            </div>
+          </div>
+
+          {/* Grid of living expense items */}
+          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(210px, 1fr))", gap: 10 }}>
+            {currentBudget.items.map((item) => (
+              <div
+                key={item.id}
+                style={{
+                  padding: "10px 12px", background: "rgba(255,255,255,0.03)", borderRadius: 8,
+                  border: "1px solid rgba(255,255,255,0.06)", display: "flex", flexDirection: "column", justifyContent: "space-between",
+                }}
+              >
+                <div>
+                  <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: 4 }}>
+                    <span style={{ fontSize: 12.5, fontWeight: 600, color: "#f1f5f9", display: "flex", alignItems: "center", gap: 5 }}>
+                      <span>{item.icon}</span>
+                      <span>{item.name}</span>
+                    </span>
+                    <span style={{
+                      fontSize: 10, padding: "1px 5px", borderRadius: 4, fontWeight: 600,
+                      background: item.bucket === "wants" ? "rgba(245,158,11,0.15)" : "rgba(59,130,246,0.15)",
+                      color: item.bucket === "wants" ? "#fbbf24" : "#60a5fa",
+                    }}>
+                      {item.bucket === "wants" ? "Keinginan (30%)" : "Kebutuhan (50%)"}
+                    </span>
+                  </div>
+                  <div style={{ fontSize: 15, fontWeight: 700, color: "#e2e8f0", marginTop: 4 }}>
+                    {formatIDR(item.amount)}
+                  </div>
+                  <div style={{ fontSize: 11, color: "#94a3b8", marginTop: 2 }}>
+                    {item.note || "—"}
+                  </div>
                 </div>
-                <div style={{ fontSize: 14, fontWeight: 700, color: "#e2e8f0", marginTop: 4 }}>
-                  {formatIDR(item.amount)}
+
+                <div style={{ display: "flex", justifyContent: "flex-end", gap: 6, marginTop: 8, paddingTop: 6, borderTop: "1px solid rgba(255,255,255,0.04)" }}>
+                  <button
+                    onClick={() => handleOpenEditBudgetItem(item)}
+                    style={{ background: "none", border: "none", color: "#a5b4fc", fontSize: 11, cursor: "pointer", padding: "2px 4px" }}
+                  >
+                    ✏️ Edit
+                  </button>
+                  <button
+                    onClick={() => handleDeleteBudgetItem(item.id)}
+                    style={{ background: "none", border: "none", color: "#f87171", fontSize: 11, cursor: "pointer", padding: "2px 4px" }}
+                  >
+                    🗑️ Hapus
+                  </button>
                 </div>
               </div>
             ))}
@@ -2090,6 +2674,56 @@ function DashboardPage({
         </div>
         )}
       </div>
+
+      {/* Modal Add / Edit Pos Biaya Hidup Bulanan */}
+      <Modal
+        open={budgetModalOpen}
+        onClose={() => setBudgetModalOpen(false)}
+        title={budgetEditItem ? "Edit Pos Biaya Hidup" : "Tambah Pos Biaya Hidup Bulanan"}
+        width={460}
+      >
+        <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
+          <Input
+            label="Nama Pos Pengeluaran"
+            placeholder="Contoh: Gym / Membership Olahraga"
+            value={budgetForm.name}
+            onChange={(e) => setBudgetForm((p) => ({ ...p, name: e.target.value }))}
+          />
+          <Input
+            label="Nominal Biaya Per Bulan (IDR)"
+            type="number"
+            placeholder="Contoh: 250000"
+            value={budgetForm.amount}
+            onChange={(e) => setBudgetForm((p) => ({ ...p, amount: e.target.value }))}
+          />
+          <div style={{ display: "grid", gridTemplateColumns: "1.2fr 0.8fr", gap: 10 }}>
+            <Select
+              label="Jenis Alokasi (50/30/20)"
+              value={budgetForm.bucket}
+              onChange={(e) => setBudgetForm((p) => ({ ...p, bucket: e.target.value }))}
+            >
+              <option value="needs">Kebutuhan Pokok (Needs 50%)</option>
+              <option value="wants">Keinginan / Hiburan (Wants 30%)</option>
+            </Select>
+            <Input
+              label="Icon Emoji"
+              placeholder="🏠 / 🍚 / ☕ / 🏋️"
+              value={budgetForm.icon}
+              onChange={(e) => setBudgetForm((p) => ({ ...p, icon: e.target.value }))}
+            />
+          </div>
+          <Input
+            label="Catatan / Keterangan (Opsional)"
+            placeholder="Contoh: Rp 25rb x 10 kali atau Biaya tetap"
+            value={budgetForm.note}
+            onChange={(e) => setBudgetForm((p) => ({ ...p, note: e.target.value }))}
+          />
+          <div style={{ display: "flex", gap: 10, justifyContent: "flex-end", marginTop: 6 }}>
+            <Btn variant="ghost" onClick={() => setBudgetModalOpen(false)}>Batal</Btn>
+            <Btn onClick={handleSaveBudgetItem}>Simpan Biaya</Btn>
+          </div>
+        </div>
+      </Modal>
     </div>
   );
 }
@@ -2952,6 +3586,47 @@ export default function App({ onLogout }) {
   const [dateFilter, setDateFilter] = useState({ mode: "month", from: "", to: "" });
   const [calculationMode, setCalculationMode] = useState("baseline");
   const [fireStrategy, setFireStrategy] = useState("standard");
+  const [portfolioProfile, setPortfolioProfile] = useState(() => {
+    try {
+      return localStorage.getItem("fintrack_portfolio_profile_v1") || "hybrid_defi";
+    } catch {
+      return "hybrid_defi";
+    }
+  });
+
+  const handleSetPortfolioProfile = (p) => {
+    setPortfolioProfile(p);
+    try {
+      localStorage.setItem("fintrack_portfolio_profile_v1", p);
+    } catch {}
+  };
+
+  const [userBudget, setUserBudgetState] = useState(() => {
+    try {
+      const stored = localStorage.getItem("fintrack_user_budget_v2");
+      if (stored) {
+        const parsed = JSON.parse(stored);
+        return normalizeUserBudget(parsed);
+      }
+    } catch {}
+    return USER_BASELINE_BUDGET;
+  });
+
+  const handleSetUserBudget = (newBudget) => {
+    const norm = normalizeUserBudget(newBudget);
+    setUserBudgetState(norm);
+    try {
+      localStorage.setItem("fintrack_user_budget_v2", JSON.stringify(norm));
+    } catch {}
+  };
+
+  const handleResetUserBudget = () => {
+    setUserBudgetState(USER_BASELINE_BUDGET);
+    try {
+      localStorage.removeItem("fintrack_user_budget_v2");
+    } catch {}
+  };
+
   const [initialTxCategory, setInitialTxCategory] = useState("all");
 
   const filteredTransactions = useMemo(() => getFilteredTransactions(store.transactions, dateFilter, store.categories), [
@@ -2967,8 +3642,10 @@ export default function App({ onLogout }) {
       activeRange: dateFilter.mode,
       calculationMode,
       fireStrategy,
+      portfolioProfile,
+      customBudget: userBudget,
     }),
-    [filteredTransactions, financialAssumptions, dateFilter.mode, calculationMode, fireStrategy],
+    [filteredTransactions, financialAssumptions, dateFilter.mode, calculationMode, fireStrategy, portfolioProfile, userBudget],
   );
   useEffect(() => {
     if (!import.meta.env.DEV) return;
@@ -3121,6 +3798,11 @@ export default function App({ onLogout }) {
               setCalculationMode={setCalculationMode}
               fireStrategy={fireStrategy}
               setFireStrategy={setFireStrategy}
+              portfolioProfile={portfolioProfile}
+              setPortfolioProfile={handleSetPortfolioProfile}
+              userBudget={userBudget}
+              setUserBudget={handleSetUserBudget}
+              onResetBudget={handleResetUserBudget}
               onNavigate={(newPage, opts) => {
                 if (opts?.category) setInitialTxCategory(opts.category);
                 setPage(newPage);

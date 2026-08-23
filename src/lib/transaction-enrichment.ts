@@ -496,8 +496,55 @@ export function inferCategory(
   };
 }
 
+export function sanitizeStatementNoise(text: string): string {
+  if (!text) return "";
+  let clean = text;
+
+  // 1. Remove Bank Mandiri legal / regulator boilerplate
+  clean = clean.replace(/PT\s+Bank\s+Mandiri\s*\(Persero\)\s*Tbk\.?\s*berizin\s+dan\s+diawasi\s+oleh\s+Otoritas\s+Jasa\s+Keuangan\s*\(OJK\)\s*dan\s+Bank\s+Indonesia\s*\(BI\),?\s*serta\s+merupakan\s+peserta\s+penjamin\s+Lembaga\s+Penjamin\s+Simpanan\s*\(LPS\)/gi, " ");
+
+  // 2. Remove Bank Mandiri address & call center
+  clean = clean.replace(/Mandiri\s+Call\s+14000\s+Menara\s+Mandiri\s+1\s+Jalan\s+Jenderal\s+Sudirman\s+Kav\.?\s*54-55,?\s*Jakarta\s+12190,?\s*Indonesia/gi, " ");
+  clean = clean.replace(/Menara\s+Mandiri\s+1\s+Jalan\s+Jenderal\s+Sudirman\s+Kav\.?\s*54-55,?\s*Jakarta\s+12190,?\s*Indonesia/gi, " ");
+  clean = clean.replace(/Mandiri\s+Call\s+14000/gi, " ");
+
+  // 3. Remove Disclaimer & End of Transaction notes
+  clean = clean.replace(/ini\s+adalah\s+batas\s+akhir\s+transaksi\s+anda[^.]*?\.\s*(?:\d+\.\s*Disclaimer)?.*?14\s+calendar\s+days\.\s*\d+\.?/gis, " ");
+  clean = clean.replace(/\/\*\s*===\s*FILE:[^=]+===\s*\*\//gi, " ");
+  clean = clean.replace(/\d{10,}\s*:?\s*:?\s*IDR\s+[\d.,]+\s*\+\s*[\d.,]+\s*-\s*[\d.,]+\s*[\d.,]+\s*Tabungan\s+NOW\s+IDR\s+\d+\s+\d+\s+dari/gi, " ");
+
+  // 4. Remove e-Statement metadata block: e-Statement Nama/Name ... Dicetak pada... Periode...
+  clean = clean.replace(/e-?Statement\s+Nama\/?\s*Name\s+Cabang\/?\s*Branch\s*:?\s*:?\s*Dicetak\s+pada\/?\s*Issued\s+on\s+Periode\/?\s*Period\s*:?\s*:?\s*[^0-9\n\r]+(?:KCP\s+[A-Za-z\s]+)?\s*\d{1,2}\s+[A-Za-z]{3,}\s+\d{4}\s*-\s*\d{1,2}\s+[A-Za-z]{3,}\s+\d{4}\s*\d{1,2}\s+[A-Za-z]{3,}\s+\d{4}/gi, " ");
+  clean = clean.replace(/Nama\/?\s*Name\s+Cabang\/?\s*Branch\s*:?\s*:?\s*Dicetak\s+pada\/?\s*Issued\s+on\s+Periode\/?\s*Period\s*:?\s*:?[^|;\n]+(?=No\s+No|Date\s+Tanggal|Transfer|Pembayaran|Transaksi|Penarikan|Penyetoran|Biaya|$)/gi, " ");
+
+  // 5. Remove page numbering fragments like "7 of 8 8 7 dari" or "1 of 2 2 1 dari"
+  clean = clean.replace(/\b\d+\s+of\s+\d+\s+\d+\s+\d+\s+dari\b/gi, " ");
+  clean = clean.replace(/\b\d+\s+of\s+\d+\b/gi, " ");
+  clean = clean.replace(/\b\d+\s+dari\s+\d+\b/gi, " ");
+
+  // 6. Remove column header rows
+  clean = clean.replace(/\bNo\s+No\s+Date\s+Tanggal\s+Saldo\s*\(IDR\)\s+Balance\s*\(IDR\)\s+Nominal\s*\(IDR\)\s+Amount\s*\(IDR\)\s+Keterangan\s+Remarks\b/gi, " ");
+  clean = clean.replace(/\bNo\s+Date\s+Tanggal\s+Saldo\s*\(IDR\)\s+Balance\s*\(IDR\)\s+Nominal\s*\(IDR\)\s+Amount\s*\(IDR\)\s+Keterangan\s+Remarks\b/gi, " ");
+  clean = clean.replace(/\bDate\s+Tanggal\s+Saldo\s*\(IDR\)\s+Balance\s*\(IDR\)\s+Nominal\s*\(IDR\)\s+Amount\s*\(IDR\)\s+Keterangan\s+Remarks\b/gi, " ");
+  clean = clean.replace(/\bKeterangan\s+Remarks\b/gi, " ");
+  clean = clean.replace(/\bSaldo\s*\(IDR\)\s+Balance\s*\(IDR\)\s+Nominal\s*\(IDR\)\s+Amount\s*\(IDR\)\b/gi, " ");
+
+  // 7. Generic regex cleanup for residual Mandiri header boilerplate
+  clean = clean.replace(/^.*?(?:Keterangan\s+Remarks|Remarks)\s*/i, "");
+  clean = clean.replace(/PT\s+Bank\s+Mandiri\s*\(Persero\)\s*Tbk\.?[^.]{0,250}?(?:Remarks|dari\s+\d+|KCP\s+[\w\s]+)/gi, " ");
+
+  // 8. Trim prefix noise if starts before known transaction keywords
+  const txStartMatch = clean.match(/\b(Transfer\s+(?:ke|dari|antar|QR)|Pembayaran\s+(?:QR\s+ke|GoPay|Shopee|OVO|DANA|PLN|Telkom|Token)|Transaksi\s+di\s+EDC|Penarikan\s+tunai|Penyetoran\s+tunai|Biaya\s+transaksi|Biaya\s+administrasi|Bunga\s+tabungan|Setoran\s+tunai|Gaji|Payroll)\b/i);
+  if (txStartMatch && txStartMatch.index && txStartMatch.index > 0) {
+    clean = clean.slice(txStartMatch.index);
+  }
+
+  return clean.replace(/\s+/g, " ").trim();
+}
+
 export function parseTransactionDescription(description: string): EnrichmentResult {
-  const normalized = normalizeDesc(description || "");
+  const cleaned = sanitizeStatementNoise(description || "");
+  const normalized = normalizeDesc(cleaned);
   if (!normalized) {
     return {
       merchant: null,
@@ -572,7 +619,10 @@ function isEmptyField(val: unknown): boolean {
 }
 
 export function enrichTransaction<T extends Partial<Transaction>>(tx: T, categories: CategoryLike[] = []): T & Partial<EnrichmentResult> {
-  const parsed = parseTransactionDescription(String(tx.description || tx.rawRemarks || ""));
+  const rawDesc = String(tx.description || tx.rawRemarks || "");
+  const sanitizedDesc = sanitizeStatementNoise(rawDesc);
+  const finalDesc = sanitizedDesc || rawDesc;
+  const parsed = parseTransactionDescription(finalDesc);
 
   // RESPECT DB VALUES: Only fill in what's missing. Never overwrite existing valid data.
   const hasValidMerchant = !isEmptyField(tx.merchant);
@@ -587,10 +637,12 @@ export function enrichTransaction<T extends Partial<Transaction>>(tx: T, categor
   const existingCategorySource = ((tx as any).categorySource as string | undefined) ?? "unknown";
   const isGenericCategory = !existingCategory || existingCategory === "other_exp" || existingCategory === "other_inc";
   const canInferCategory = isGenericCategory && existingCategorySource !== "user";
-  const categoryInferred = canInferCategory ? inferCategory(tx, categories, parsed) : null;
+  const categoryInferred = canInferCategory ? inferCategory({ ...tx, description: finalDesc }, categories, parsed) : null;
 
   return {
     ...tx,
+    description: finalDesc,
+    rawRemarks: tx.rawRemarks ? sanitizeStatementNoise(String(tx.rawRemarks)) : finalDesc,
     // Merchant: keep DB value if exists
     merchant: hasValidMerchant ? tx.merchant : parsed.merchant,
     merchantNormalized: hasValidMerchantNormalized ? (tx as any).merchantNormalized : (hasValidMerchant ? (tx.merchant as string).toUpperCase() : parsed.merchantNormalized),
@@ -610,6 +662,7 @@ export function enrichTransaction<T extends Partial<Transaction>>(tx: T, categor
     paymentMethodSource: hasValidPaymentMethod ? ((tx as any).paymentMethodSource || "user") : parsed.paymentMethodSource,
     // Category: keep DB value unless it's generic
     category: categoryInferred?.categoryId ?? tx.category,
+    categoryId: categoryInferred?.categoryId ?? (tx as any).categoryId ?? null,
     categorySource: categoryInferred?.categorySource ?? existingCategorySource,
     categoryConfidence: categoryInferred?.categoryConfidence ?? ((tx as any).categoryConfidence ?? "unknown"),
     categoryEvidence: categoryInferred?.categoryEvidence ?? ((tx as any).categoryEvidence ?? []),
