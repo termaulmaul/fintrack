@@ -1764,6 +1764,10 @@ function DashboardPage({
   const [budgetEditItem, setBudgetEditItem] = useState(null);
   const [budgetForm, setBudgetForm] = useState({
     name: "",
+    calcMode: "unit", // "unit" (1x * frekuensi) or "fixed" (total langsung)
+    unitAmount: "",
+    frequency: "20",
+    frequencyUnit: "hari kerja",
     amount: "",
     icon: "💳",
     note: "",
@@ -1779,6 +1783,10 @@ function DashboardPage({
     setBudgetEditItem(null);
     setBudgetForm({
       name: "",
+      calcMode: "unit",
+      unitAmount: "",
+      frequency: "20",
+      frequencyUnit: "hari kerja",
       amount: "",
       icon: "💳",
       note: "",
@@ -1790,8 +1798,18 @@ function DashboardPage({
 
   const handleOpenEditBudgetItem = (item) => {
     setBudgetEditItem(item);
+    const isUnit = item.calcMode === "unit" || (item.unitAmount != null && item.frequency != null);
+    const unitAmt = item.unitAmount != null
+      ? String(item.unitAmount)
+      : (isUnit && item.frequency ? String(Math.round(item.amount / item.frequency)) : "");
+    const freq = item.frequency != null ? String(item.frequency) : "20";
+
     setBudgetForm({
       name: item.name,
+      calcMode: isUnit ? "unit" : (item.calcMode || (item.unitAmount ? "unit" : "fixed")),
+      unitAmount: unitAmt,
+      frequency: freq,
+      frequencyUnit: item.frequencyUnit || "hari kerja",
       amount: String(item.amount),
       icon: item.icon || "💳",
       note: item.note || "",
@@ -1801,26 +1819,70 @@ function DashboardPage({
     setBudgetModalOpen(true);
   };
 
+  const handleUnitAmountChange = (val) => {
+    const freq = Number(budgetForm.frequency) || 1;
+    const unit = Number(val) || 0;
+    const total = Math.max(0, Math.round(unit * freq));
+    setBudgetForm((p) => {
+      const autoNote = unit > 0 ? `${formatIDR(unit)} × ${freq} ${p.frequencyUnit || "hari kerja"}` : "";
+      return {
+        ...p,
+        unitAmount: val,
+        amount: String(total),
+        note: (!p.note || p.note.startsWith("Rp ")) && autoNote ? autoNote : p.note,
+      };
+    });
+  };
+
+  const handleFrequencyChange = (val, customUnit) => {
+    const freq = Number(val) || 1;
+    const unit = Number(budgetForm.unitAmount) || 0;
+    const total = Math.max(0, Math.round(unit * freq));
+    const unitLabel = customUnit || budgetForm.frequencyUnit || "hari kerja";
+    setBudgetForm((p) => {
+      const autoNote = unit > 0 ? `${formatIDR(unit)} × ${freq} ${unitLabel}` : "";
+      return {
+        ...p,
+        frequency: String(val),
+        frequencyUnit: unitLabel,
+        amount: String(total),
+        note: (!p.note || p.note.startsWith("Rp ")) && autoNote ? autoNote : p.note,
+      };
+    });
+  };
+
   const handleSaveBudgetItem = () => {
-    const numAmount = Math.max(0, Math.round(Number(budgetForm.amount) || 0));
+    const isUnit = budgetForm.calcMode === "unit";
+    const numAmount = isUnit
+      ? Math.max(0, Math.round((Number(budgetForm.unitAmount) || 0) * (Number(budgetForm.frequency) || 1)))
+      : Math.max(0, Math.round(Number(budgetForm.amount) || 0));
+
     if (!budgetForm.name.trim() || numAmount <= 0) return;
+
+    const itemData = {
+      name: budgetForm.name.trim(),
+      amount: numAmount,
+      calcMode: budgetForm.calcMode,
+      unitAmount: isUnit ? Number(budgetForm.unitAmount) || 0 : undefined,
+      frequency: isUnit ? Number(budgetForm.frequency) || 1 : undefined,
+      frequencyUnit: isUnit ? budgetForm.frequencyUnit : undefined,
+      icon: budgetForm.icon || "💳",
+      note: budgetForm.note.trim() || (isUnit ? `${formatIDR(budgetForm.unitAmount || 0)} × ${budgetForm.frequency || 1} ${budgetForm.frequencyUnit || "kali"}` : ""),
+      bucket: budgetForm.bucket,
+      category: budgetForm.category,
+    };
 
     let updatedItems = [...currentBudget.items];
     if (budgetEditItem) {
       updatedItems = updatedItems.map((it) =>
         it.id === budgetEditItem.id
-          ? { ...it, ...budgetForm, amount: numAmount, name: budgetForm.name.trim() }
+          ? { ...it, ...itemData }
           : it
       );
     } else {
       const newItem = {
         id: `budget_item_${Date.now()}`,
-        name: budgetForm.name.trim(),
-        amount: numAmount,
-        icon: budgetForm.icon || "💳",
-        note: budgetForm.note.trim(),
-        bucket: budgetForm.bucket,
-        category: budgetForm.category,
+        ...itemData,
       };
       updatedItems.push(newItem);
     }
@@ -2680,22 +2742,125 @@ function DashboardPage({
         open={budgetModalOpen}
         onClose={() => setBudgetModalOpen(false)}
         title={budgetEditItem ? "Edit Pos Biaya Hidup" : "Tambah Pos Biaya Hidup Bulanan"}
-        width={460}
+        width={480}
       >
         <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
           <Input
             label="Nama Pos Pengeluaran"
-            placeholder="Contoh: Gym / Membership Olahraga"
+            placeholder="Contoh: Makan Siang Harian / MRT PP / Kos"
             value={budgetForm.name}
             onChange={(e) => setBudgetForm((p) => ({ ...p, name: e.target.value }))}
           />
-          <Input
-            label="Nominal Biaya Per Bulan (IDR)"
-            type="number"
-            placeholder="Contoh: 250000"
-            value={budgetForm.amount}
-            onChange={(e) => setBudgetForm((p) => ({ ...p, amount: e.target.value }))}
-          />
+
+          {/* Mode Switcher */}
+          <div>
+            <label style={{ fontSize: 12, color: "#94a3b8", display: "block", marginBottom: 6 }}>
+              Metode Input Biaya
+            </label>
+            <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8 }}>
+              <button
+                type="button"
+                onClick={() => {
+                  setBudgetForm((p) => ({ ...p, calcMode: "unit" }));
+                  if (budgetForm.unitAmount) {
+                    handleUnitAmountChange(budgetForm.unitAmount);
+                  }
+                }}
+                style={{
+                  padding: "8px 10px", borderRadius: 8, fontSize: 12, fontWeight: 600, cursor: "pointer",
+                  background: budgetForm.calcMode === "unit" ? "rgba(99,102,241,0.25)" : "rgba(255,255,255,0.04)",
+                  color: budgetForm.calcMode === "unit" ? "#e0e7ff" : "#94a3b8",
+                  border: `1px solid ${budgetForm.calcMode === "unit" ? "rgba(99,102,241,0.6)" : "rgba(255,255,255,0.08)"}`,
+                }}
+              >
+                🔄 Biaya 1x × Frekuensi
+              </button>
+              <button
+                type="button"
+                onClick={() => setBudgetForm((p) => ({ ...p, calcMode: "fixed" }))}
+                style={{
+                  padding: "8px 10px", borderRadius: 8, fontSize: 12, fontWeight: 600, cursor: "pointer",
+                  background: budgetForm.calcMode === "fixed" ? "rgba(99,102,241,0.25)" : "rgba(255,255,255,0.04)",
+                  color: budgetForm.calcMode === "fixed" ? "#e0e7ff" : "#94a3b8",
+                  border: `1px solid ${budgetForm.calcMode === "fixed" ? "rgba(99,102,241,0.6)" : "rgba(255,255,255,0.08)"}`,
+                }}
+              >
+                📌 Total Tetap Bulanan
+              </button>
+            </div>
+          </div>
+
+          {budgetForm.calcMode === "unit" ? (
+            <div style={{ display: "flex", flexDirection: "column", gap: 10, padding: "12px", background: "rgba(255,255,255,0.03)", borderRadius: 10, border: "1px solid rgba(255,255,255,0.06)" }}>
+              <div style={{ display: "grid", gridTemplateColumns: "1.2fr 1fr", gap: 10 }}>
+                <Input
+                  label="Biaya 1x (IDR)"
+                  type="number"
+                  placeholder="Contoh: 30000"
+                  value={budgetForm.unitAmount}
+                  onChange={(e) => handleUnitAmountChange(e.target.value)}
+                />
+                <Input
+                  label="Frekuensi (kali/bln)"
+                  type="number"
+                  placeholder="Contoh: 20"
+                  value={budgetForm.frequency}
+                  onChange={(e) => handleFrequencyChange(e.target.value)}
+                />
+              </div>
+
+              {/* Quick Frequency Presets */}
+              <div>
+                <span style={{ fontSize: 11, color: "#64748b", display: "block", marginBottom: 4 }}>Pilihan Frekuensi Cepat:</span>
+                <div style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>
+                  {[
+                    { label: "20 hr kerja (Kantor)", freq: "20", unit: "hari kerja" },
+                    { label: "30 hr (Harian)", freq: "30", unit: "hari" },
+                    { label: "4x (Mingguan)", freq: "4", unit: "kali" },
+                    { label: "8x (2x/minggu)", freq: "8", unit: "kali" },
+                    { label: "3x / bulan", freq: "3", unit: "kali" },
+                    { label: "1x / bulan", freq: "1", unit: "kali" },
+                  ].map((preset) => (
+                    <button
+                      key={preset.label}
+                      type="button"
+                      onClick={() => handleFrequencyChange(preset.freq, preset.unit)}
+                      style={{
+                        padding: "3px 8px", borderRadius: 6, fontSize: 10.5, cursor: "pointer",
+                        background: budgetForm.frequency === preset.freq ? "rgba(99,102,241,0.3)" : "rgba(255,255,255,0.05)",
+                        color: budgetForm.frequency === preset.freq ? "#86efac" : "#94a3b8",
+                        border: `1px solid ${budgetForm.frequency === preset.freq ? "rgba(34,197,94,0.4)" : "rgba(255,255,255,0.06)"}`,
+                      }}
+                    >
+                      {preset.label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              {/* Live Calculation Banner */}
+              <div style={{
+                padding: "8px 12px", borderRadius: 8, background: "rgba(34,197,94,0.1)",
+                border: "1px solid rgba(34,197,94,0.25)", display: "flex", justifyContent: "space-between", alignItems: "center",
+              }}>
+                <span style={{ fontSize: 12, color: "#cbd5e1" }}>
+                  Total Bulanan Otomatis:
+                </span>
+                <strong style={{ fontSize: 14, color: "#86efac" }}>
+                  {formatIDR((Number(budgetForm.unitAmount) || 0) * (Number(budgetForm.frequency) || 1))} / bln
+                </strong>
+              </div>
+            </div>
+          ) : (
+            <Input
+              label="Nominal Biaya Per Bulan (IDR)"
+              type="number"
+              placeholder="Contoh: 1400000"
+              value={budgetForm.amount}
+              onChange={(e) => setBudgetForm((p) => ({ ...p, amount: e.target.value }))}
+            />
+          )}
+
           <div style={{ display: "grid", gridTemplateColumns: "1.2fr 0.8fr", gap: 10 }}>
             <Select
               label="Jenis Alokasi (50/30/20)"
@@ -2712,12 +2877,14 @@ function DashboardPage({
               onChange={(e) => setBudgetForm((p) => ({ ...p, icon: e.target.value }))}
             />
           </div>
+
           <Input
             label="Catatan / Keterangan (Opsional)"
-            placeholder="Contoh: Rp 25rb x 10 kali atau Biaya tetap"
+            placeholder="Contoh: Rp 30rb × 20 hari kerja atau Biaya tetap"
             value={budgetForm.note}
             onChange={(e) => setBudgetForm((p) => ({ ...p, note: e.target.value }))}
           />
+
           <div style={{ display: "flex", gap: 10, justifyContent: "flex-end", marginTop: 6 }}>
             <Btn variant="ghost" onClick={() => setBudgetModalOpen(false)}>Batal</Btn>
             <Btn onClick={handleSaveBudgetItem}>Simpan Biaya</Btn>
