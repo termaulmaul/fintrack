@@ -5,6 +5,7 @@ import {
 } from "recharts";
 import { financeRepository } from "./src/repositories/financeRepository";
 import { enrichTransaction, inferPaymentMethod, PAYMENT_METHODS, inferCategory, sanitizeStatementNoise } from "./src/lib/transaction-enrichment";
+import { parseStatementText, parsePdfBuffer, detectBankFromText, getBankDisplayName, extractPdfPages } from "./src/lib/statement-parser";
 
 // ============================================================
 // DATA TYPES (as JSDoc for runtime clarity)
@@ -265,201 +266,17 @@ function CategorySection({ cats, title, onEdit }) {
 // ============================================================
 // PDF PARSER (browser-safe, pdf.js-free fallback with textarea paste)
 // ============================================================
+// ============================================================
+// PDF PARSER & STATEMENT PROCESSOR
+// ============================================================
 function parseMandiriStatement(text) {
-  const sanitizedFullText = sanitizeStatementNoise(text || "");
-  const lines = sanitizedFullText.split("\n").map(l => sanitizeStatementNoise(l.trim())).filter(Boolean);
-  const normalizedText = sanitizedFullText.replace(/\s+/g, " ").trim();
-  const transactions = [];
-  const header = {};
-
-  // Extract header info
-  const accMatch = text.match(/(\d{3}[-\s]?\d{3}[-\s]?\d{3}[-\s]?\d+)/);
-  if (accMatch) header.accountNumber = accMatch[1].replace(/\s/g, "");
-
-  const balanceMatch = text.match(/Saldo Awal[:\s]+([\d.,]+)/i);
-  if (balanceMatch) header.openingBalance = parseIDRAmount(balanceMatch[1]);
-
-  const closeMatch = text.match(/Saldo Akhir[:\s]+([\d.,]+)/i);
-  if (closeMatch) header.closingBalance = parseIDRAmount(closeMatch[1]);
-
-  const periodMatch = text.match(/(\d{2}[/-]\d{2}[/-]\d{4})\s*[-–]\s*(\d{2}[/-]\d{2}[/-]\d{4})/);
-  if (periodMatch) {
-    header.periodStart = periodMatch[1];
-    header.periodEnd = periodMatch[2];
-  }
-
-  // Transaction row pattern: date, amount (+/-), balance, remarks
-  // Typical: 01/01/2024  +1.000.000,00  9.000.000,00  Transfer dari BCA
-  const txPattern = /(\d{2}[/-]\d{2}[/-]\d{4})\s+([-+][\d.,]+)\s+([\d.,]+)\s+(.+?)(?=\d{2}[/-]\d{2}[/-]\d{4}|$)/gs;
-  let match;
-  while ((match = txPattern.exec(sanitizedFullText)) !== null) {
-    const [, rawDate, rawAmount, rawBal, rawRemarks] = match;
-    const [d, m, y] = rawDate.split(/[-/]/);
-    const date = `${y}-${m}-${d}`;
-    const amount = parseIDRAmount(rawAmount);
-    const balance = parseIDRAmount(rawBal);
-    const remarks = sanitizeStatementNoise(rawRemarks.replace(/\s+/g, " ").trim());
-    if (!date || isNaN(amount) || !remarks) continue;
-
-    const { category, confidence } = autoCategorize(remarks, amount);
-    transactions.push({
-      id: uid(), date, amount: Math.abs(amount),
-      type: amount >= 0 ? "income" : "expense",
-      category, description: remarks, rawRemarks: remarks,
-      runningBalance: balance, source: "pdf-import",
-      confidence, createdAt: new Date().toISOString(), updatedAt: new Date().toISOString(),
-    });
-  }
-
-  // Fallback 0: dense parser for flattened PDF text from pdfjs.
-  if (transactions.length === 0) {
-    const start = normalizedText.search(/Keterangan\s+Remarks/i);
-    const dense = start >= 0 ? normalizedText.slice(start) : normalizedText;
-    const rowPattern = /(.+?)\s+(\d{1,3}(?:\.\d{3})*,\d{2})\s+\d+\s+([+-]\d{1,3}(?:\.\d{3})*,\d{2})\s+\d{2}:\d{2}:\d{2}\sWIB\s+(\d{1,2}\s[A-Za-z]{3}\s\d{4})(?=\s+.+?\s+\d{1,3}(?:\.\d{3})*,\d{2}\s+\d+\s+[+-]\d{1,3}(?:\.\d{3})*,\d{2}\s+\d{2}:\d{2}:\d{2}\sWIB\s+\d{1,2}\s[A-Za-z]{3}\s\d{4}|$)/g;
-    let m;
-    while ((m = rowPattern.exec(dense)) !== null) {
-      const remarks = sanitizeStatementNoise(m[1].replace(/^Keterangan\s+Remarks/i, "").replace(/\s+/g, " ").trim());
-      const runningBalance = parseIDRAmount(m[2]);
-      const amount = parseIDRAmount(m[3]);
-      const date = parseDateToken(m[4]);
-      if (!date || isNaN(amount) || !remarks) continue;
-      const { category, confidence } = autoCategorize(remarks, amount);
-      transactions.push({
-        id: uid(),
-        date,
-        amount: Math.abs(amount),
-        type: amount >= 0 ? "income" : "expense",
-        category,
-        description: remarks,
-        rawRemarks: remarks,
-        runningBalance: isNaN(runningBalance) ? undefined : runningBalance,
-        source: "pdf-import",
-        confidence,
-        createdAt: new Date().toISOString(),
-        updatedAt: new Date().toISOString(),
-      });
-    }
-  }
-
-  // Fallback A: Mandiri e-statement line parser.
-  // Real extracted rows end with "...<running-balance><row-no> <signed-amount><time>WIB"
-  // then the date appears on next line as "02 Jan 2026".
-  if (transactions.length === 0) {
-    const noiseLine = /^(No|Date|Tanggal|Saldo|Balance|Nominal|Amount|Keterangan|Remarks|e-Statement|Nama\/Name|Cabang\/Branch|Periode\/Period|Mata Uang\/Currency|Tabungan|PT Bank|Mandiri Call|\d+\sof\s\d+|\d+\sdari)$/i;
-    const rows = [];
-    let remarkBuffer = [];
-    let pending = null;
-    for (const line of lines) {
-      if (noiseLine.test(line)) continue;
-      const parsedDate = parseDateToken(line);
-      if (parsedDate && pending) {
-        const cleanedRemark = sanitizeStatementNoise(remarkBuffer.join(" ").trim());
-        if (cleanedRemark) {
-          rows.push({ ...pending, date: parsedDate, remarks: cleanedRemark });
-        }
-        pending = null;
-        remarkBuffer = [];
-        continue;
-      }
-
-      if (/WIB$/i.test(line)) {
-        const signed = line.match(/([+-]\d{1,3}(?:\.\d{3})*,\d{2})\s*(\d{2}:\d{2}:\d{2}\s*WIB)$/i);
-        if (!signed) {
-          remarkBuffer.push(line);
-          continue;
-        }
-        const rawAmount = signed[1];
-        const beforeAmount = line.slice(0, signed.index).trim();
-        const balMatch = beforeAmount.match(/(\d{1,3}(?:\.\d{3})*,\d{2})\s*\d*$/);
-        const rawBal = balMatch ? balMatch[1] : null;
-        pending = { rawAmount, rawBal };
-        continue;
-      }
-
-      if (line.length > 2 && !/^\d+$/.test(line)) remarkBuffer.push(line);
-    }
-
-    rows.forEach((row) => {
-      const amount = parseIDRAmount(row.rawAmount);
-      const balance = row.rawBal ? parseIDRAmount(row.rawBal) : undefined;
-      if (!row.date || isNaN(amount)) return;
-      const remarks = sanitizeStatementNoise(row.remarks.replace(/\s+/g, " ").trim());
-      if (!remarks) return;
-      const { category, confidence } = autoCategorize(remarks, amount);
-      transactions.push({
-        id: uid(),
-        date: row.date,
-        amount: Math.abs(amount),
-        type: amount >= 0 ? "income" : "expense",
-        category,
-        description: remarks,
-        rawRemarks: remarks,
-        runningBalance: balance,
-        source: "pdf-import",
-        confidence,
-        createdAt: new Date().toISOString(),
-        updatedAt: new Date().toISOString(),
-      });
-    });
-  }
-
-  // Fallback B: old generic line-by-line heuristic
-  if (transactions.length === 0) {
-    let i = 0;
-    while (i < lines.length) {
-      const line = lines[i];
-      const dateCandidate = line.match(/^(\d{2}[/-]\d{2}[/-]\d{4}|\d{1,2}\s+[A-Za-z]{3}\s+\d{4})/);
-      if (dateCandidate) {
-        const date = parseDateToken(dateCandidate[1]);
-        const amountMatch = line.match(/([-+][\d.,]{3,})/);
-        if (date && amountMatch) {
-          const rawAmount = amountMatch[1];
-          const amount = parseIDRAmount(rawAmount);
-          let remarks = line.replace(dateCandidate[1], "").replace(amountMatch[0], "").trim();
-          let j = i + 1;
-          while (j < lines.length && !lines[j].match(/^(\d{2}[/-]\d{2}[/-]\d{4}|\d{1,2}\s+[A-Za-z]{3}\s+\d{4})/)) {
-            const cont = lines[j];
-            if (cont.match(/^[\d.,]+$/) || cont.length < 3) { j++; continue; }
-            remarks += " " + cont;
-            j++;
-          }
-          remarks = sanitizeStatementNoise(remarks.replace(/\s+/g, " ").trim());
-          if (!isNaN(amount) && remarks) {
-            const { category, confidence } = autoCategorize(remarks, amount);
-            transactions.push({
-              id: uid(), date, amount: Math.abs(amount),
-              type: amount >= 0 ? "income" : "expense",
-              category, description: remarks, rawRemarks: remarks,
-              source: "pdf-import", confidence,
-              createdAt: new Date().toISOString(), updatedAt: new Date().toISOString(),
-            });
-          }
-          i = j;
-          continue;
-        }
-      }
-      i++;
-    }
-  }
-
-  return { header, transactions };
+  return parseStatementText(text);
 }
 
 async function extractTextFromPDF(file) {
-  const pdfjs = await import("pdfjs-dist");
-  const worker = await import("pdfjs-dist/build/pdf.worker.min.mjs?url");
-  pdfjs.GlobalWorkerOptions.workerSrc = worker.default;
   const buffer = await file.arrayBuffer();
-  const loadingTask = pdfjs.getDocument({ data: buffer, useWorkerFetch: false });
-  const pdf = await loadingTask.promise;
-  const parts = [];
-  for (let pageNum = 1; pageNum <= pdf.numPages; pageNum++) {
-    const page = await pdf.getPage(pageNum);
-    const textContent = await page.getTextContent();
-    const pageText = textContent.items.map((i) => i.str).join(" ");
-    parts.push(sanitizeStatementNoise(pageText));
-  }
-  return parts.join("\n");
+  const pages = await extractPdfPages(buffer);
+  return pages.map((p) => p.items.map((it) => it.str).join(" ")).join("\n");
 }
 
 // ============================================================
@@ -3374,7 +3191,7 @@ function ImportPage({ categories, onImport, toast }) {
         setStage("preview");
         return;
       }
-      const result = parseMandiriStatement(rawText);
+      const result = parseStatementText(rawText);
       setParsedData(result);
       setEditableRows(result.transactions.map(t => ({ ...t })));
       setStage("preview");
@@ -3405,17 +3222,21 @@ function ImportPage({ categories, onImport, toast }) {
         setLoadingProgress({ current: i + 1, total: validFiles.length, fileName: file.name });
         try {
           let text = "";
+          let parsed;
           if (file.type === "application/pdf" || file.name.toLowerCase().endsWith(".pdf")) {
-            text = await extractTextFromPDF(file);
+            const buffer = await file.arrayBuffer();
+            parsed = await parsePdfBuffer(buffer, file.name);
+            text = (parsed.rows || []).map((r) => `${r.date} ${r.amount > 0 ? "+" : ""}${r.amount} ${r.remarks}`).join("\n");
           } else {
             text = await file.text();
+            parsed = parseStatementText(text);
           }
 
-          const parsed = parseMandiriStatement(text);
           newProcessed.push({
             id: `file-${Date.now()}-${i}-${Math.random().toString(36).slice(2, 6)}`,
             name: file.name,
             size: file.size,
+            bank: parsed.bankName || (parsed.bank ? getBankDisplayName(parsed.bank) : "Bank Statement"),
             count: parsed.transactions.length,
             header: parsed.header || {},
             transactions: parsed.transactions || [],
@@ -3428,6 +3249,7 @@ function ImportPage({ categories, onImport, toast }) {
             id: `file-${Date.now()}-${i}-${Math.random().toString(36).slice(2, 6)}`,
             name: file.name,
             size: file.size,
+            bank: "Unknown",
             count: 0,
             header: {},
             transactions: [],
@@ -3488,7 +3310,8 @@ function ImportPage({ categories, onImport, toast }) {
 
       if (successCount > 0) {
         if (validFiles.length === 1) {
-          toast(`PDF loaded: ${validFiles[0].name} (${newProcessed[0].count} transactions)`, "success");
+          const bankLabel = newProcessed[0]?.bank || "Bank Statement";
+          toast(`${bankLabel} loaded: ${validFiles[0].name} (${newProcessed[0].count} transactions)`, "success");
         } else {
           toast(`Loaded ${successCount} files (${uniqueTxs.length} total transactions)`, "success");
         }

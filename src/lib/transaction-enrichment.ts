@@ -305,13 +305,14 @@ export function inferPaymentMethod(description: string): {
 } {
   const normalized = normalizeDesc(description);
   const rules: Array<{ value: PaymentMethodValue; pattern: RegExp; evidence: string; note?: string }> = [
-    { value: "qris", pattern: /\b(QRIS|PEMBAYARAN\s+QR|QR\s+KE|TRF\s+QR|TRANSFER\s+QR)\b/i, evidence: "payment:qris" },
+    { value: "qris", pattern: /\b(QRIS|PEMBAYARAN\s+QR|QR\s+KE|TRF\s+QR|TRANSFER\s+QR|QR\s+\d+|DEBIT\s+QR|TRANSAKSI\s+DEBIT.*QR)\b/i, evidence: "payment:qris" },
+    { value: "atm_withdrawal" as any, pattern: /\b(ATM|PENARIKAN\s+TUNAI\s+DI\s+ATM|TARIK\s+TUNAI\s+ATM|ATM\s+INDOMARET)\b/i, evidence: "payment:atm_withdrawal" },
     { value: "debit_card", pattern: /\b(TRANSAKSI\s+DI\s+EDC|EDC\b|KARTU\s+DEBIT|DB\s*CRD)\b/i, evidence: "payment:debit_card" },
     { value: "credit_card", pattern: /\b(CREDIT\s+CARD|KARTU\s+KREDIT|CR\s*CRD|CC\b|VISA|MASTERCARD)\b/i, evidence: "payment:credit_card" },
     { value: "gopay", pattern: /\b(GOPAY|GO\s*PAY)\b/i, evidence: "payment:gopay" },
     { value: "ovo", pattern: /\bOVO\b/i, evidence: "payment:ovo" },
     { value: "unknown", pattern: /\b(DANA|SHOPEEPAY|SPAY)\b/i, evidence: "payment:unsupported_wallet", note: "unsupported wallet enum" },
-    { value: "bank_transfer", pattern: /\b(TRANSFER\s+BI[-\s]*FAST|BI[-\s]*FAST|TRANSFER\s+DARI|TRANSFER\s+FROM|TRANSFER\s+KE|TRANSFER\s+ANTAR|TRF|SKN|RTGS|ANTAR\s+MANDIRI|VA|VIRTUAL\s+ACCOUNT)\b/i, evidence: "payment:bank_transfer" },
+    { value: "bank_transfer", pattern: /\b(TRSF\s+E-BANKING|TRANSFER\s+BI[-\s]*FAST|BI[-\s]*FAST|TRANSFER\s+DARI|TRANSFER\s+FROM|TRANSFER\s+KE|TRANSFER\s+ANTAR|TRF|SKN|RTGS|ANTAR\s+MANDIRI|VA|VIRTUAL\s+ACCOUNT)\b/i, evidence: "payment:bank_transfer" },
     { value: "cash", pattern: /\b(CASH|TUNAI|PENARIKAN\s+TUNAI|TARIK\s+TUNAI)\b/i, evidence: "payment:cash" },
   ];
   for (const r of rules) {
@@ -376,7 +377,7 @@ function inferExpenseCategory(text: string, paymentMethod: PaymentMethodValue): 
   const education = [/\b(SEKOLAH|UNIVERSITAS|KAMPUS|KULIAH|SPP\b|BIAYA\s+PENDIDIKAN|UANG\s+KULIAH|UKT\b|BIMBEL|KURSUS|LES\b|RUANGGURU|ZENIUS|PAHAMIFY|DICODING|UDEMY|COURSERA|GRAMEDIA|BUKU|TOKO\s+BUKU|FOTOCOPY|ATK\b|FOTO\s*KOPI|SOSOPAN)\b/i];
   const travel = [/\b(TRAVELOKA|TIKET\.COM|PEGIPEGI|AGODA|BOOKING\.COM|AIRBNB|HOTEL|HOSTEL|HOMESTAY|GUESTHOUSE|VILLA|RESORT|TIKET\s+PESAWAT|GARUDA|LION\s+AIR|CITILINK|AIRASIA|BATIK\s+AIR|SUPER\s+AIR\s+JET|TOUR|TRAVEL|PASPOR)\b/i];
   const ewallet = [/\b(GOPAY|OVO\b|DANA\b|LINKAJA|SHOPEEPAY|SPAY|ISAKU|I-SAKU|TOPUP|TOP\s+UP|ISI\s+SALDO|DOKU\b|IPAYMU|E-?MONEY|EMONEY|FLAZZ|BRIZZI|TAPCASH)\b/i];
-  const food = [/\b(ALFAMART|INDOMARET|IDM\b|ALFAMIDI|SUPERINDO|HYPERMART|TRANSMART|HERO\b|GRAND\s+LUCKY|LOTTE|FARMERS?\s+MARKET|RANCH\s+MARKET|TIPTOP|YOGYA|GRIYA|FOODHALL|SAYURBOX|ASTRO\b|SEGARI|FAMILYMART|LAWSON|CIRCLE\s*K|MIDI\b|FMI\b|KOPI|COFFEE|COFFE\b|JAGOCOFFEE|PEPPER\s+LUNCH|KOPI\s+KENANGAN|FORE\b|JANJI\s+JIWA|STARBUCKS|POINT\s+COFFEE|TOMORO|CHATIME|MIXUE|KOI\s+THE|TEGUK|HAUS\b|KOPI\s+NAKO|EXCELSO|JCO|J\.CO|DUNKIN|KOPTE|KULO|STARLING|JUS\b|BOBA|ES\s+TEH|TEH\s+SOLO|MINUMAN|WARUNG|WARTEG|WR\b|WR\.|WAROENG|ANGKRINGAN|SEMPOL|CILOR|KETOPRAK|NASI\s+GORENG|RUDI\s+JAYA|YUMMY\s+FRESH|ALGO\b|WARSUN|SEDULUR|CALF|COTR|SIBOY|FOOD|KULINER|DUM\s+PU\s+NA|MADURA\s+MART|BUZRISABI|KING\s+ALOY|JATUH\s+HA|ISELLER|ROTI\s+BAKAR|RB\s+\d+|MOH\s+SURA|RUMAH\s+MAKAN|RM\b|RM\.|NASI\s+PADANG|AMPERA|SAMBAL|AYAM\s+GEPREK|AYAM\s+BAKAR|AYAM\s+PENYET|AYAM\s+GORENG|AYAM\b|SOTO|BAKSO|BASO|MIE\s+AYAM|MIE\b|MARTABAK|ROTI|BAKERY|CAKE|DIMSUM|SEAFOOD|KAFE|CAFE|RESTORAN|RESTAURANT|RESTO|WARKOP|KEDAI|PECEL|GADO[- ]GADO|BUBUR|SATE|PEMPEK|SIOMAY|SOMAY|BATAGOR|CATERING|DAPUR|KITCHEN|KANTIN|FROZEN\s+FOOD|KELONTONG|SEMBAKO|BERAS|SAYUR|DAGING|IKAN|TELUR|SNACK|KUE\b|CIRENG|CIMOL|GORENGAN|MIE\s+GACOAN|SOLARIA|HOKBEN|KFC|MCD\b|MCDONALD|BURGER\s+KING|RICHEESE|YOSHINOYA|BAKMI\s+GM|PIZZA\s+HUT|DOMINOS|MARUGAME|MADANG|MAKAN|MKN|MAKSI|BUKAAN|TAKJIL|SARAPAN|GOFOOD|GRABFOOD|SHOPEEFOOD|ELUD|CHIKURO|CATERING|MATCHURO|MATCHA|KEBAB|BENTO|SUSHI|RAMEN|STEAK|GRILL|BEBEK|LELE|DONAT|ESB\s+RESTAURANT|STARLINK\s+COFFE|MOONYO)\b/i];
+  const food = [/\b(ALFAMART|INDOMARET|IDM\b|ALFAMIDI|SUPERINDO|HYPERMART|TRANSMART|HERO\b|GRAND\s+LUCKY|LOTTE|FARMERS?\s+MARKET|RANCH\s+MARKET|TIPTOP|YOGYA|GRIYA|FOODHALL|SAYURBOX|ASTRO\b|SEGARI|FAMILYMART|LAWSON|CIRCLE\s*K|MIDI\b|FMI\b|KOPI|COFFEE|COFFE\b|JAGOCOFFEE|PEPPER\s+LUNCH|KOPI\s+KENANGAN|FORE\b|JANJI\s+JIWA|STARBUCKS|POINT\s+COFFEE|TOMORO|CHATIME|MIXUE|KOI\s+THE|TEGUK|HAUS\b|KOPI\s+NAKO|EXCELSO|JCO|J\.CO|DUNKIN|KOPTE|KULO|STARLING|JUS\b|BOBA|ES\s+TEH|TEH\s+SOLO|MINUMAN|WARUNG|WARTEG|WR\b|WR\.|WAROENG|ANGKRINGAN|SEMPOL|CILOR|KETOPRAK|NASI\s+GORENG|RUDI\s+JAYA|YUMMY\s+FRESH|ALGO\b|WARSUN|SEDULUR|CALF|COTR|SIBOY|FOOD|KULINER|DUM\s+PU\s+NA|MADURA\s+MART|BUZRISABI|KING\s+ALOY|JATUH\s+HA|ISELLER|ROTI\s+BAKAR|RB\s+\d+|MOH\s+SURA|RUMAH\s+MAKAN|RM\b|RM\.|NASI\s+PADANG|AMPERA|SAMBAL|AYAM\s+GEPREK|AYAM\s+BAKAR|AYAM\s+PENYET|AYAM\s+GORENG|AYAM\b|SOTO|BAKSO|BASO|MIE\s+AYAM|MIE\b|MARTABAK|ROTI|BAKERY|CAKE|DIMSUM|SEAFOOD|KAFE|CAFE|RESTORAN|RESTAURANT|RESTO|WARKOP|KEDAI|PECEL|GADO[- ]GADO|BUBUR|SATE|PEMPEK|SIOMAY|SOMAY|BATAGOR|CATERING|DAPUR|KITCHEN|KANTIN|FROZEN\s+FOOD|KELONTONG|SEMBAKO|BERAS|SAYUR|DAGING|IKAN|TELUR|SNACK|KUE\b|CIRENG|CIMOL|GORENGAN|MIE\s+GACOAN|SOLARIA|HOKBEN|KFC|MCD\b|MCDONALD|BURGER\s+KING|RICHEESE|YOSHINOYA|BAKMI\s+GM|PIZZA\s+HUT|DOMINOS|MARUGAME|MADANG|MAKAN|MKN|MAKSI|BUKAAN|TAKJIL|SARAPAN|GOFOOD|GRABFOOD|SHOPEEFOOD|ELUD|CHIKURO|CATERING|MATCHURO|MATCHA|KEBAB|BENTO|SUSHI|RAMEN|STEAK|GRILL|BEBEK|LELE|DONAT|ESB\s+RESTAURANT|STARLINK\s+COFFE|MOONYO|SEBLAK|TIANLALA|MABROW|ES\s+KELAPA|RICEBOWL)\b/i];
   const shopping = [/\b(SHOPEE|TOKOPEDIA|TOKPED|LAZADA|BLIBLI|TIKTOK\s*SHOP|TIKTOKSHOP|BUKALAPAK|ZALORA|MATAHARI|UNIQLO|H&M|ZARA|PULL&BEAR|BERSHKA|STRADIVARIUS|ERIGO|RAMAYANA|METRO\b|SOGO|MINISO|USUPSO|KKV|SCOOP|MR\.?\s*DIY|ACE\s+HARDWARE|INFORMA|IKEA|DEKORUMA|MITRA\s*10|ERAFONE|IBOX|ERAJAYA|DIGIMAP|URBAN\s+REPUBLIC|ELECTRONIC\s+CITY|HARTONO|AGRES|ENTERKOMPUTER|BHINNEKA|SENTRA\s+PONSEL|BEST\s+DENKI|COURTS|IPHONE|\d+\s*PRO\b|\d+\s*PRO\s*MAX\b|IPAD|MACBOOK|AIRPODS|APPLE\s+WATCH|IMAC|SAMSUNG|GALAXY|XIAOMI|REDMI|POCO|OPPO|VIVO|REALME|INFINIX|TECNO|ASUS|ROG|LENOVO|ACER|LAPTOP|NOTEBOOK|SMARTPHONE|HANDPHONE|TABLET|SMARTWATCH|TWS|HEADPHONE|EARPHONE|HEADSET|SPEAKER|MONITOR|KEYBOARD|MOUSE|VGA|RTX|GTX|GPU|SSD|NVME|HARDDISK|POWERBANK|CHARGER|CASING\s+HP|TEMPERED\s+GLASS|KABEL\s+DATA|GADGET|ELEKTRONIK|ELECTRONIC|AISYAH\s+HIJAB|VAPESTORE|GASS\s+VAPESTORE|HIJAB|FASHION|JANGAN\s+LUPA\s+SENYUM|WATSONS|GUARDIAN|SOCIOLLA|SEPHORA|MAKE\s+OVER|WARDAH|TOKO|STORE|SHOP\b|BUTIK|DISTRO|CLOTHING|VAPE|VAPEXPRESS|HIPSTERWEEDS|BOTANI\s+SQUARE|MALL|PLAZA|BARBER|SALON|PANGKAS|MIDTRANS|GOOD\s+FELLAS)\b/i];
 
 
@@ -494,6 +495,46 @@ export function inferCategory(
     categoryConfidence: inferred.confidence,
     categoryEvidence: inferred.evidence,
   };
+}
+
+export function autoCategorize(remarks: string, amount: number): { category: string; confidence: number } {
+  const type = amount >= 0 ? "income" : "expense";
+  const text = normalizeDesc(remarks);
+  const method = inferPaymentMethod(text);
+  if (type === "expense") {
+    const res = inferExpenseCategory(text, method.value);
+    const targetMap: Record<string, string> = {
+      "Food & Groceries": "food",
+      "Transport": "transport",
+      "Bills & Utilities": "bills",
+      "Shopping": "shopping",
+      "Health": "health",
+      "Subscriptions": "subscriptions",
+      "Transfer Out": "transfer",
+      "Bank Fees": "fees",
+      "Cash Withdrawal": "cash",
+      "E-Wallet Topup": "ewallet",
+      "Entertainment": "entertainment",
+      "Education": "education",
+      "Laundry": "laundry",
+      "Travel": "travel",
+      "Housing & Rent": "housing",
+    };
+    const catId = targetMap[res.target] || "other_exp";
+    return { category: catId, confidence: res.confidence === "high" ? 0.85 : (res.confidence === "medium" ? 0.6 : 0.3) };
+  } else {
+    const res = inferIncomeCategory(text);
+    const targetMap: Record<string, string> = {
+      "Salary": "salary",
+      "Transfer In": "transfer_in",
+      "Cashback": "cashback",
+      "Refund": "refund",
+      "Sales": "sales",
+      "Bonus": "bonus",
+    };
+    const catId = targetMap[res.target] || "other_inc";
+    return { category: catId, confidence: res.confidence === "high" ? 0.85 : 0.3 };
+  }
 }
 
 export function sanitizeStatementNoise(text: string): string {
@@ -619,10 +660,10 @@ function isEmptyField(val: unknown): boolean {
 }
 
 export function enrichTransaction<T extends Partial<Transaction>>(tx: T, categories: CategoryLike[] = []): T & Partial<EnrichmentResult> {
-  const rawDesc = String(tx.description || tx.rawRemarks || "");
-  const sanitizedDesc = sanitizeStatementNoise(rawDesc);
-  const finalDesc = sanitizedDesc || rawDesc;
-  const parsed = parseTransactionDescription(finalDesc);
+  const combinedDesc = [tx.description, tx.rawRemarks].filter(Boolean).join(" ");
+  const sanitizedDesc = sanitizeStatementNoise(tx.description || tx.rawRemarks || "");
+  const finalDesc = sanitizedDesc || tx.description || tx.rawRemarks || "";
+  const parsed = parseTransactionDescription(combinedDesc || finalDesc);
 
   // RESPECT DB VALUES: Only fill in what's missing. Never overwrite existing valid data.
   const hasValidMerchant = !isEmptyField(tx.merchant);
