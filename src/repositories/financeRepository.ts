@@ -282,4 +282,53 @@ export const financeRepository = {
       .eq('owner', owner)
     if (error) throw formatError(error)
   },
+
+  async getUserBudget(owner: string): Promise<any | null> {
+    if (!isSupabaseConfigured()) return null;
+    try {
+      const { data, error } = await supabase
+        .from('user_budgets')
+        .select('budget_data')
+        .eq('owner', owner)
+        .maybeSingle();
+      if (error) return null;
+      return data?.budget_data ?? null;
+    } catch {
+      return null;
+    }
+  },
+
+  async saveUserBudget(budget: any, owner: string) {
+    if (!isSupabaseConfigured()) return;
+    try {
+      const { error } = await supabase
+        .from('user_budgets')
+        .upsert({
+          owner,
+          budget_data: budget,
+          updated_at: new Date().toISOString(),
+        }, { onConflict: 'owner' });
+      if (error) {
+        console.warn('Failed to save user budget to Supabase:', error.message);
+      }
+    } catch (err) {
+      console.warn('Failed to save user budget:', err);
+    }
+  },
+
+  async resetUserBudget(owner: string) {
+    if (!isSupabaseConfigured()) return;
+    try {
+      const { error } = await supabase
+        .from('user_budgets')
+        .delete()
+        .eq('owner', owner);
+      if (error) {
+        console.warn('Failed to reset user budget in Supabase:', error.message);
+      }
+    } catch (err) {
+      console.warn('Failed to reset user budget:', err);
+    }
+  },
 }
+

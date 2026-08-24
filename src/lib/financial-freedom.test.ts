@@ -156,4 +156,18 @@ describe("Financial Freedom & FIRE Engine", () => {
     expect(barista.strategyMultiplier).toBe(0.5);
     expect(barista.avgMonthlyExpense).toBe(3017000 * 0.5);
   });
+
+  it("allows deleting all living expense items cleanly without fallback to baseline defaults", () => {
+    const emptyBudget = normalizeUserBudget({
+      monthlyIncome: 7776000,
+      items: [],
+    });
+
+    expect(emptyBudget.items).toEqual([]);
+    expect(emptyBudget.monthlyLivingExpense).toBe(0);
+    expect(emptyBudget.targetMonthlySurplus).toBe(7776000);
+    expect(emptyBudget.savingsRate).toBe(100);
+    expect(emptyBudget.needsAmount).toBe(0);
+    expect(emptyBudget.wantsAmount).toBe(0);
+  });
 });

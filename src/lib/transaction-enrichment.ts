@@ -702,8 +702,12 @@ export function enrichTransaction<T extends Partial<Transaction>>(tx: T, categor
     merchantSource: hasValidMerchant ? ((tx as any).merchantSource || "user") : parsed.merchantSource,
     paymentMethodSource: hasValidPaymentMethod ? ((tx as any).paymentMethodSource || "user") : parsed.paymentMethodSource,
     // Category: keep DB value unless it's generic
-    category: categoryInferred?.categoryId ?? tx.category,
-    categoryId: categoryInferred?.categoryId ?? (tx as any).categoryId ?? null,
+    category: (categoryInferred?.categoryId && categoryInferred.categoryId !== "other_exp" && categoryInferred.categoryId !== "other_inc")
+      ? categoryInferred.categoryId
+      : (tx.category || "other_exp"),
+    categoryId: (categoryInferred?.categoryId && categoryInferred.categoryId !== "other_exp" && categoryInferred.categoryId !== "other_inc")
+      ? categoryInferred.categoryId
+      : ((tx as any).categoryId ?? (tx.category || null)),
     categorySource: categoryInferred?.categorySource ?? existingCategorySource,
     categoryConfidence: categoryInferred?.categoryConfidence ?? ((tx as any).categoryConfidence ?? "unknown"),
     categoryEvidence: categoryInferred?.categoryEvidence ?? ((tx as any).categoryEvidence ?? []),

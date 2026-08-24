@@ -46,6 +46,14 @@ describe("Statement Parser - Multi-Bank Support", () => {
     expect(sumCr).toBe(1199000);
     expect(sumDb).toBe(742500);
 
+    // Verify specific descriptions requested by user
+    expect(result.rows[0].remarks).toBe("Trf MELI ROBIATUL H");
+    expect(result.rows[1].remarks).toBe("Biaya Adm");
+    expect(result.rows[3].remarks).toBe("Trf OVO 0895611920277");
+    expect(result.rows[9].remarks).toBe("QR Seblak Nyo");
+    expect(result.rows[17].remarks).toBe("Trf Masuk RACHEL ANNA M C LE");
+    expect(result.rows[23].remarks).toBe("BI-FAST Masuk AYU IZZA AZIZAH");
+
     // Verify auto-enrichment on BCA transactions
     const qrisTx = result.transactions.find(t => t.rawRemarks?.includes("Seblak Nyo"));
     expect(qrisTx).toBeDefined();
@@ -74,6 +82,13 @@ describe("Statement Parser - Multi-Bank Support", () => {
     expect(result.transactions.length).toBe(19);
     expect(result.balanceChainOk).toBe(true);
     expect(result.balanceChainBreaks).toBe(0);
+
+    // Verify exact descriptions
+    expect(result.rows[0].remarks).toBe("Tarik Tunai ATM INDOMARET SUCI");
+    expect(result.rows[1].remarks).toBe("Trf IS NA");
+    expect(result.rows[2].remarks).toBe("BRIVA TOKOPEDIA");
+    expect(result.rows[15].remarks).toBe("Payroll Juli SKK 2026 v2");
+    expect(result.rows[16].remarks).toBe("Top Up Shopee 0877xxxx989");
 
     const crTxs = result.transactions.filter(t => t.type === "income");
     const dbTxs = result.transactions.filter(t => t.type === "expense");
@@ -107,6 +122,23 @@ describe("Statement Parser - Multi-Bank Support", () => {
     expect(result.transactions.length).toBe(80);
     expect(result.balanceChainOk).toBe(true);
     expect(result.balanceChainBreaks).toBe(0);
+
+    // Verify exact descriptions
+    expect(result.rows[0].remarks).toBe("Bunga Tabungan");
+    expect(result.rows[2].remarks).toBe("ShopeePay AYU IZZX AZIXXX");
+    expect(result.rows[5].remarks).toBe("Mabrow.nie");
+    expect(result.rows[8].remarks).toBe("Shopee");
+    expect(result.rows[10].remarks).toBe("Duta Teknologi Kreatif PRO PLAYER");
+    expect(result.rows[12].remarks).toBe("SeaBank Penyesuaian");
+    expect(result.rows[13].remarks).toBe("QRIS IDM TR11 SUCI CIRAC");
+    expect(result.rows[15].remarks).toBe("Pengembalian Dana-Shopee");
+    expect(result.rows[24].remarks).toBe("Trf BELLA ROIKHATUL JANNAH (SeaBank)");
+    expect(result.rows[50].remarks).toBe("Trf Masuk AYU IZZA AZIZAH (SUPERBANK)");
+    expect(result.rows[55].remarks).toBe("Trf Masuk ShopeePay");
+    expect(result.rows[62].remarks).toBe("Trf Keluar BCA DIGITAL BLU");
+    expect(result.rows[68].remarks).toBe("Top Up GOPAY");
+    expect(result.rows[69].remarks).toBe("Biaya Top Up eWallet");
+    expect(result.rows[70].remarks).toBe("Trf Keluar ARIS HIDAYATUL FITHERIYAH (SeaBank)");
 
     const sumCr = result.transactions.filter(t => t.type === "income").reduce((s, t) => s + t.amount, 0);
     const sumDb = result.transactions.filter(t => t.type === "expense").reduce((s, t) => s + t.amount, 0);

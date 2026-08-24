@@ -662,7 +662,7 @@ export function normalizeUserBudget(rawBudget) {
   const monthlyIncome = Number(rawBudget?.monthlyIncome) > 0
     ? Number(rawBudget.monthlyIncome)
     : USER_BASELINE_BUDGET.monthlyIncome;
-  const items = Array.isArray(rawBudget?.items) && rawBudget.items.length > 0
+  const items = Array.isArray(rawBudget?.items)
     ? rawBudget.items
     : USER_BASELINE_BUDGET.items;
 
@@ -670,6 +670,10 @@ export function normalizeUserBudget(rawBudget) {
     id: it.id || `budget_item_${idx}_${Date.now()}`,
     name: it.name?.trim() || "Biaya Hidup",
     amount: Math.max(0, Math.round(Number(it.amount) || 0)),
+    calcMode: it.calcMode,
+    unitAmount: it.unitAmount != null ? Number(it.unitAmount) : undefined,
+    frequency: it.frequency != null ? Number(it.frequency) : undefined,
+    frequencyUnit: it.frequencyUnit,
     icon: it.icon || "💳",
     category: it.category || "other_exp",
     note: it.note || "",
@@ -1782,6 +1786,15 @@ function DashboardPage({
     setUserBudget?.(updatedBudget);
   };
 
+  const handleDeleteAllBudgetItems = () => {
+    if (window.confirm && !window.confirm("Apakah Anda yakin ingin menghapus SELURUH pos rincian biaya hidup?")) return;
+    const updatedBudget = normalizeUserBudget({
+      ...currentBudget,
+      items: [],
+    });
+    setUserBudget?.(updatedBudget);
+  };
+
   const handleSaveSalary = () => {
     const newSalary = Math.max(0, Math.round(Number(salaryInput) || 0));
     if (newSalary > 0) {
@@ -2552,7 +2565,7 @@ function DashboardPage({
                   </div>
                 </div>
 
-                <div style={{ display: "flex", gap: 8 }}>
+                <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
                   <button
                     onClick={handleOpenAddBudgetItem}
                     style={{
@@ -2563,6 +2576,18 @@ function DashboardPage({
                   >
                     <span>+</span> Tambah Biaya Baru
                   </button>
+                  {currentBudget.items.length > 0 && (
+                    <button
+                      onClick={handleDeleteAllBudgetItems}
+                      style={{
+                        padding: "6px 10px", borderRadius: 8, fontSize: 11.5,
+                        background: "rgba(239,68,68,0.1)", color: "#f87171", border: "1px solid rgba(239,68,68,0.2)",
+                        cursor: "pointer",
+                      }}
+                    >
+                      🗑️ Hapus Semua Pos
+                    </button>
+                  )}
                   <button
                     onClick={() => {
                       if (window.confirm && window.confirm("Reset seluruh rincian anggaran biaya hidup ke default bawaan?")) {
@@ -2580,55 +2605,91 @@ function DashboardPage({
                 </div>
               </div>
 
-              {/* Grid of living expense items */}
-              <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(210px, 1fr))", gap: 10 }}>
-                {currentBudget.items.map((item) => (
-                  <div
-                    key={item.id}
-                    style={{
-                      padding: "10px 12px", background: "rgba(255,255,255,0.03)", borderRadius: 8,
-                      border: "1px solid rgba(255,255,255,0.06)", display: "flex", flexDirection: "column", justifyContent: "space-between",
-                    }}
-                  >
-                    <div>
-                      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: 4 }}>
-                        <span style={{ fontSize: 12.5, fontWeight: 600, color: "#f1f5f9", display: "flex", alignItems: "center", gap: 5 }}>
-                          <span>{item.icon}</span>
-                          <span>{item.name}</span>
-                        </span>
-                        <span style={{
-                          fontSize: 10, padding: "1px 5px", borderRadius: 4, fontWeight: 600,
-                          background: item.bucket === "wants" ? "rgba(245,158,11,0.15)" : "rgba(59,130,246,0.15)",
-                          color: item.bucket === "wants" ? "#fbbf24" : "#60a5fa",
-                        }}>
-                          {item.bucket === "wants" ? "Keinginan (30%)" : "Kebutuhan (50%)"}
-                        </span>
-                      </div>
-                      <div style={{ fontSize: 15, fontWeight: 700, color: "#e2e8f0", marginTop: 4 }}>
-                        {formatIDR(item.amount)}
-                      </div>
-                      <div style={{ fontSize: 11, color: "#94a3b8", marginTop: 2 }}>
-                        {item.note || "—"}
-                      </div>
-                    </div>
-
-                    <div style={{ display: "flex", justifyContent: "flex-end", gap: 6, marginTop: 8, paddingTop: 6, borderTop: "1px solid rgba(255,255,255,0.04)" }}>
-                      <button
-                        onClick={() => handleOpenEditBudgetItem(item)}
-                        style={{ background: "none", border: "none", color: "#a5b4fc", fontSize: 11, cursor: "pointer", padding: "2px 4px" }}
-                      >
-                        ✏️ Edit
-                      </button>
-                      <button
-                        onClick={() => handleDeleteBudgetItem(item.id)}
-                        style={{ background: "none", border: "none", color: "#f87171", fontSize: 11, cursor: "pointer", padding: "2px 4px" }}
-                      >
-                        🗑️ Hapus
-                      </button>
-                    </div>
+              {/* Grid of living expense items or empty state */}
+              {currentBudget.items.length === 0 ? (
+                <div style={{ padding: "28px 16px", textAlign: "center", background: "rgba(255,255,255,0.02)", borderRadius: 10, border: "1px dashed rgba(255,255,255,0.1)" }}>
+                  <div style={{ fontSize: 26, marginBottom: 6 }}>📭</div>
+                  <div style={{ fontSize: 13.5, fontWeight: 600, color: "#e2e8f0" }}>Seluruh pos rincian biaya hidup telah dihapus</div>
+                  <div style={{ fontSize: 12, color: "#94a3b8", marginTop: 4 }}>
+                    Total biaya hidup saat ini Rp 0 / bln. Anda dapat menambahkan pos biaya baru atau reset ke template standar.
                   </div>
-                ))}
-              </div>
+                  <div style={{ display: "flex", justifyContent: "center", gap: 10, marginTop: 14, flexWrap: "wrap" }}>
+                    <button
+                      onClick={handleOpenAddBudgetItem}
+                      style={{
+                        padding: "6px 14px", borderRadius: 8, fontSize: 12, fontWeight: 600,
+                        background: "linear-gradient(135deg, #6366f1, #a855f7)", color: "#fff", border: "none",
+                        cursor: "pointer",
+                      }}
+                    >
+                      + Tambah Pos Biaya Baru
+                    </button>
+                    <button
+                      onClick={() => {
+                        if (window.confirm && window.confirm("Reset seluruh rincian anggaran biaya hidup ke default bawaan?")) {
+                          onResetBudget?.();
+                        }
+                      }}
+                      style={{
+                        padding: "6px 12px", borderRadius: 8, fontSize: 12,
+                        background: "rgba(255,255,255,0.05)", color: "#94a3b8", border: "1px solid rgba(255,255,255,0.1)",
+                        cursor: "pointer",
+                      }}
+                    >
+                      Reset ke Template Standar
+                    </button>
+                  </div>
+                </div>
+              ) : (
+                <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(210px, 1fr))", gap: 10 }}>
+                  {currentBudget.items.map((item) => (
+                    <div
+                      key={item.id}
+                      style={{
+                        padding: "10px 12px", background: "rgba(255,255,255,0.03)", borderRadius: 8,
+                        border: "1px solid rgba(255,255,255,0.06)", display: "flex", flexDirection: "column", justifyContent: "space-between",
+                      }}
+                    >
+                      <div>
+                        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: 4 }}>
+                          <span style={{ fontSize: 12.5, fontWeight: 600, color: "#f1f5f9", display: "flex", alignItems: "center", gap: 5 }}>
+                            <span>{item.icon}</span>
+                            <span>{item.name}</span>
+                          </span>
+                          <span style={{
+                            fontSize: 10, padding: "1px 5px", borderRadius: 4, fontWeight: 600,
+                            background: item.bucket === "wants" ? "rgba(245,158,11,0.15)" : "rgba(59,130,246,0.15)",
+                            color: item.bucket === "wants" ? "#fbbf24" : "#60a5fa",
+                          }}>
+                            {item.bucket === "wants" ? "Keinginan (30%)" : "Kebutuhan (50%)"}
+                          </span>
+                        </div>
+                        <div style={{ fontSize: 15, fontWeight: 700, color: "#e2e8f0", marginTop: 4 }}>
+                          {formatIDR(item.amount)}
+                        </div>
+                        <div style={{ fontSize: 11, color: "#94a3b8", marginTop: 2 }}>
+                          {item.note || "—"}
+                        </div>
+                      </div>
+
+                      <div style={{ display: "flex", justifyContent: "flex-end", gap: 6, marginTop: 8, paddingTop: 6, borderTop: "1px solid rgba(255,255,255,0.04)" }}>
+                        <button
+                          onClick={() => handleOpenEditBudgetItem(item)}
+                          style={{ background: "none", border: "none", color: "#a5b4fc", fontSize: 11, cursor: "pointer", padding: "2px 4px" }}
+                        >
+                          ✏️ Edit
+                        </button>
+                        <button
+                          onClick={() => handleDeleteBudgetItem(item.id)}
+                          style={{ background: "none", border: "none", color: "#f87171", fontSize: 11, cursor: "pointer", padding: "2px 4px" }}
+                        >
+                          🗑️ Hapus
+                        </button>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
             </ExpandableSection>
 
             {/* Expandable: Asumsi Keuangan & Parameter Pasar */}
@@ -3741,7 +3802,8 @@ export default function App({ onLogout }) {
 
   const [userBudget, setUserBudgetState] = useState(() => {
     try {
-      const stored = localStorage.getItem("fintrack_user_budget_v2");
+      const userKey = `fintrack_user_budget_v2_${owner}`;
+      const stored = localStorage.getItem(userKey) || localStorage.getItem("fintrack_user_budget_v2");
       if (stored) {
         const parsed = JSON.parse(stored);
         return normalizeUserBudget(parsed);
@@ -3750,19 +3812,40 @@ export default function App({ onLogout }) {
     return USER_BASELINE_BUDGET;
   });
 
+  // Sync userBudget from Supabase per-user on mount or owner switch
+  useEffect(() => {
+    let active = true;
+    (async () => {
+      try {
+        const dbBudget = await financeRepository.getUserBudget(owner);
+        if (dbBudget && active) {
+          const norm = normalizeUserBudget(dbBudget);
+          setUserBudgetState(norm);
+          try {
+            localStorage.setItem(`fintrack_user_budget_v2_${owner}`, JSON.stringify(norm));
+          } catch {}
+        }
+      } catch {}
+    })();
+    return () => { active = false; };
+  }, [owner]);
+
   const handleSetUserBudget = (newBudget) => {
     const norm = normalizeUserBudget(newBudget);
     setUserBudgetState(norm);
     try {
-      localStorage.setItem("fintrack_user_budget_v2", JSON.stringify(norm));
+      localStorage.setItem(`fintrack_user_budget_v2_${owner}`, JSON.stringify(norm));
     } catch {}
+    financeRepository.saveUserBudget(norm, owner).catch(() => {});
   };
 
   const handleResetUserBudget = () => {
     setUserBudgetState(USER_BASELINE_BUDGET);
     try {
+      localStorage.removeItem(`fintrack_user_budget_v2_${owner}`);
       localStorage.removeItem("fintrack_user_budget_v2");
     } catch {}
+    financeRepository.resetUserBudget(owner).catch(() => {});
   };
 
   const [initialTxCategory, setInitialTxCategory] = useState("all");
