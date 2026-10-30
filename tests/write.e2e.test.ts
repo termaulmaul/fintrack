@@ -1,7 +1,7 @@
 import { afterAll, beforeAll, describe, expect, test } from "bun:test";
 import { readFileSync, readdirSync } from "fs";
 import { parsePdfBuffer } from "../src/lib/statement-parser";
-import { calculateYearsToFire } from "../finance-dashboard.jsx";
+import { calculateYearsToFire, PORTFOLIO_PROFILES } from "../finance-dashboard.jsx";
 import { chromium, type Browser, type Page } from "playwright";
 
 // Write-path E2E. Refuses to run unless the target is a local Supabase stack, so production is never written.
@@ -456,6 +456,72 @@ describe.skipIf(!ON)("FinTrack write-path E2E (local Supabase only)", () => {
       await confirmBtn.waitFor({ timeout: TIMEOUT });
       expect(await confirmBtn.innerText()).toContain("Import 2 Transactions");
       expect((await txs()).length).toBe(0);
+    },
+    TIMEOUT,
+  );
+
+  test(
+    "category edit changes type and icon and saves them to the database",
+    async () => {
+      await resetAdmin();
+      const page = await login(await newPage());
+      await openTab(page, "Categories");
+      await page.locator('button[title="Edit category"]').first().click();
+      const name = await page.locator("input:not([type]):visible").first().inputValue();
+      await page.locator("select").first().selectOption("income");
+      await page.locator("input:not([type]):visible").nth(1).fill("🧪");
+      await page.getByRole("button", { name: "Save", exact: true }).click();
+      await sleep(1200);
+      const saved = (await cats()).find((c: any) => c.name === name);
+      expect(saved).toMatchObject({ type: "income", icon: "🧪" });
+    },
+    TIMEOUT,
+  );
+
+  test(
+    "each portfolio strategy: allocation amounts, monthly yields and passive income follow the profile formulas",
+    async () => {
+      await resetAdmin();
+      const page = await login(await newPage());
+      const text = async () => (await page.innerText("body")).replace(/\u00a0/g, " ");
+      for (const profile of Object.values(PORTFOLIO_PROFILES)) {
+        const label = profile.name.replace(/^\S+\s/, "").replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+        await page.getByRole("button", { name: new RegExp(label) }).first().click();
+        await sleep(500);
+        const body = await text();
+        const target = idr(body.match(/Freedom Target\s*Rp\s*([\d.]+)/i)![1]);
+        const passive = idr(body.match(/Passive Income Portofolio\s*Rp\s*([\d.]+)/i)![1]);
+        expect(body).toMatch(new RegExp(`${(profile.netReturn * 100).toFixed(1)}%\\s*net compound`));
+        const rows = [...body.matchAll(/(\d+)%\s*Rp\s*([\d.]+)\s*APR\s*([\d.]+)%\s*·\s*\+Rp\s*([\d.]+)\/bln/g)];
+        expect(rows.length).toBe(profile.allocation.length);
+        let monthlySum = 0;
+        for (const [i, [, pct, amount, apr, monthly]] of rows.entries()) {
+          const asset = profile.allocation[i];
+          expect(Number(pct)).toBe(Math.round(asset.weight * 100));
+          expect(Math.abs(idr(amount) - Math.round(target * asset.weight))).toBeLessThanOrEqual(1);
+          expect(Number(apr)).toBeCloseTo(asset.returnRate * 100, 5);
+          expect(Math.abs(idr(monthly) - Math.round((idr(amount) * asset.returnRate) / 12))).toBeLessThanOrEqual(1);
+          monthlySum += idr(monthly);
+        }
+        expect(Math.abs(passive - monthlySum)).toBeLessThanOrEqual(3);
+      }
+    },
+    TIMEOUT,
+  );
+
+  test(
+    "USD target equals the freedom target divided by the USD/IDR rate shown in the assumptions",
+    async () => {
+      await resetAdmin();
+      const page = await login(await newPage());
+      await page.getByRole("button", { name: /Asumsi SWR/ }).click();
+      await sleep(500);
+      const body = (await page.innerText("body")).replace(/\u00a0/g, " ");
+      const freedom = idr(body.match(/Freedom Target\s*Rp\s*([\d.]+)/i)![1]);
+      const kurs = Number(body.match(/USD\/IDR Kurs\s*([\d.,]+)/i)![1].replace(/\./g, "").replace(",", "."));
+      const usd = Number(body.match(/USD:\s*\$([\d.,]+)/)![1].replace(/,/g, ""));
+      expect(kurs).toBeGreaterThan(0);
+      expect(Math.abs(usd - Math.round(freedom / kurs))).toBeLessThanOrEqual(1);
     },
     TIMEOUT,
   );
