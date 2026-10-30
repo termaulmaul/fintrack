@@ -172,6 +172,18 @@ describe("Statement Parser - Multi-Bank Support", () => {
   });
 });
 
+describe("BCA page footer and QR merchant", () => {
+  test("footer text stays out of descriptions and QR merchants keep the 10-character field", async () => {
+    const filePath = "./pdf/BCA_08_Agu.pdf";
+    if (!fs.existsSync(filePath)) return;
+
+    const result = await parsePdfBuffer(fs.readFileSync(filePath), "BCA_08_Agu.pdf");
+    const leaked = result.transactions.filter((t) => /REKENING|HALAMAN|MATA UANG/i.test(`${t.description} ${t.rawRemarks ?? ""}`));
+    expect(leaked.map((t) => t.description)).toEqual([]);
+    expect(result.transactions.find((t) => t.date === "2026-08-25" && t.amount === 7000)?.description).toBe("QR ICETEA BEN");
+  });
+});
+
 describe("Mandiri row extraction", () => {
   test("keeps debit sign, per-row balances and the summary block", () => {
     const text =

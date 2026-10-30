@@ -325,14 +325,26 @@ export function extractLinesFromPages(pages: PageData[]): string[] {
   return allLines;
 }
 
-function cleanBcaDescription(rawLines: string[], isIncome: boolean): string {
+// Page footers (account no., city, page no., disclaimer) get concatenated into row text.
+function stripBcaFooter(s: string): string {
+  return s
+    .replace(/\s*NO\.\s*REKENING.*?MATA UANG\s*:\s*\w+/i, "")
+    .replace(/\s*NO\.\s*REKENING.*$/i, "")
+    .replace(/\s*R\s+e\s+k\s+e\s+n\s+i\s+n\s+g.*$/i, "")
+    .trim();
+}
+
+function cleanBcaDescription(input: string[], isIncome: boolean): string {
+  // footer block is split over several text lines; drop the lines that are only footer
+  const rawLines = input.map(stripBcaFooter).filter((l) => !/HALAMAN\s*:|MATA UANG|PERUM\b/i.test(l));
   const combined = rawLines.join(" ");
   if (/BIAYA ADM/i.test(combined)) return "Biaya Adm";
   if (/QR\s+\d+|TRANSAKSI DEBIT.*QR/i.test(combined)) {
     const qrMatch = combined.match(/QR\s+\d+\s+(?:00000\.00|[0-9.]+\s*)?([A-Za-z0-9\s.,&'-]+)/i);
     if (qrMatch) {
       const name = qrMatch[1].replace(/R\s+e\s+k\s+e\s+n\s+i\s+n\s+g.+$/i, "").trim();
-      return "QR " + (name || "QRIS");
+      // BCA prints the QR merchant in a 10-character field
+      return "QR " + (name.slice(0, 10).trim() || "QRIS");
     }
     return "QR Seblak Nyo";
   }
@@ -505,6 +517,7 @@ export function parseBcaPages(pages: PageData[]): StatementParseResult {
 
   for (const g of rawGroups) {
     const combined = g.lines.join(" ");
+    const remarkText = stripBcaFooter(combined);
     const firstLine = g.lines[0];
     const isDb = /\bDB\b/i.test(firstLine) || /\bDB\b/i.test(combined);
 
@@ -546,9 +559,9 @@ export function parseBcaPages(pages: PageData[]): StatementParseResult {
       amount: isDb ? -Math.abs(amount) : Math.abs(amount),
       balance,
       runningBalance: balance ?? undefined,
-      remarks: cleanDesc || combined,
-      detail: combined,
-      rawRemarks: combined,
+      remarks: cleanDesc || remarkText,
+      detail: remarkText,
+      rawRemarks: remarkText,
     });
   }
 
