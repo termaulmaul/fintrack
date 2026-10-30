@@ -353,6 +353,112 @@ describe.skipIf(!ON)("FinTrack write-path E2E (local Supabase only)", () => {
   );
 
   test(
+    "living-cost items: add, edit and delete change the standard total by amount x quantity",
+    async () => {
+      await resetAdmin();
+      const page = await login(await newPage());
+      const total = async () => idr((await page.innerText("body")).match(/Rincian Standar Biaya Hidup Pokok \(Rp\s*([\d.]+)\/bln\)/i)![1]);
+      await page.getByRole("button", { name: /Rincian Standar Biaya Hidup/ }).click();
+      await sleep(400);
+      const base = await total();
+
+      await page.getByRole("button", { name: /Tambah Biaya Baru/ }).click();
+      await page.getByPlaceholder("Contoh: Makan Siang Harian / MRT PP / Kos").fill("E2E Biaya Dua");
+      await page.getByPlaceholder("Contoh: 30000").fill("50000");
+      await page.getByRole("button", { name: "Simpan Biaya" }).click();
+      await sleep(600);
+      expect(await total()).toBe(base + 50000 * 20);
+
+      await page.getByRole("button", { name: /✏️ Edit$/ }).last().click();
+      await page.getByPlaceholder("Contoh: 30000").fill("60000");
+      await page.getByRole("button", { name: "Simpan Biaya" }).click();
+      await sleep(600);
+      expect(await total()).toBe(base + 60000 * 20);
+
+      // the item delete uses a native window.confirm
+      page.once("dialog", (d) => d.accept());
+      await page.getByRole("button", { name: /🗑️ Hapus$/ }).last().click();
+      await sleep(800);
+      expect(await total()).toBe(base);
+    },
+    TIMEOUT,
+  );
+
+  test(
+    "Basis Biaya switches the living-cost target between Standar and the average of actual spending",
+    async () => {
+      await resetAdmin();
+      const page = await login(await newPage());
+      await rest("POST", "transactions", [
+        { id: "e2e-basis-1", owner: USER, date: "2026-10-03", type: "expense", amount: 300000, category: "food", description: "E2E basis a", source: "manual", raw_remarks: "E2E basis a" },
+      ]);
+      await page.reload();
+      await page.getByText("Total Income").waitFor({ timeout: TIMEOUT });
+      const text = async () => (await page.innerText("body")).replace(/\s+/g, " ");
+      const avg = idr((await text()).match(/Rata-Rata Mutasi Rp ([\d.]+)/i)![1]);
+      await page.getByRole("button", { name: /Rata-Rata Mutasi/ }).click();
+      await sleep(400);
+      expect(idr((await text()).match(/Biaya Hidup Target \(Rp ([\d.]+)\)/i)![1])).toBe(avg);
+    },
+    TIMEOUT,
+  );
+
+  test(
+    "This Year totals equal the database sums for 2026",
+    async () => {
+      await resetAdmin();
+      const page = await login(await newPage());
+      await rest("POST", "transactions", [
+        { id: "e2e-y-1", owner: USER, date: "2026-03-01", type: "income", amount: 700000, category: "other_inc", description: "E2E year in", source: "manual", raw_remarks: "E2E year in" },
+        { id: "e2e-y-2", owner: USER, date: "2026-04-01", type: "expense", amount: 200000, category: "food", description: "E2E year out", source: "manual", raw_remarks: "E2E year out" },
+        { id: "e2e-y-3", owner: USER, date: "2025-12-31", type: "income", amount: 999000, category: "other_inc", description: "E2E last year", source: "manual", raw_remarks: "E2E last year" },
+      ]);
+      await page.reload();
+      await page.getByText("Total Income").waitFor({ timeout: TIMEOUT });
+      await page.getByRole("combobox").selectOption("This Year");
+      await sleep(800);
+      const body = await page.innerText("body");
+      const rows = await txs();
+      const year = rows.filter((r: any) => r.date.startsWith("2026"));
+      expect(idr(body.match(/Total Income\s*Rp\s*([\d.]+)/i)![1])).toBe(year.filter((r: any) => r.type === "income").reduce((a: number, r: any) => a + Number(r.amount), 0));
+      expect(idr(body.match(/Total Expense\s*Rp\s*([\d.]+)/i)![1])).toBe(year.filter((r: any) => r.type === "expense").reduce((a: number, r: any) => a + Number(r.amount), 0));
+    },
+    TIMEOUT,
+  );
+
+  test(
+    "adding a transaction without an amount is rejected and stores nothing",
+    async () => {
+      await resetAdmin();
+      const page = await login(await newPage());
+      await openTab(page, "Transactions");
+      await page.getByRole("button", { name: /\+ Add/ }).click();
+      await page.getByPlaceholder("e.g. Makan siang di warung...").fill("E2E tanpa jumlah");
+      await page.getByRole("button", { name: "Add Transaction" }).click();
+      await sleep(1200);
+      expect((await txs()).length).toBe(0);
+    },
+    TIMEOUT,
+  );
+
+  test(
+    "Parse Statement on pasted text previews the parsed rows without saving",
+    async () => {
+      await resetAdmin();
+      const page = await login(await newPage());
+      await openTab(page, "Import");
+      await page.getByPlaceholder(/Paste your bank statement text here/).fill("01/01/2024 -150.000,00 8.850.000,00 Alfamart sembako\n03/01/2024 -75.000,00 8.775.000,00 INDOSAT IOH");
+      await page.getByRole("button", { name: /Parse Statement/ }).click();
+      // pasted text goes straight to the confirm button (no review step)
+      const confirmBtn = page.getByRole("button", { name: /Import \d+ Transactions/ });
+      await confirmBtn.waitFor({ timeout: TIMEOUT });
+      expect(await confirmBtn.innerText()).toContain("Import 2 Transactions");
+      expect((await txs()).length).toBe(0);
+    },
+    TIMEOUT,
+  );
+
+  test(
     "FIRE target, 6-month buffer and projected years match the published formulas",
     async () => {
       await resetAdmin();
