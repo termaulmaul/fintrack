@@ -3,6 +3,7 @@ import { useState } from 'react'
 const USERS = {
   admin: 'Somayenak04.!@#$',
   ayuizza: 'ayuizza2026',
+  hipsterweeds: 'Somayenak04.!@#$',
 }
 
 export default function Login({ onSuccess }) {
