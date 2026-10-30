@@ -187,3 +187,13 @@ describe("Mandiri row extraction", () => {
     expect(r.summaryMatch).toBe(true);
   });
 });
+
+describe("Mandiri month-end row without remarks", () => {
+  test("takes the remark printed before the balance, not the statement disclaimer", () => {
+    const text =
+      "e-Statement Menara Mandiri Tabungan NOW Keterangan Remarks Biaya administrasi rekening 994.000,00 1 -6.000,00 " +
+      "23:59:00 WIB 31 Aug 2026 ini adalah batas akhir transaksi anda 4. Disclaimer 3. Nasabah tunduk";
+    const r = parseMandiriStatement(text);
+    expect(r.transactions.map((t) => [t.amount, t.description])).toEqual([[6000, "Biaya administrasi rekening"]]);
+  });
+});
