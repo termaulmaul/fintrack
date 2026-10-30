@@ -68,6 +68,8 @@ async function login(page: Page): Promise<Page> {
   await page.getByRole("button", { name: /Launch Dashboard/ }).click();
   await page.getByRole("tab", { name: "Dashboard" }).waitFor({ timeout: TIMEOUT });
   await page.getByText("Total Income").waitFor({ timeout: TIMEOUT });
+  // numbers render as zero until the data requests finish; wait for them
+  await page.waitForLoadState("networkidle");
   return page;
 }
 
