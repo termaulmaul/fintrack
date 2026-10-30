@@ -151,15 +151,22 @@ export const financeRepository = {
 
   async getTransactions(owner: string): Promise<Transaction[]> {
     ensureConfigured()
-    const { data, error } = await supabase
-      .from('transactions')
-      .select('*')
-      .eq('owner', owner)
-      .order('date', { ascending: false })
-      .order('created_at', { ascending: false })
-      .range(0, 4999)
-    if (error) throw formatError(error)
-    return (data ?? []).map(rowToTransaction)
+    const rows: any[] = []
+    // PostgREST caps one response at 1000 rows, so page until a short page; id breaks created_at ties
+    for (let from = 0; ; from += 1000) {
+      const { data, error } = await supabase
+        .from('transactions')
+        .select('*')
+        .eq('owner', owner)
+        .order('date', { ascending: false })
+        .order('created_at', { ascending: false })
+        .order('id', { ascending: true })
+        .range(from, from + 999)
+      if (error) throw formatError(error)
+      rows.push(...(data ?? []))
+      if ((data ?? []).length < 1000) break
+    }
+    return rows.map(rowToTransaction)
   },
 
   async getCategories(owner: string): Promise<Category[]> {
