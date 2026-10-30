@@ -90,7 +90,8 @@ const RE_DATE = new RegExp(`\\b(\\d{1,2})\\s+(${Object.keys(MONTHS).join("|")})\
 const RE_SIGNED = /[+-]\s*\d{1,3}(?:\.\d{3})*,\d{2}/g;
 const RE_AMOUNT = /\d{1,3}(?:\.\d{3})*,\d{2}/;
 // one Mandiri row: balance, optional seq, signed amount, time, date, remarks (ends before account no. or next row)
-const RE_MANDIRI_ROW = /(\d{1,3}(?:\.\d{3})*,\d{2})\s+(?:(\d{1,3})\s+)?([+-])\s*(\d{1,3}(?:\.\d{3})*,\d{2})\s+(\d{2}:\d{2}:\d{2})\s*(WIB|WITA|WIT)\s+(\d{1,2})\s+([A-Za-z]{3,})\s+(\d{4})\s+(.*?)(?=\s+\d{8,}\b|\s+PT\s+Bank\s+Mandiri|\s+ini\s+adalah\s+batas\s+akhir|\s+\d{1,3}(?:\.\d{3})*,\d{2}\s+(?:\d{1,3}\s+)?[+-]\s*\d|$)/g;
+const RE_MANDIRI_ROW = /(\d{1,3}(?:\.\d{3})*,\d{2})\s+(?:(\d{1,3})\s+)?([+-])\s*(\d{1,3}(?:\.\d{3})*,\d{2})\s+(\d{2}:\d{2}:\d{2})\s*(WIB|WITA|WIT)\s+(\d{1,2})\s+([A-Za-z]{3,})\s+(\d{4})/g;
+// a row's remark is printed before its balance, between the previous row's date and this row's balance
 
 function uid(): string {
   return `tx-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
@@ -911,17 +912,27 @@ function cleanMandiriRemarks(text: string): string {
     .trim();
 }
 
+// text between the previous row's date and this row's balance: the remark plus the account number
+function mandiriRemark(segment: string): string {
+  let text = segment
+    .replace(/ini\s+adalah\s+batas\s+akhir[\s\S]*?calendar\s+days\.?/gi, " ")
+    .replace(/PT\s+Bank\s+Mandiri[\s\S]*?\(LPS\)/gi, " ");
+  const header = text.lastIndexOf("Remarks");
+  if (header >= 0) text = text.slice(header + "Remarks".length);
+  return cleanMandiriRemarks(text) || "Transaksi tanpa keterangan";
+}
+
 export function parseMandiriStatement(rawText: string): StatementParseResult {
   const summary = extractMandiriSummary(flattenStatementText(rawText));
   const flat = flattenStatementText(rawText);
 
   const rows: StatementRow[] = [];
+  let prevEnd = 0;
   for (const m of flat.matchAll(RE_MANDIRI_ROW)) {
-    const [, bal, seq, sign, amt, time, zone, day, mon, year, remarksRaw = ""] = m;
+    const [full, bal, seq, sign, amt, time, zone, day, mon, year] = m;
+    const remarks = mandiriRemark(flat.slice(prevEnd, m.index!));
+    prevEnd = m.index! + full.length;
     const date = toDateISO(day, mon, year);
-    // footer text right after the date means the row has no remark of its own
-    const footer = /^(ini adalah batas akhir|PT Bank Mandiri)/i.test(remarksRaw.trim());
-    const remarks = (footer ? "" : cleanMandiriRemarks(remarksRaw)) || "Transaksi tanpa keterangan";
     if (!date) continue;
     const amount = (sign === "-" ? -1 : 1) * parseIDRAmount(amt);
     const balance = parseIDRAmount(bal);
@@ -1016,12 +1027,14 @@ export function parseGenericText(text: string): StatementParseResult {
     const leadMatch = amountMatch ? null : rest.match(/^([+-]?\s*\d{1,3}(?:[.,]\d{3})*(?:[.,]\d{2})?)\s*(DB|CR)?\s+(?:([\d.,]+)\s+)?(\S.*)$/i);
     const hit = amountMatch ?? leadMatch;
     if (hit) {
+      // parseIDRAmount drops the sign, so read a leading minus from the raw text
+      const negative = hit[1].trim().startsWith("-");
       let rawVal = parseIDRAmount(hit[1]);
       const flag = hit[2]?.toUpperCase();
       const balVal = hit[3] ? parseIDRAmount(hit[3]) : null;
 
-      let isExpense = rawVal < 0 || flag === "DB" || /\b(debet|debit|keluar|tarik|bayar|transfer ke)\b/i.test(rest);
-      if (flag === "CR" || rawVal > 0 || /\b(kredit|credit|masuk|setor|bunga|transfer dari)\b/i.test(rest)) {
+      let isExpense = negative || flag === "DB" || /\b(debet|debit|keluar|tarik|bayar|transfer ke)\b/i.test(rest);
+      if (flag === "CR" || !negative || /\b(kredit|credit|masuk|setor|bunga|transfer dari)\b/i.test(rest)) {
         isExpense = false;
       }
 

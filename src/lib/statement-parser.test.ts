@@ -188,14 +188,14 @@ describe("Mandiri row extraction", () => {
   });
 });
 
-describe("Mandiri row without remarks", () => {
-  test("does not take the statement disclaimer as its description", () => {
+describe("Mandiri row remarks", () => {
+  test("take the remark printed before the balance and skip the disclaimer", () => {
     const text =
       "e-Statement Menara Mandiri Tabungan NOW IDR 1 of 10 1.000.000,00 + 0,00 - 6.000,00 994.000,00 " +
-      "994.000,00 1 -6.000,00 23:59:00 WIB 31 Aug 2026 " +
-      "ini adalah batas akhir transaksi anda 4. Disclaimer 3. Nasabah tunduk";
+      "Keterangan Remarks Biaya administrasi rekening 994.000,00 1 -6.000,00 23:59:00 WIB 31 Aug 2026 " +
+      "ini adalah batas akhir transaksi anda 4. Disclaimer 3. Nasabah tunduk dan terikat pada Syarat dan Ketentuan Livin";
     const r = parseMandiriStatement(text);
-    expect(r.transactions.map((t) => [t.amount, t.description])).toEqual([[6000, "Transaksi tanpa keterangan"]]);
+    expect(r.transactions.map((t) => [t.amount, t.description])).toEqual([[6000, "Biaya administrasi rekening"]]);
   });
 });
 
