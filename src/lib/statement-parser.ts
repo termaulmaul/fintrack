@@ -176,6 +176,9 @@ export function flattenStatementText(raw: string): string {
 export function detectBankFromText(text: string): StatementBank {
   if (!text) return "generic";
 
+  // checked first: Mandiri statements list incoming SeaBank transfers, which would otherwise win
+  if (/Menara Mandiri/i.test(text)) return "mandiri";
+
   if (/SeaBank|REKENING KORAN S\/N|TABUNGAN - RINCIAN TRANSAKSI|cs@seabank\.co\.id/i.test(text)) {
     return "seabank";
   }

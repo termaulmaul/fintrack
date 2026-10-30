@@ -13,6 +13,7 @@ describe("Statement Parser - Multi-Bank Support", () => {
     expect(detectBankFromText("LAPORAN TRANSAKSI FINANSIAL (E-STATEMENT BRI) BRImo")).toBe("bri");
     expect(detectBankFromText("REKENING KORAN S/N S01 TABUNGAN - RINCIAN TRANSAKSI SeaBank")).toBe("seabank");
     expect(detectBankFromText("PT Bank Mandiri (Persero) Tbk e-Statement Tabungan NOW")).toBe("mandiri");
+    expect(detectBankFromText("e-Statement Menara Mandiri Tabungan NOW Transfer ke SeaBank 1234")).toBe("mandiri");
     expect(detectBankFromText("Bank Negara Indonesia BNI Direct e-Statement")).toBe("bni");
     expect(detectBankFromText("Bank Syariah Indonesia BSI Mobile")).toBe("bsi");
     expect(detectBankFromText("Some random custom bank statement")).toBe("generic");
