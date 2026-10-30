@@ -496,6 +496,41 @@ describe.skipIf(!ON)("FinTrack write-path E2E (local Supabase only)", () => {
   );
 
   test(
+    "a changed category color is used by the Dashboard expense chart",
+    async () => {
+      await resetAdmin();
+      const page = await login(await newPage());
+      const food = (await cats()).find((c: any) => c.id === "food");
+      await rest("POST", "transactions", [
+        { id: "e2e-chart-1", owner: USER, date: "2026-10-05", type: "expense", amount: 50000, category: "food", description: "E2E chart", source: "manual", raw_remarks: "E2E chart" },
+      ]);
+      await page.reload();
+      await page.getByText("Total Income").waitFor({ timeout: TIMEOUT });
+      await page.waitForLoadState("networkidle");
+      const sectorFills = async () => {
+        await page.locator("path.recharts-sector").first().waitFor({ timeout: TIMEOUT }); // Recharts draws after its container is measured
+        return page.locator("path.recharts-sector").evaluateAll((els) => els.map((e) => e.getAttribute("fill")));
+      };
+      const before = await sectorFills();
+      expect(before.length).toBe(1);
+      expect(before[0]).not.toBe("#22c55e");
+
+      await openTab(page, "Categories");
+      // innermost card that holds this name and its edit button (the grid ancestor also contains the name)
+      const card = `//div[.//div[normalize-space()="${food.name}"] and .//button[@title="Edit category"]]`;
+      await page.locator(`xpath=${card}[not(.//div[.//div[normalize-space()="${food.name}"]][.//button[@title="Edit category"]])]//button[@title="Edit category"]`).click();
+      await page.locator('input[type="color"]:visible').fill("#22c55e");
+      await page.getByRole("button", { name: "Save", exact: true }).click();
+      await sleep(1200);
+
+      await openTab(page, "Dashboard");
+      await page.waitForLoadState("networkidle");
+      expect(await sectorFills()).toEqual(["#22c55e"]);
+    },
+    TIMEOUT,
+  );
+
+  test(
     "each portfolio strategy: allocation amounts, monthly yields and passive income follow the profile formulas",
     async () => {
       await resetAdmin();

@@ -2909,6 +2909,7 @@ function DashboardPage({
 function TransactionsPage({ transactions, categories, onAdd, onEdit, onDelete, onBulkDelete, initialCategory = "all", toast }) {
   const vw = useViewport();
   const isMobile = vw < 640;
+  const span = n => (vw >= 1024 ? undefined : `span ${n}`);
   const isSmallTablet = vw < 960;
   const [search, setSearch] = useState("");
   const [filterType, setFilterType] = useState("all");
@@ -3035,26 +3036,30 @@ function TransactionsPage({ transactions, categories, onAdd, onEdit, onDelete, o
 
         {/* Filters — collapsible on mobile */}
         {(showFilters || !isMobile) && (
-          <div style={{ display: isMobile ? "flex" : "grid", gridTemplateColumns: isMobile ? undefined : vw >= 1024 ? "repeat(auto-fit, minmax(150px, 1fr))" : "repeat(3, minmax(0, 1fr))", gap: 10, flexWrap: "wrap", alignItems: "flex-end", animation: isMobile ? "fadeUp 0.15s ease" : "none" }}>
-            <select value={filterType} onChange={e => { setFilterType(e.target.value); setPage(0); }} style={{ background: "#1e293b", border: "1px solid rgba(255,255,255,0.1)", borderRadius: 10, padding: "10px 14px", color: "#f1f5f9", fontSize: 13, fontFamily: "inherit", minWidth: isMobile ? "calc(50% - 6px)" : 140, flex: isMobile ? "1 1 calc(50% - 6px)" : "0 0 auto" }}>
+          <div style={{ display: isMobile ? "flex" : "grid", gridTemplateColumns: isMobile ? undefined : vw >= 1024 ? "repeat(auto-fit, minmax(150px, 1fr))" : "repeat(6, minmax(0, 1fr))", gap: 10, flexWrap: "wrap", alignItems: "flex-end", animation: isMobile ? "fadeUp 0.15s ease" : "none" }}>
+            <select value={filterType} onChange={e => { setFilterType(e.target.value); setPage(0); }} style={{ gridColumn: span(2), background: "#1e293b", border: "1px solid rgba(255,255,255,0.1)", borderRadius: 10, padding: "10px 14px", color: "#f1f5f9", fontSize: 13, fontFamily: "inherit", minWidth: isMobile ? "calc(50% - 6px)" : 140, flex: isMobile ? "1 1 calc(50% - 6px)" : "0 0 auto" }}>
               <option value="all">All Types</option>
               <option value="income">Income</option>
               <option value="expense">Expense</option>
             </select>
-            <select value={filterCat} onChange={e => { setFilterCat(e.target.value); setPage(0); }} style={{ background: "#1e293b", border: "1px solid rgba(255,255,255,0.1)", borderRadius: 10, padding: "10px 14px", color: "#f1f5f9", fontSize: 13, fontFamily: "inherit", minWidth: isMobile ? "100%" : 180, flex: isMobile ? "1 1 100%" : "0 0 auto" }}>
+            <select value={filterCat} onChange={e => { setFilterCat(e.target.value); setPage(0); }} style={{ gridColumn: span(2), background: "#1e293b", border: "1px solid rgba(255,255,255,0.1)", borderRadius: 10, padding: "10px 14px", color: "#f1f5f9", fontSize: 13, fontFamily: "inherit", minWidth: isMobile ? "100%" : 180, flex: isMobile ? "1 1 100%" : "0 0 auto" }}>
               <option value="all">All Categories</option>
               {categories.map(c => <option key={c.id} value={c.id}>{c.icon} {c.name}</option>)}
             </select>
-            <select value={filterPaymentMethod} onChange={e => { setFilterPaymentMethod(e.target.value); setPage(0); }} style={{ background: "#1e293b", border: "1px solid rgba(255,255,255,0.1)", borderRadius: 10, padding: "10px 14px", color: "#f1f5f9", fontSize: 13, fontFamily: "inherit", minWidth: isMobile ? "100%" : 180, flex: isMobile ? "1 1 100%" : "0 0 auto" }}>
+            <select value={filterPaymentMethod} onChange={e => { setFilterPaymentMethod(e.target.value); setPage(0); }} style={{ gridColumn: span(2), background: "#1e293b", border: "1px solid rgba(255,255,255,0.1)", borderRadius: 10, padding: "10px 14px", color: "#f1f5f9", fontSize: 13, fontFamily: "inherit", minWidth: isMobile ? "100%" : 180, flex: isMobile ? "1 1 100%" : "0 0 auto" }}>
               <option value="all">All Payment Methods</option>
               {paymentMethodOptions.map(pm => <option key={pm} value={pm}>{paymentLabel(pm)}</option>)}
             </select>
-            <Input type="date" value={filterDateFrom} onChange={e => { setFilterDateFrom(e.target.value); setPage(0); }} style={{ width: isMobile ? "calc(50% - 6px)" : "100%" }} />
-            <Input type="date" value={filterDateTo} onChange={e => { setFilterDateTo(e.target.value); setPage(0); }} style={{ width: isMobile ? "calc(50% - 6px)" : "100%" }} />
+            <div style={{ gridColumn: span(3), width: isMobile ? "calc(50% - 6px)" : undefined }}>
+              <Input type="date" value={filterDateFrom} onChange={e => { setFilterDateFrom(e.target.value); setPage(0); }} style={{ width: "100%" }} />
+            </div>
+            <div style={{ gridColumn: span(3), width: isMobile ? "calc(50% - 6px)" : undefined }}>
+              <Input type="date" value={filterDateTo} onChange={e => { setFilterDateTo(e.target.value); setPage(0); }} style={{ width: "100%" }} />
+            </div>
             {activeFilterCount > 0 && (
               <button
                 onClick={() => { setFilterType("all"); setFilterCat("all"); setFilterPaymentMethod("all"); setFilterDateFrom(""); setFilterDateTo(""); setPage(0); }}
-                style={{ background: "none", border: "1px solid rgba(239,68,68,0.3)", borderRadius: 10, padding: "10px 14px", color: "#fca5a5", fontSize: 12, fontWeight: 600, cursor: "pointer", fontFamily: "inherit" }}
+                style={{ gridColumn: span(6), background: "none", border: "1px solid rgba(239,68,68,0.3)", borderRadius: 10, padding: "10px 14px", color: "#fca5a5", fontSize: 12, fontWeight: 600, cursor: "pointer", fontFamily: "inherit" }}
               >✕ Clear Filters</button>
             )}
           </div>
