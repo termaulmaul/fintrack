@@ -159,8 +159,28 @@ function parseDateToken(raw) {
   return `${month[3]}-${mm}-${String(month[1]).padStart(2, "0")}`;
 }
 
+// running balance makes same-day, same-amount, same-remarks rows distinct; full remarks avoid truncation collisions
 function fingerprint(tx) {
-  return `${tx.date}|${tx.amount}|${(tx.rawRemarks || tx.description || "").toLowerCase().trim().slice(0, 40)}`;
+  return `${tx.date}|${tx.amount}|${tx.runningBalance ?? ""}|${(tx.rawRemarks || tx.description || "").toLowerCase().trim()}`;
+}
+
+// a row may repeat inside one statement; dedupe only rows repeated across files (keep max count per fingerprint)
+function mergeStatements(files) {
+  const best = new Map();
+  const out = [];
+  for (const f of files) {
+    const count = new Map();
+    for (const tx of f.transactions || []) {
+      const key = fingerprint(tx);
+      const n = (count.get(key) || 0) + 1;
+      count.set(key, n);
+      if (n > (best.get(key) || 0)) {
+        best.set(key, n);
+        out.push(tx);
+      }
+    }
+  }
+  return out;
 }
 
 function uid() {
@@ -3334,16 +3354,7 @@ function ImportPage({ categories, onImport, toast }) {
       setUploadedFiles(allFiles);
 
       // Aggregate all transactions
-      const allTxs = allFiles.flatMap(f => f.transactions || []);
-      const seen = new Set();
-      const uniqueTxs = [];
-      for (const tx of allTxs) {
-        const key = fingerprint(tx);
-        if (!seen.has(key)) {
-          seen.add(key);
-          uniqueTxs.push(tx);
-        }
-      }
+      const uniqueTxs = mergeStatements(allFiles);
       uniqueTxs.sort((a, b) => (b.date || "").localeCompare(a.date || ""));
 
       // Aggregate headers
@@ -3393,16 +3404,7 @@ function ImportPage({ categories, onImport, toast }) {
     const updated = uploadedFiles.filter(f => f.id !== fileId);
     setUploadedFiles(updated);
 
-    const allTxs = updated.flatMap(f => f.transactions || []);
-    const seen = new Set();
-    const uniqueTxs = [];
-    for (const tx of allTxs) {
-      const key = fingerprint(tx);
-      if (!seen.has(key)) {
-        seen.add(key);
-        uniqueTxs.push(tx);
-      }
-    }
+    const uniqueTxs = mergeStatements(updated);
     uniqueTxs.sort((a, b) => (b.date || "").localeCompare(a.date || ""));
 
     const combinedRaw = updated.filter(f => f.text).map(f => `/* === FILE: ${f.name} === */\n${f.text}`).join("\n\n");
