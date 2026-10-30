@@ -576,7 +576,8 @@ export function sanitizeStatementNoise(text: string): string {
 
   // 8. Trim prefix noise if starts before known transaction keywords
   const txStartMatch = clean.match(/\b(Transfer\s+(?:ke|dari|antar|QR)|Pembayaran\s+(?:QR\s+ke|GoPay|Shopee|OVO|DANA|PLN|Telkom|Token)|Transaksi\s+di\s+EDC|Penarikan\s+tunai|Penyetoran\s+tunai|Biaya\s+transaksi|Biaya\s+administrasi|Bunga\s+tabungan|Setoran\s+tunai|Gaji|Payroll)\b/i);
-  if (txStartMatch && txStartMatch.index && txStartMatch.index > 0) {
+  // a leading "Biaya " is part of the remark (fee), not noise before a keyword
+  if (txStartMatch && txStartMatch.index && txStartMatch.index > 0 && !/^Biaya\s/i.test(clean)) {
     clean = clean.slice(txStartMatch.index);
   }
 

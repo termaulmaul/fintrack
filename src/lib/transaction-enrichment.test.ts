@@ -281,3 +281,9 @@ describe("transaction enrichment parser", () => {
     expect(enriched3.categoryId).toBe("sales");
   });
 });
+
+describe("statement noise on fee remarks", () => {
+  it("keeps the Biaya prefix of a fee remark that mentions a transaction keyword", () => {
+    expect(sanitizeStatementNoise("Biaya penarikan tunai di ATM Link 1002534")).toBe("Biaya penarikan tunai di ATM Link 1002534");
+  });
+});
