@@ -90,7 +90,7 @@ const RE_DATE = new RegExp(`\\b(\\d{1,2})\\s+(${Object.keys(MONTHS).join("|")})\
 const RE_SIGNED = /[+-]\s*\d{1,3}(?:\.\d{3})*,\d{2}/g;
 const RE_AMOUNT = /\d{1,3}(?:\.\d{3})*,\d{2}/;
 // one Mandiri row: balance, optional seq, signed amount, time, date, remarks (ends before account no. or next row)
-const RE_MANDIRI_ROW = /(\d{1,3}(?:\.\d{3})*,\d{2})\s+(?:(\d{1,3})\s+)?([+-])\s*(\d{1,3}(?:\.\d{3})*,\d{2})\s+(\d{2}:\d{2}:\d{2})\s*(WIB|WITA|WIT)\s+(\d{1,2})\s+([A-Za-z]{3,})\s+(\d{4})(?:\s*(?=ini\s+adalah\s+batas\s+akhir|PT\s+Bank\s+Mandiri)|\s+(.*?)(?=\s+\d{8,}\b|\s+PT\s+Bank\s+Mandiri|\s+ini\s+adalah\s+batas\s+akhir|\s+\d{1,3}(?:\.\d{3})*,\d{2}\s+(?:\d{1,3}\s+)?[+-]\s*\d|$))/g;
+const RE_MANDIRI_ROW = /(\d{1,3}(?:\.\d{3})*,\d{2})\s+(?:(\d{1,3})\s+)?([+-])\s*(\d{1,3}(?:\.\d{3})*,\d{2})\s+(\d{2}:\d{2}:\d{2})\s*(WIB|WITA|WIT)\s+(\d{1,2})\s+([A-Za-z]{3,})\s+(\d{4})\s+(.*?)(?=\s+\d{8,}\b|\s+PT\s+Bank\s+Mandiri|\s+ini\s+adalah\s+batas\s+akhir|\s+\d{1,3}(?:\.\d{3})*,\d{2}\s+(?:\d{1,3}\s+)?[+-]\s*\d|$)/g;
 
 function uid(): string {
   return `tx-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
@@ -919,9 +919,9 @@ export function parseMandiriStatement(rawText: string): StatementParseResult {
   for (const m of flat.matchAll(RE_MANDIRI_ROW)) {
     const [, bal, seq, sign, amt, time, zone, day, mon, year, remarksRaw = ""] = m;
     const date = toDateISO(day, mon, year);
-    // month-end fee rows print their remark before the balance column; take text since the last account no. or header
-    const before = cleanMandiriRemarks(flat.slice(0, m.index).split(/Remarks|\d{8,}/).pop() ?? "");
-    const remarks = cleanMandiriRemarks(remarksRaw) || before || "Transaksi tanpa keterangan";
+    // footer text right after the date means the row has no remark of its own
+    const footer = /^(ini adalah batas akhir|PT Bank Mandiri)/i.test(remarksRaw.trim());
+    const remarks = (footer ? "" : cleanMandiriRemarks(remarksRaw)) || "Transaksi tanpa keterangan";
     if (!date) continue;
     const amount = (sign === "-" ? -1 : 1) * parseIDRAmount(amt);
     const balance = parseIDRAmount(bal);
