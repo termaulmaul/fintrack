@@ -1011,12 +1011,14 @@ export function parseGenericText(text: string): StatementParseResult {
     if (!date) continue;
 
     const rest = line.slice(dateMatch[0].length).trim();
-    // Look for amounts (with optional DB/CR or +/-)
+    // Look for amounts (with optional DB/CR or +/-), at the end of the line or right after the date
     const amountMatch = rest.match(/([+-]?\s*\d{1,3}(?:[.,]\d{3})*(?:[.,]\d{2})?)\s*(DB|CR)?(?:\s+([\d.,]+))?\s*$/i);
-    if (amountMatch) {
-      let rawVal = parseIDRAmount(amountMatch[1]);
-      const flag = amountMatch[2]?.toUpperCase();
-      const balVal = amountMatch[3] ? parseIDRAmount(amountMatch[3]) : null;
+    const leadMatch = amountMatch ? null : rest.match(/^([+-]?\s*\d{1,3}(?:[.,]\d{3})*(?:[.,]\d{2})?)\s*(DB|CR)?\s+(?:([\d.,]+)\s+)?(\S.*)$/i);
+    const hit = amountMatch ?? leadMatch;
+    if (hit) {
+      let rawVal = parseIDRAmount(hit[1]);
+      const flag = hit[2]?.toUpperCase();
+      const balVal = hit[3] ? parseIDRAmount(hit[3]) : null;
 
       let isExpense = rawVal < 0 || flag === "DB" || /\b(debet|debit|keluar|tarik|bayar|transfer ke)\b/i.test(rest);
       if (flag === "CR" || rawVal > 0 || /\b(kredit|credit|masuk|setor|bunga|transfer dari)\b/i.test(rest)) {
@@ -1024,7 +1026,7 @@ export function parseGenericText(text: string): StatementParseResult {
       }
 
       const signedAmount = isExpense ? -Math.abs(rawVal) : Math.abs(rawVal);
-      const remarks = rest.slice(0, amountMatch.index).trim() || "Transaksi";
+      const remarks = amountMatch ? rest.slice(0, amountMatch.index).trim() || "Transaksi" : leadMatch![4].trim();
 
       rows.push({
         date,

@@ -198,3 +198,10 @@ describe("Mandiri row without remarks", () => {
     expect(r.transactions.map((t) => [t.amount, t.description])).toEqual([[6000, "Transaksi tanpa keterangan"]]);
   });
 });
+
+describe("Generic pasted text", () => {
+  test("accepts amount-first lines as shown in the paste placeholder", () => {
+    const r = parseStatementText("01/01/2024 -150.000,00 8.850.000,00 Alfamart sembako");
+    expect(r.transactions.map((t) => [t.type, t.amount, t.description])).toEqual([["expense", 150000, "Alfamart sembako"]]);
+  });
+});
