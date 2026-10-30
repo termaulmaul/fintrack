@@ -67,47 +67,6 @@ const DEFAULT_FINANCIAL_ASSUMPTIONS = {
   targetYears: null,
 };
 
-// Auto-categorization rules
-// Auto-categorization rules with rich Indonesian context
-const CATEGORIZATION_RULES = [
-  // Income Rules
-  { patterns: [/\b(gaji\w*|payroll\w*|salary\w*|upah\w*|honor\w*|honorarium|income\s+bulanan|penghasilan|hrd|payslip)\b/i], category: "salary", type: "income" },
-  { patterns: [/\b(cashback|shopback|promo\s+cashback|reward|poin\s+reward|diskon|potongan|tarik\s+poin)\b/i], category: "cashback", type: "income" },
-  { patterns: [/\b(refund|reversal|pengembalian\s+dana|pengembalian|koreksi|retur|batal\s+transaksi)\b/i], category: "refund", type: "income" },
-  { patterns: [/\b(penjualan|sales|tokopedia\s+withdrawal|shopee\s+withdrawal|marketplace\s+payout|settlement|proyek|project|hasil\s+jualan|invoice\s+paid)\b/i], category: "sales", type: "income" },
-  { patterns: [/\b(bonus|thr\b|tunjangan|insentif|komisi|dividen|bagi\s+hasil|bunga\s+bank|bunga\s+tabungan|interest|yield)\b/i], category: "bonus", type: "income" },
-  { patterns: [/\b(transfer\s+dari|transfer\s+antar|bi\s*fast\s+dari|trf\s+dari|masuk\s+dari|terima\s+dana|incoming\s+transfer|dari\s+bank|dari\s+dompet\s+anak\s+bangsa|dari\s+espay|dari\s+airpay|dari\s+sinar\s+digital)\b/i, /^dari\s+/i], category: "transfer_in", type: "income" },
-
-  // Expense Rules
-  { patterns: [/\b(biaya\s+admin(?:istrasi)?|admin(?:istrasi)?\s+bank|admin\s+fee|biaya\s+kartu|biaya\s+rekening|biaya\s+bulanan|transfer\s+fee|biaya\s+bi[-\s]*fast|biaya\s+layanan|materai|meterai|bea\s+meterai|pajak\s+bunga|biaya\s+transfer)\b/i], category: "fees", type: "expense" },
-  { patterns: [/\b(penarikan\s+tunai|tarik\s+tunai|cash\s+withdrawal|atm\s+withdrawal|penarikan\s+atm)\b/i], category: "cash", type: "expense" },
-  { patterns: [/\b(apple\.com\/bill|apple\s+bill|google\s*play|google\s+storage|icloud|canva|chatgpt|openai|anthropic|claude|claude\.ai|claude\s+pro|github|adobe|microsoft\s*365|office\s*365|dropbox|notion|midjourney|cursor|vercel|supabase|netflix|spotify|youtube\s+premium|disney|hotstar|vidio|wetv|iqiyi|viu|prime\s+video|amazon\s+prime|hbo|langganan|subscription|membership)\b/i], category: "subscriptions", type: "expense" },
-  { patterns: [/\b(xxi|cinema\s*xxi|21\s*cineplex|cgv|cinepolis|flix|bioskop|mtix|m-tix|steam|playstation|psn|xbox|nintendo|garena|coda\s*shop|codashop|unipin|qpon|coda|codapayments|coda\s+payments|itemku|mobile\s+legends|valorant|genshin|roblox|timezone|amazone|kidzania|karaoke|inul\s+vizta|masterpiece|happy\s+puppy|billiard|bowling|game|hiburan|ansena)\b/i], category: "entertainment", type: "expense" },
-  { patterns: [/\b(pln|listrik|token\s+listrik|pdam|pam\s+jaya|tirta|gas\s+bumi|pgn|telkomsel|tsel|by\.u|by\s+u|indosat|im3|ioh|indosat\s+gsm|xl\b|xl\s+axiata|axis\b|smartfren|tri\b|three\b|pulsa|paket\s*data|pasca\s*bayar|pascabayar|halo|prio|indihome|telkom\b|biznet|first\s+media|myrepublic|cbn|oxygen|iconnet|bpjs|bpjs\s+kesehatan|bpjs\s+ketenagakerjaan|pajak|pbb|samsat|pkb|java\s+cell|cellular|konter\b|voucher\b)\b/i], category: "bills", type: "expense" },
-  { patterns: [/\b(laundry|loundry|loondry|loondryman|laundryman|sandhang|sandhang\s+wash|cuci\s+baju|cuci\s+kiloan|dry\s+clean|jasa\s+cuci)\b/i], category: "laundry", type: "expense" },
-  { patterns: [/\b(kos\b|kost\b|kosan\b|kontrakan|sewa\s+rumah|sewa\s+kos|sewa\s+apartemen|apartemen|ipl\b|iuran\s+warga|maintenance\s*fee|tagihan\s+kos|pengelola\s+gedung)\b/i], category: "housing", type: "expense" },
-  { patterns: [/\b(gojek(?!.*gofood)|goride|gocar|grab(?!.*grabfood)|grabbike|grabcar|maxim|indrive|bluebird|blue\s+bird|mybluebird|taxi|mrt|lrt|krl|commuter|kai\b|kereta|transjakarta|busway|damri|jaklingko|spbu|pertamina|shell|bp[-\s]*akr|vivo\b|bensin|pertalite|pertamax|solar|dexlite|tol\b|e-?toll|etoll|jasa\s+marga|parkir|parking|sky\s+parking|secure\s+parking|bengkel|servis\s+motor|service\s+motor|servis\s+mobil|tambal\s+ban|cuci\s+motor|cuci\s+mobil|autoglaze|shop\s*&\s*drive|ahass|yamaha|honda\s+motor|jg\s+motor)\b/i], category: "transport", type: "expense" },
-  { patterns: [/\b(apotek|kimia\s+farma|k-?24|century|watsons\s+pharmacy|apotek\s+roxy|halodoc|alodokter|klikdokter|rumah\s+sakit|rs\b|rsud|rsia|klinik|prodia|pramita|lab\b|puskesmas|dokter|dokter\s+gigi|dental|optik|optik\s+melawai|optik\s+seis|optik\s+tunggal|obat|vitamin|farma|asuransi|axa|axa\s+mandiri|prudential|allianz|manulife|cibaraja)\b/i], category: "health", type: "expense" },
-  { patterns: [/\b(sekolah|universitas|kampus|kuliah|spp\b|biaya\s+pendidikan|uang\s+kuliah|ukt\b|bimbel|kursus|les\b|ruangguru|zenius|pahamify|dicoding|udemy|coursera|gramedia|buku|toko\s+buku|fotocopy|atk\b|foto\s*kopi|sosopan)\b/i], category: "education", type: "expense" },
-  { patterns: [/\b(traveloka|tiket\.com|pegipegi|agoda|booking\.com|airbnb|hotel|hostel|homestay|guesthouse|villa|resort|tiket\s+pesawat|garuda|lion\s+air|citilink|airasia|batik\s+air|super\s+air\s+jet|tour|travel|paspor)\b/i], category: "travel", type: "expense" },
-  { patterns: [/\b(gopay|ovo\b|dana\b|linkaja|shopeepay|spay|isaku|i-saku|topup|top\s+up|isi\s+saldo|doku\b|ipaymu|e-?money|emoney|flazz|brizzi|tapcash)\b/i], category: "ewallet", type: "expense" },
-  { patterns: [/\b(alfamart|indomaret|idm\b|alfamidi|superindo|hypermart|transmart|hero\b|grand\s+lucky|lotte|farmers?\s+market|ranch\s+market|tiptop|yogya|griya|foodhall|sayurbox|astro\b|segari|familymart|lawson|circle\s*k|midi\b|fmi\b|kopi|coffee|coffe\b|jagocoffee|pepper\s+lunch|kopi\s+kenangan|fore\b|janji\s+jiwa|starbucks|point\s+coffee|tomoro|chatime|mixue|koi\s+the|teguk|haus\b|kopi\s+nako|excelso|jco|j\.co|dunkin|kopte|kulo|starling|jus\b|boba|es\s+teh|teh\s+solo|minuman|warung|warteg|wr\b|wr\.|waroeng|angkringan|sempol|cilor|ketoprak|nasi\s+goreng|rudi\s+jaya|yummy\s+fresh|algo\b|warsun|sedulur|calf|cotr|siboy|food|kuliner|dum\s+pu\s+na|madura\s+mart|buzrisabi|king\s+aloy|jatuh\s+ha|iseller|roti\s+bakar|rb\s+\d+|moh\s+sura|rumah\s+makan|rm\b|rm\.|nasi\s+padang|ampera|sambal|ayam\s+geprek|ayam\s+bakar|ayam\s+penyet|ayam\s+goreng|ayam\b|soto|bakso|baso|mie\s+ayam|mie\b|martabak|roti|bakery|cake|dimsum|seafood|kafe|cafe|restoran|restaurant|resto|warkop|kedai|pecel|gado[- ]gado|bubur|sate|pempek|siomay|somay|batagor|catering|dapur|kitchen|kantin|frozen\s+food|kelontong|sembako|beras|sayur|daging|ikan|telur|snack|kue\b|cireng|cimol|gorengan|mie\s+gacoan|solaria|hokben|kfc|mcd\b|mcdonald|burger\s+king|richeese|yoshinoya|bakmi\s+gm|pizza\s+hut|dominos|marugame|madang|makan|mkn|maksi|bukaan|takjil|sarapan|gofood|grabfood|shopeefood|elud|alwi\s*mewing|chikuro|catering|matchuro|matcha|kebab|bento|sushi|ramen|steak|grill|bebek|lele|donat|esb\s+restaurant|starlink\s+coffe|moonyo)\b/i], category: "food", type: "expense" },
-  { patterns: [/\b(shopee|tokopedia|tokped|lazada|blibli|tiktok\s*shop|tiktokshop|bukalapak|zalora|matahari|uniqlo|h&m|zara|pull&bear|bershka|stradivarius|erigo|ramayana|metro\b|sogo|miniso|usupso|kkv|scoop|mr\.?\s*diy|ace\s+hardware|informa|ikea|dekoruma|mitra\s*10|erafone|ibox|erajaya|digimap|urban\s+republic|electronic\s+city|hartono|agres|enterkomputer|bhinneka|sentra\s+ponsel|best\s+denki|courts|iphone|\d+\s*pro\b|\d+\s*pro\s*max\b|ipad|macbook|airpods|apple\s+watch|imac|samsung|galaxy|xiaomi|redmi|poco|oppo|vivo|realme|infinix|tecno|asus|rog|lenovo|acer|laptop|notebook|smartphone|handphone|tablet|smartwatch|tws|headphone|earphone|headset|speaker|monitor|keyboard|mouse|vga|rtx|gtx|gpu|ssd|nvme|harddisk|powerbank|charger|casing\s+hp|tempered\s+glass|kabel\s+data|gadget|elektronik|electronic|urban\s+republic|aisyah\s+hijab|vapestore|gass\s+vapestore|hijab|fashion|jangan\s+lupa\s+senyum|watsons|guardian|sociolla|sephora|make\s+over|wardah|toko|store|shop\b|butik|distro|clothing|vape|vapexpress|hipsterweeds|botani\s+square|mall|plaza|barber|salon|pangkas|midtrans|good\s+fellas)\b/i], category: "shopping", type: "expense" },
-
-  { patterns: [/\b(transfer\s+ke|transfer\s+antar|transfer\s+qr|bi\s*fast\s+ke|trf\s+ke|trf\s+qr|kirim\s+dana|kirim\s+uang|pemindahbukuan\s+ke|fliptech|flip\b|outgoing\s+transfer)\b/i], category: "transfer", type: "expense" },
-
-];
-
-function autoCategorize(remarks, amount) {
-  const type = amount >= 0 ? "income" : "expense";
-  for (const rule of CATEGORIZATION_RULES) {
-    if (rule.patterns.some(p => p.test(remarks))) {
-      return { category: rule.category, confidence: 0.85 };
-    }
-  }
-  return { category: type === "income" ? "other_inc" : "other_exp", confidence: 0.3 };
-}
-
 // ============================================================
 // UTILITIES
 // ============================================================
