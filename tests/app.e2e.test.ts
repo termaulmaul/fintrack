@@ -189,10 +189,15 @@ describe.skipIf(!ON)("FinTrack E2E (read-only)", () => {
       const { start, end } = monthRange();
       const inMonth = (await rest("transactions", "type,amount,date")).filter((r) => r.date >= start && r.date < end);
       const total = (t: string) => inMonth.filter((r) => r.type === t).reduce((a, r) => a + Number(r.amount), 0);
-      const body = await page.innerText("body");
-      const shown = body.match(/Net Cashflow\s*(-?Rp\s*-?[\d.]+)/i)![1];
-      const net = (shown.includes("-") ? -1 : 1) * idr(shown.match(/[\d.]+/)![0]);
-      expect(net).toBe(total("income") - total("expense"));
+      // the card can still show the previous value right after the data requests finish; poll until it settles
+      const expected = total("income") - total("expense");
+      let net = NaN;
+      for (let i = 0; i < 60 && net !== expected; i++) {
+        await sleep(250);
+        const shown = (await page.innerText("body")).match(/Net Cashflow\s*(-?Rp\s*-?[\d.]+)/i)?.[1];
+        if (shown) net = (shown.includes("-") ? -1 : 1) * idr(shown.match(/[\d.]+/)![0]);
+      }
+      expect(net).toBe(expected);
     },
     TIMEOUT,
   );
