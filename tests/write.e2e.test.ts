@@ -479,6 +479,23 @@ describe.skipIf(!ON)("FinTrack write-path E2E (local Supabase only)", () => {
   );
 
   test(
+    "category edit changes color and saves it to the database",
+    async () => {
+      await resetAdmin();
+      const page = await login(await newPage());
+      await openTab(page, "Categories");
+      await page.locator('button[title="Edit category"]').first().click();
+      const name = await page.locator("input:not([type]):visible").first().inputValue();
+      await page.locator('input[type="color"]:visible').fill("#22c55e");
+      await page.getByRole("button", { name: "Save", exact: true }).click();
+      await sleep(1200);
+      const saved = (await cats()).find((c: any) => c.name === name);
+      expect(saved?.color).toBe("#22c55e");
+    },
+    TIMEOUT,
+  );
+
+  test(
     "each portfolio strategy: allocation amounts, monthly yields and passive income follow the profile formulas",
     async () => {
       await resetAdmin();

@@ -1883,7 +1883,7 @@ function DashboardPage({
         )}
       </div>
       {/* Stat Cards */}
-      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(180px, 1fr))", gap: 14 }}>
+      <div style={{ display: "grid", gridTemplateColumns: vw >= 1024 ? "repeat(4, minmax(0, 1fr))" : vw >= 640 ? "repeat(2, minmax(0, 1fr))" : "1fr", gap: 14 }}>
         <StatCard
           label="Total Income"
           value={formatIDR(analytics.totalIncome)}
@@ -3035,7 +3035,7 @@ function TransactionsPage({ transactions, categories, onAdd, onEdit, onDelete, o
 
         {/* Filters — collapsible on mobile */}
         {(showFilters || !isMobile) && (
-          <div style={{ display: "flex", gap: 10, flexWrap: "wrap", alignItems: "flex-end", animation: isMobile ? "fadeUp 0.15s ease" : "none" }}>
+          <div style={{ display: isMobile ? "flex" : "grid", gridTemplateColumns: isMobile ? undefined : vw >= 1024 ? "repeat(auto-fit, minmax(150px, 1fr))" : "repeat(3, minmax(0, 1fr))", gap: 10, flexWrap: "wrap", alignItems: "flex-end", animation: isMobile ? "fadeUp 0.15s ease" : "none" }}>
             <select value={filterType} onChange={e => { setFilterType(e.target.value); setPage(0); }} style={{ background: "#1e293b", border: "1px solid rgba(255,255,255,0.1)", borderRadius: 10, padding: "10px 14px", color: "#f1f5f9", fontSize: 13, fontFamily: "inherit", minWidth: isMobile ? "calc(50% - 6px)" : 140, flex: isMobile ? "1 1 calc(50% - 6px)" : "0 0 auto" }}>
               <option value="all">All Types</option>
               <option value="income">Income</option>
@@ -3049,8 +3049,8 @@ function TransactionsPage({ transactions, categories, onAdd, onEdit, onDelete, o
               <option value="all">All Payment Methods</option>
               {paymentMethodOptions.map(pm => <option key={pm} value={pm}>{paymentLabel(pm)}</option>)}
             </select>
-            <Input type="date" value={filterDateFrom} onChange={e => { setFilterDateFrom(e.target.value); setPage(0); }} style={{ width: isMobile ? "calc(50% - 6px)" : 140 }} />
-            <Input type="date" value={filterDateTo} onChange={e => { setFilterDateTo(e.target.value); setPage(0); }} style={{ width: isMobile ? "calc(50% - 6px)" : 140 }} />
+            <Input type="date" value={filterDateFrom} onChange={e => { setFilterDateFrom(e.target.value); setPage(0); }} style={{ width: isMobile ? "calc(50% - 6px)" : "100%" }} />
+            <Input type="date" value={filterDateTo} onChange={e => { setFilterDateTo(e.target.value); setPage(0); }} style={{ width: isMobile ? "calc(50% - 6px)" : "100%" }} />
             {activeFilterCount > 0 && (
               <button
                 onClick={() => { setFilterType("all"); setFilterCat("all"); setFilterPaymentMethod("all"); setFilterDateFrom(""); setFilterDateTo(""); setPage(0); }}
