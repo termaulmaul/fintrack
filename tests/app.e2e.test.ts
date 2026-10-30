@@ -127,7 +127,7 @@ describe.skipIf(!ON)("FinTrack E2E (read-only)", () => {
         expected.set(name, (expected.get(name) ?? 0) + Number(r.amount));
       }
 
-      await page.waitForSelector('[title^="Klik untuk filter transaksi kategori"]', { timeout: TIMEOUT });
+      if (expected.size > 0) await page.waitForSelector('[title^="Klik untuk filter transaksi kategori"]', { timeout: TIMEOUT });
       const shown = await page.locator('[title^="Klik untuk filter transaksi kategori"]').evaluateAll((els) =>
         els.map((el) => ({
           name: el.getAttribute("title")!.replace("Klik untuk filter transaksi kategori ", ""),
