@@ -82,7 +82,7 @@ function toTransactionRow(tx: Transaction) {
     description: tx.description,
     merchant: tx.merchant ?? null,
     raw_remarks: tx.rawRemarks ?? null,
-    source: tx.source,
+    source: tx.source ?? 'manual', // form-created rows carry no source; the column is NOT NULL
     import_session_id: tx.importSessionId ?? null,
     running_balance: tx.runningBalance ?? null,
     account_number: tx.accountNumber ?? null,

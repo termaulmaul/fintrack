@@ -4,7 +4,7 @@ import {
   XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer
 } from "recharts";
 import { financeRepository } from "./src/repositories/financeRepository";
-import { enrichTransaction, inferPaymentMethod, PAYMENT_METHODS, inferCategory, sanitizeStatementNoise } from "./src/lib/transaction-enrichment";
+import { enrichTransaction, inferPaymentMethod, PAYMENT_METHODS, inferCategory, parseTransactionDescription, sanitizeStatementNoise } from "./src/lib/transaction-enrichment";
 import { parseStatementText, parsePdfBuffer, detectBankFromText, getBankDisplayName, extractPdfPages } from "./src/lib/statement-parser";
 
 // ============================================================
@@ -230,6 +230,7 @@ function CategorySection({ cats, title, onEdit }) {
                 cursor: "pointer",
                 fontSize: 15,
                 padding: 0,
+                minWidth: 32, minHeight: 32,
               }}
               title="Edit category"
             >
@@ -3881,7 +3882,7 @@ export default function App({ onLogout }) {
             : "12px clamp(16px, 2.4vw, 32px)",
           display: "flex", alignItems: "center", justifyContent: "space-between",
           minHeight: isMobile ? 48 : 64, gap: 16,
-          flexDirection: "row",
+          flexDirection: "row", flexWrap: "wrap",
         }}>
           <div style={{ display: "flex", alignItems: "center", gap: 10, width: isMobile ? "100%" : "auto", justifyContent: isMobile ? "space-between" : "flex-start" }}>
             <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
@@ -3970,9 +3971,9 @@ export default function App({ onLogout }) {
 
           {/* Desktop stats + logout */}
           {!isMobile && (
-            <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+            <div style={{ display: "flex", alignItems: "center", gap: 10, marginLeft: "auto" }}>
               <div style={{
-                display: "flex", alignItems: "center", gap: 7,
+                display: "flex", alignItems: "center", gap: 7, whiteSpace: "nowrap",
                 padding: "7px 11px", borderRadius: 9,
                 border: "1px solid rgba(34,197,94,.25)",
                 background: "rgba(34,197,94,.08)",
