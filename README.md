@@ -35,7 +35,7 @@ fintrack/
 ├── finance-dashboard.jsx      # Main SPA (Dashboard, Transactions, Import, Categories)
 ├── src/
 │   ├── App.tsx                 # App entry — renders FinanceDashboard
-│   ├── Login.jsx               # Login page (admin/admin dev mode)
+│   ├── Login.jsx               # Login page (verifikasi via RPC app_login)
 │   ├── main.tsx                # React root
 │   ├── index.css               # Global styles, CSS variables, accessibility
 │   ├── lib/
@@ -173,8 +173,7 @@ npm run dev
 ```
 
 ### Login
-- **Username:** `admin`
-- **Password:** `admin`
+Kredensial disimpan di tabel `public.app_users` (bcrypt, pgcrypto), bukan di kode. Cek lewat RPC `app_login`.
 
 ## 📄 PDF Import
 

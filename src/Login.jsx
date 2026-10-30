@@ -1,10 +1,5 @@
 import { useState } from 'react'
-
-const USERS = {
-  admin: 'Somayenak04.!@#$',
-  ayuizza: 'ayuizza2026',
-  hipsterweeds: 'Somayenak04.!@#$',
-}
+import { supabase } from './lib/supabaseClient'
 
 export default function Login({ onSuccess }) {
   const [user, setUser] = useState('')
@@ -14,7 +9,7 @@ export default function Login({ onSuccess }) {
   const [err, setErr] = useState('')
   const [loading, setLoading] = useState(false)
 
-  const submit = (e) => {
+  const submit = async (e) => {
     e.preventDefault()
     if (!user.trim() || !pass) {
       setErr('Username dan password wajib diisi.')
@@ -22,19 +17,20 @@ export default function Login({ onSuccess }) {
     }
     setErr('')
     setLoading(true)
-    setTimeout(() => {
-      const key = user.trim().toLowerCase()
-      if (USERS[key] && pass === USERS[key]) {
-        try {
-          localStorage.setItem('fintrack_admin_auth', '1')
-          localStorage.setItem('fintrack_user', key)
-        } catch { /* ignore storage errors */ }
-        onSuccess()
-      } else {
-        setErr('Kredensial salah. Coba lagi.')
-        setLoading(false)
-      }
-    }, 240)
+    const { data: username, error } = await supabase.rpc('app_login', {
+      p_username: user.trim(),
+      p_password: pass,
+    })
+    if (username) {
+      try {
+        localStorage.setItem('fintrack_admin_auth', '1')
+        localStorage.setItem('fintrack_user', username)
+      } catch { /* ignore storage errors */ }
+      onSuccess()
+      return
+    }
+    setErr(error ? 'Tidak bisa terhubung ke server. Coba lagi.' : 'Kredensial salah. Coba lagi.')
+    setLoading(false)
   }
 
   const highlights = [
