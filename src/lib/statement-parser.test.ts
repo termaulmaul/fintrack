@@ -5,6 +5,7 @@ import {
   parseStatementText,
   detectBankFromText,
   getBankDisplayName,
+  parseMandiriStatement,
 } from "./statement-parser";
 
 describe("Statement Parser - Multi-Bank Support", () => {
@@ -168,5 +169,21 @@ describe("Statement Parser - Multi-Bank Support", () => {
     expect(result.transactions.length).toBe(83);
     expect(result.balanceChainOk).toBe(true);
     expect(result.balanceChainBreaks).toBe(0);
+  });
+});
+
+describe("Mandiri row extraction", () => {
+  test("keeps debit sign, per-row balances and the summary block", () => {
+    const text =
+      "e-Statement Menara Mandiri Tabungan NOW IDR 1 of 10 1.000.000,00 + 500.000,00 - 200.000,00 1.300.000,00 " +
+      "800.000,00 1 -200.000,00 10:00:00 WIB 01 Jan 2026 Pembayaran QR ke Warung Kopi 12345678901 " +
+      "1.300.000,00 2 +500.000,00 11:00:00 WIB 02 Jan 2026 Transfer dari ANDI 12345678902";
+    const r = parseMandiriStatement(text);
+    expect(r.transactions.map((t) => [t.type, t.amount])).toEqual([
+      ["expense", 200000],
+      ["income", 500000],
+    ]);
+    expect(r.balanceChainOk).toBe(true);
+    expect(r.summaryMatch).toBe(true);
   });
 });

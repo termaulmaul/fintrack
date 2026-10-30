@@ -87,9 +87,10 @@ const MONTHS: Record<string, string> = {
 };
 
 const RE_DATE = new RegExp(`\\b(\\d{1,2})\\s+(${Object.keys(MONTHS).join("|")})\\s+(\\d{4})\\b`, "gi");
-const RE_TIME = /(\d{2}:\d{2}:\d{2})(?:\s*)?(WIB|WITA|WIT)/gi;
 const RE_SIGNED = /[+-]\s*\d{1,3}(?:\.\d{3})*,\d{2}/g;
 const RE_AMOUNT = /\d{1,3}(?:\.\d{3})*,\d{2}/;
+// one Mandiri row: balance, optional seq, signed amount, time, date, remarks (ends before account no. or next row)
+const RE_MANDIRI_ROW = /(\d{1,3}(?:\.\d{3})*,\d{2})\s+(?:(\d{1,3})\s+)?([+-])\s*(\d{1,3}(?:\.\d{3})*,\d{2})\s+(\d{2}:\d{2}:\d{2})\s*(WIB|WITA|WIT)\s+(\d{1,2})\s+([A-Za-z]{3,})\s+(\d{4})\s+(.*?)(?=\s+\d{8,}\b|\s+PT\s+Bank\s+Mandiri|\s+\d{1,3}(?:\.\d{3})*,\d{2}\s+(?:\d{1,3}\s+)?[+-]\s*\d|$)/g;
 
 function uid(): string {
   return `tx-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
@@ -863,47 +864,17 @@ export function parseSeaBankPages(pages: PageData[]): StatementParseResult {
 // ============================================================================
 // 4. MANDIRI STATEMENT PARSER
 // ============================================================================
-function sanitizeMandiriNoise(text: string): string {
-  if (!text) return "";
-  let clean = text;
-
-  clean = clean.replace(/PT\s+Bank\s+Mandiri\s*\(Persero\)\s*Tbk\.?\s*berizin\s+dan\s+diawasi\s+oleh\s+Otoritas\s+Jasa\s+Keuangan\s*\(OJK\)\s*dan\s+Bank\s+Indonesia\s*\(BI\),?\s*serta\s+merupakan\s+peserta\s+penjamin\s+Lembaga\s+Penjamin\s+Simpanan\s*\(LPS\)/gi, " ");
-  clean = clean.replace(/Mandiri\s+Call\s+14000\s+Menara\s+Mandiri\s+1\s+Jalan\s+Jenderal\s+Sudirman\s+Kav\.?\s*54-55,?\s*Jakarta\s+12190,?\s*Indonesia/gi, " ");
-  clean = clean.replace(/Menara\s+Mandiri\s+1\s+Jalan\s+Jenderal\s+Sudirman\s+Kav\.?\s*54-55,?\s*Jakarta\s+12190,?\s*Indonesia/gi, " ");
-  clean = clean.replace(/Mandiri\s+Call\s+14000/gi, " ");
-  clean = clean.replace(/ini\s+adalah\s+batas\s+akhir\s+transaksi\s+anda[^.]*?\.\s*(?:\d+\.\s*Disclaimer)?.*?14\s+calendar\s+days\.\s*\d+\.?/gis, " ");
-  clean = clean.replace(/\/\*\s*===\s*FILE:[^=]+===\s*\*\//gi, " ");
-  clean = clean.replace(/\d{10,}\s*:?\s*:?\s*IDR\s+[\d.,]+\s*\+\s*[\d.,]+\s*-\s*[\d.,]+\s*[\d.,]+\s*Tabungan\s+NOW\s+IDR\s+\d+\s+\d+\s+dari/gi, " ");
-  clean = clean.replace(/e-?Statement\s+Nama\/?\s*Name\s+Cabang\/?\s*Branch\s*:?\s*:?\s*Dicetak\s+pada\/?\s*Issued\s+on\s+Periode\/?\s*Period\s*:?\s*:?\s*[^0-9\n\r]+(?:KCP\s+[A-Za-z\s]+)?\s*\d{1,2}\s+[A-Za-z]{3,}\s+\d{4}\s*-\s*\d{1,2}\s+[A-Za-z]{3,}\s+\d{4}\s*\d{1,2}\s+[A-Za-z]{3,}\s+\d{4}/gi, " ");
-  clean = clean.replace(/Nama\/?\s*Name\s+Cabang\/?\s*Branch\s*:?\s*:?\s*Dicetak\s+pada\/?\s*Issued\s+on\s+Periode\/?\s*Period\s*:?\s*:?[^|;\n]+(?=No\s+No|Date\s+Tanggal|Transfer|Pembayaran|Transaksi|Penarikan|Penyetoran|Biaya|$)/gi, " ");
-  clean = clean.replace(/\b\d+\s+of\s+\d+\s+\d+\s+\d+\s+dari\b/gi, " ");
-  clean = clean.replace(/\b\d+\s+of\s+\d+\b/gi, " ");
-  clean = clean.replace(/\b\d+\s+dari\s+\d+\b/gi, " ");
-  clean = clean.replace(/\bNo\s+No\s+Date\s+Tanggal\s+Saldo\s*\(IDR\)\s+Balance\s*\(IDR\)\s+Nominal\s*\(IDR\)\s+Amount\s*\(IDR\)\s+Keterangan\s+Remarks\b/gi, " ");
-  clean = clean.replace(/\bNo\s+Date\s+Tanggal\s+Saldo\s*\(IDR\)\s+Balance\s*\(IDR\)\s+Nominal\s*\(IDR\)\s+Amount\s*\(IDR\)\s+Keterangan\s+Remarks\b/gi, " ");
-  clean = clean.replace(/\bDate\s+Tanggal\s+Saldo\s*\(IDR\)\s+Balance\s*\(IDR\)\s+Nominal\s*\(IDR\)\s+Amount\s*\(IDR\)\s+Keterangan\s+Remarks\b/gi, " ");
-  clean = clean.replace(/\bKeterangan\s+Remarks\b/gi, " ");
-  clean = clean.replace(/\bSaldo\s*\(IDR\)\s+Balance\s*\(IDR\)\s+Nominal\s*\(IDR\)\s+Amount\s*\(IDR\)\b/gi, " ");
-  clean = clean.replace(/^.*?(?:Keterangan\s+Remarks|Remarks)\s*/i, "");
-  clean = clean.replace(/PT\s+Bank\s+Mandiri\s*\(Persero\)\s*Tbk\.?[^.]{0,250}?(?:Remarks|dari\s+\d+|KCP\s+[\w\s]+)/gi, " ");
-
-  const txStartMatch = clean.match(/\b(Transfer\s+(?:ke|dari|antar|QR)|Pembayaran\s+(?:QR\s+ke|GoPay|Shopee|OVO|DANA|PLN|Telkom|Token)|Transaksi\s+di\s+EDC|Penarikan\s+tunai|Penyetoran\s+tunai|Biaya\s+transaksi|Biaya\s+administrasi|Bunga\s+tabungan|Setoran\s+tunai|Gaji|Payroll)\b/i);
-  if (txStartMatch && txStartMatch.index && txStartMatch.index > 0) {
-    clean = clean.slice(txStartMatch.index);
-  }
-
-  return clean.replace(/\s+/g, " ").trim();
-}
-
 function extractMandiriSummary(text: string) {
   const grab = (re: RegExp): number | null => {
     const m = text.match(re);
     return m ? parseIDRAmount(m[1]) : null;
   };
-  const initialBalance = grab(/Saldo Awal\/?Initial Balance\s*:?\s*([+-]?[\d.]+,\d{2})/i);
-  const totalIncoming = grab(/Dana Masuk\/?Incoming Transactions?\s*:?\s*\+\s*([\d.]+,\d{2})/i);
-  const totalOutgoing = grab(/Dana Keluar\/?Outgoing Transactions?\s*:?\s*(-)\s*([\d.]+,\d{2})/i);
-  const closingBalance = grab(/Saldo Akhir\/?Closing Balance\s*:?\s*([+-]?[\d.]+,\d{2})/i);
+  // layout puts all four values in one block after the labels: "IDR 1 of 10 <awal> + <masuk> - <keluar> <akhir>"
+  const block = text.match(/IDR\s+\d+\s+of\s+\d+\s+([\d.]+,\d{2})\s*\+\s*([\d.]+,\d{2})\s*-\s*([\d.]+,\d{2})\s+([\d.]+,\d{2})/i);
+  const initialBalance = block ? parseIDRAmount(block[1]) : grab(/Saldo Awal\/?Initial Balance\s*:?\s*([+-]?[\d.]+,\d{2})/i);
+  const totalIncoming = block ? parseIDRAmount(block[2]) : grab(/Dana Masuk\/?Incoming Transactions?\s*:?\s*\+\s*([\d.]+,\d{2})/i);
+  const totalOutgoing = block ? parseIDRAmount(block[3]) : grab(/Dana Keluar\/?Outgoing Transactions?\s*:?\s*(-)\s*([\d.]+,\d{2})/i);
+  const closingBalance = block ? parseIDRAmount(block[4]) : grab(/Saldo Akhir\/?Closing Balance\s*:?\s*([+-]?[\d.]+,\d{2})/i);
   const accountNumber = text.match(/Nomor Rekening\/?Account Number\s*:?\s*(\d{6,})/i)?.[1] ?? null;
   const period = text.match(/Periode\/?Period\s*:?\s*(\d{1,2}\s+\w+\s+\d{4})\s*-\s*(\d{1,2}\s+\w+\s+\d{4})/i);
   let periodStart: string | null = null;
@@ -941,74 +912,28 @@ function cleanMandiriRemarks(text: string): string {
 }
 
 export function parseMandiriStatement(rawText: string): StatementParseResult {
-  const sanitized = sanitizeMandiriNoise(rawText);
-  const flat = flattenStatementText(sanitized);
-  const summary = extractMandiriSummary(flat);
-
-  const segments: Array<{ core: string; tail: string }> = [];
-  const re = new RegExp(RE_TIME.source, "gi");
-  let last = 0;
-  let m: RegExpExecArray | null;
-  while ((m = re.exec(flat)) !== null) {
-    const core = flat.slice(last, m.index);
-    const after = m.index + m[0].length;
-    RE_DATE.lastIndex = after;
-    const nextDate = RE_DATE.exec(flat);
-    const tailEnd = nextDate ? nextDate.index : Math.min(after + 160, flat.length);
-    segments.push({ core, tail: flat.slice(after, tailEnd) });
-    last = tailEnd;
-    re.lastIndex = tailEnd;
-  }
+  const summary = extractMandiriSummary(flattenStatementText(rawText));
+  const flat = flattenStatementText(rawText);
 
   const rows: StatementRow[] = [];
-  let currentDate: string | null = null;
-
-  for (const seg of segments.filter((s) => s.core.trim().length > 0)) {
-    const timeMatch = seg.core.match(new RegExp(RE_TIME.source, "i"));
-    const time = timeMatch ? `${timeMatch[1]} ${timeMatch[2].toUpperCase()}` : null;
-
-    let signed: { raw: string; index: number } | null = null;
-    const reSigned = new RegExp(RE_SIGNED.source, "g");
-    let sm: RegExpExecArray | null;
-    while ((sm = reSigned.exec(seg.core)) !== null) {
-      signed = { raw: sm[0], index: sm.index };
-    }
-    if (!signed) continue;
-
-    const amount = parseIDRAmount(signed.raw);
-    if (Number.isNaN(amount)) continue;
-
-    const before = seg.core.slice(Math.max(0, signed.index - 40), signed.index);
-    const balMatch = before.match(/(\d{1,3}(?:\.\d{3})*,\d{2})\s*$/);
-    const balance = balMatch ? parseIDRAmount(balMatch[1]) : null;
-
-    const rest = seg.core.slice(0, Math.max(0, signed.index - (balMatch ? balMatch[1].length : 0))) + " " + seg.tail;
-
-    RE_DATE.lastIndex = 0;
-    const dm = RE_DATE.exec(rest);
-    if (dm && dm.length >= 4) {
-      currentDate = toDateISO(dm[1], dm[2], dm[3]) ?? currentDate;
-    }
-    if (!currentDate) continue;
-
-    const seqMatch = rest.match(/(?:^|\s)(\d{1,3})\s+(?=[A-Za-z])/);
-    const seq = seqMatch ? parseInt(seqMatch[1], 10) : null;
-
-    const remarks = cleanMandiriRemarks(rest.replace(dm ? dm[0] : "", " ").replace(seqMatch ? seqMatch[0] : "", " "));
-    if (!remarks || remarks.length < 2) continue;
-
-    const type: TxType = amount >= 0 ? "income" : "expense";
+  for (const m of flat.matchAll(RE_MANDIRI_ROW)) {
+    const [, bal, seq, sign, amt, time, zone, day, mon, year, remarksRaw] = m;
+    const date = toDateISO(day, mon, year);
+    const remarks = cleanMandiriRemarks(remarksRaw) || "Transaksi"; // some fee rows carry no remarks text
+    if (!date) continue;
+    const amount = (sign === "-" ? -1 : 1) * parseIDRAmount(amt);
+    const balance = parseIDRAmount(bal);
     rows.push({
-      date: currentDate,
-      seq,
+      date,
+      seq: seq ? parseInt(seq, 10) : null,
       remarks,
       detail: remarks,
       rawRemarks: remarks,
       amount,
       balance,
-      runningBalance: balance ?? undefined,
-      time,
-      type,
+      runningBalance: balance,
+      time: `${time} ${zone.toUpperCase()}`,
+      type: amount >= 0 ? "income" : "expense",
     });
   }
 
@@ -1056,7 +981,7 @@ export function parseMandiriStatement(rawText: string): StatementParseResult {
     closingBalance: summary.closingBalance,
     totalIncoming: summary.totalIncoming,
     totalOutgoing: summary.totalOutgoing,
-    balanceChainOk: rows.length > 1 && breaks === 0,
+    balanceChainOk: rows.length > 1 && rows.every((r) => r.balance != null) && breaks === 0,
     balanceChainBreaks: breaks,
     summaryMatch,
   };
