@@ -206,6 +206,7 @@ function ChartTooltip({ active, payload, label }) {
 }
 
 function CategorySection({ cats, title, onEdit }) {
+  const touch = useViewport() < 640 ? 44 : 32;
   return (
     <div>
       <h3 style={{ fontSize: 14, color: "#64748b", margin: "0 0 12px", textTransform: "uppercase", letterSpacing: "0.08em" }}>{title}</h3>
@@ -230,7 +231,7 @@ function CategorySection({ cats, title, onEdit }) {
                 cursor: "pointer",
                 fontSize: 15,
                 padding: 0,
-                minWidth: 32, minHeight: 32,
+                minWidth: touch, minHeight: touch,
               }}
               title="Edit category"
             >
@@ -1289,6 +1290,7 @@ function CatBadge({ cat, size = "sm" }) {
 
 // Modal — accessible with Escape key, focus trap, ARIA
 function Modal({ open, onClose, title, children, width = 560 }) {
+  const vw = useViewport();
   const dialogRef = useRef(null);
   const titleId = useRef(`modal-title-${Math.random().toString(36).slice(2, 7)}`);
   const onCloseRef = useRef(onClose);
@@ -1361,7 +1363,7 @@ function Modal({ open, onClose, title, children, width = 560 }) {
             style={{
               background: "rgba(255,255,255,0.06)", border: "1px solid rgba(255,255,255,0.1)",
               color: "#94a3b8", cursor: "pointer", fontSize: 16, lineHeight: 1,
-              width: 32, height: 32, borderRadius: 8, display: "flex", alignItems: "center", justifyContent: "center",
+              width: vw < 640 ? 44 : 32, height: vw < 640 ? 44 : 32, borderRadius: 8, display: "flex", alignItems: "center", justifyContent: "center",
               transition: "background 0.15s, color 0.15s",
             }}
             onMouseEnter={e => { e.currentTarget.style.background = "rgba(239,68,68,0.15)"; e.currentTarget.style.color = "#fca5a5"; }}

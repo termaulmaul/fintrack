@@ -23,9 +23,10 @@ const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 let browser: Browser;
 
 // Clipped = an interactive control whose box lies (even partly) outside the viewport.
-// Small = a visible control under 24px on either side (WCAG 2.5.8 minimum target).
-async function audit(page: Page) {
-  return page.evaluate(() => {
+// Small = a visible button/link under 44px on phones (touch-friendly), 24px elsewhere (WCAG 2.5.8 floor).
+const minTarget = (width: number) => (width < 640 ? 44 : 24);
+async function audit(page: Page, min: number) {
+  return page.evaluate((min: number) => {
     const vw = window.innerWidth;
     const overflow = document.documentElement.scrollWidth - vw;
     const controls = [...document.querySelectorAll("button, a, input, select, textarea")].filter(
@@ -38,10 +39,10 @@ async function audit(page: Page) {
     const small = controls
       .filter((e) => e.tagName === "BUTTON" || e.tagName === "A")
       .map((e) => ({ r: e.getBoundingClientRect(), label: (e.innerText || e.getAttribute("title") || "").trim().slice(0, 24) }))
-      .filter(({ r }) => r.width > 0 && (r.width < 24 || r.height < 24))
+      .filter(({ r }) => r.width > 0 && (r.width < min || r.height < min))
       .map(({ label }) => label);
     return { overflow, clipped, small, controls: controls.length };
-  });
+  }, min);
 }
 
 async function shot(page: Page, name: string) {
@@ -64,10 +65,11 @@ describe.skipIf(!ON)("FinTrack responsive review", () => {
         const page = await (await browser.newContext({ viewport: { width: vp.width, height: vp.height } })).newPage();
         await page.goto(BASE);
         await page.getByRole("button", { name: /Launch Dashboard/ }).waitFor({ timeout: TIMEOUT });
-        const a = await audit(page);
+        const a = await audit(page, minTarget(vp.width));
         await shot(page, `${vp.name}-login`);
         expect(a.overflow).toBeLessThanOrEqual(1);
         expect(a.clipped).toEqual([]);
+        if (vp.width < 640) expect(a.small).toEqual([]);
       },
       TIMEOUT,
     );
@@ -86,11 +88,12 @@ describe.skipIf(!ON)("FinTrack responsive review", () => {
         for (const tab of TABS) {
           await page.getByRole("tab", { name: tab }).click();
           await sleep(600);
-          const a = await audit(page);
+          const a = await audit(page, minTarget(vp.width));
           report[tab] = { overflow: a.overflow, clipped: a.clipped.length, small: a.small.length };
           await shot(page, `${vp.name}-${tab}`);
           expect(a.overflow, `${tab} overflows by ${a.overflow}px`).toBeLessThanOrEqual(1);
           expect(a.clipped, `${tab} has clipped controls`).toEqual([]);
+          if (vp.width < 640) expect(a.small, `${tab} has small touch targets`).toEqual([]);
         }
         console.log("RESPONSIVE", vp.name, JSON.stringify(report));
       },
