@@ -43,6 +43,7 @@ export default function Login({ onSuccess }) {
     <div style={{
       minHeight: '100vh',
       display: 'grid',
+      gridTemplateColumns: 'minmax(0, 1fr)',
       placeItems: 'center',
       padding: 'clamp(16px, 4vw, 48px)',
       position: 'relative',
