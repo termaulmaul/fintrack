@@ -1278,7 +1278,7 @@ function CatBadge({ cat, size = "sm" }) {
   if (!cat) return null;
   return (
     <span style={{
-      display: "inline-flex", alignItems: "center", gap: 4, padding: size === "sm" ? "2px 8px" : "4px 12px",
+      display: "inline-flex", alignItems: "center", gap: 4, padding: size === "sm" ? "2px 8px" : "4px 12px", whiteSpace: "nowrap",
       borderRadius: 999, fontSize: size === "sm" ? 11 : 13, fontWeight: 600,
       background: `${cat.color}22`, color: cat.color, border: `1px solid ${cat.color}44`,
     }}>
@@ -3112,7 +3112,7 @@ function TransactionsPage({ transactions, categories, onAdd, onEdit, onDelete, o
                     {label}<SortIcon col={key} />
                   </th>
                 ))}
-                <th style={thStyle}>Actions</th>
+                <th style={{ ...thStyle, position: "sticky", right: 0, background: "#0b1020", zIndex: 1 }}>Actions</th>
               </tr>
             </thead>
             <tbody>
@@ -3138,7 +3138,7 @@ function TransactionsPage({ transactions, categories, onAdd, onEdit, onDelete, o
                     <td style={tdStyle}>{tx.merchant || "—"}</td>
                     <td style={tdStyle}>{paymentLabel(tx.paymentMethod)}</td>
                     <td style={tdStyle}><span style={{ fontSize: 11, padding: "2px 6px", borderRadius: 6, background: "rgba(255,255,255,0.07)", color: "#94a3b8" }}>{tx.source}</span></td>
-                    <td style={tdStyle}>
+                    <td style={{ ...tdStyle, position: "sticky", right: 0, background: "#0b1020" }}>
                       <div style={{ display: "flex", gap: 6 }}>
                         <button onClick={() => { setEditTx(tx); setShowForm(true); }} style={{ background: "none", border: "none", color: "#6366f1", cursor: "pointer", fontSize: 16 }} title="Edit">✏️</button>
                         <button onClick={() => setConfirmDelete(tx.id)} style={{ background: "none", border: "none", color: "#ef4444", cursor: "pointer", fontSize: 16 }} title="Delete">🗑️</button>
