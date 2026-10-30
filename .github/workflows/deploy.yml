@@ -1,4 +1,4 @@
-name: Deploy Production (Vercel)
+name: Deploy Production (Supabase + Vercel)
 
 on:
   push:
@@ -10,7 +10,25 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  supabase:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Supabase CLI
+        uses: supabase/setup-cli@v1
+        with:
+          version: latest
+
+      - name: Push migrations
+        run: supabase db push --project-ref "$SUPABASE_PROJECT_REF"
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+          SUPABASE_PROJECT_REF: ${{ secrets.SUPABASE_PROJECT_REF }}
+
   deploy:
+    needs: supabase
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
