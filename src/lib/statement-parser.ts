@@ -325,18 +325,27 @@ export function extractLinesFromPages(pages: PageData[]): string[] {
   return allLines;
 }
 
-// Page footers (account no., city, page no., disclaimer) get concatenated into row text.
-function stripBcaFooter(s: string): string {
-  return s
-    .replace(/\s*NO\.\s*REKENING.*?MATA UANG\s*:\s*\w+/i, "")
-    .replace(/\s*NO\.\s*REKENING.*$/i, "")
-    .replace(/\s*R\s+e\s+k\s+e\s+n\s+i\s+n\s+g.*$/i, "")
-    .trim();
+// The account holder is printed at the start of each page header line, before "NO. REKENING".
+function detectBcaHolder(lines: string[]): string | null {
+  for (const l of lines) {
+    const m = l.match(/^([A-Z][A-Z .'-]{4,}?)\s+NO\.\s*REKENING\b/);
+    if (m) return m[1].trim();
+  }
+  return null;
 }
 
-function cleanBcaDescription(input: string[], isIncome: boolean): string {
+// Page footers (account no., city, page no., disclaimer, holder name) get concatenated into row text.
+function stripBcaFooter(s: string, holder: string | null): string {
+  const out = s
+    .replace(/\s*NO\.\s*REKENING.*?MATA UANG\s*:\s*\w+/i, "")
+    .replace(/\s*NO\.\s*REKENING.*$/i, "")
+    .replace(/\s*R\s+e\s+k\s+e\s+n\s+i\s+n\s+g.*$/i, "");
+  return (holder ? out.split(holder).join("") : out).trim();
+}
+
+function cleanBcaDescription(input: string[], isIncome: boolean, holder: string | null): string {
   // footer block is split over several text lines; drop the lines that are only footer
-  const rawLines = input.map(stripBcaFooter).filter((l) => !/HALAMAN\s*:|MATA UANG|PERUM\b/i.test(l));
+  const rawLines = input.map((l) => stripBcaFooter(l, holder)).filter((l) => !/HALAMAN\s*:|MATA UANG|PERUM\b/i.test(l));
   const combined = rawLines.join(" ");
   if (/BIAYA ADM/i.test(combined)) return "Biaya Adm";
   if (/QR\s+\d+|TRANSAKSI DEBIT.*QR/i.test(combined)) {
@@ -382,6 +391,9 @@ function cleanBcaDescription(input: string[], isIncome: boolean): string {
     } else {
       name = combined
         .replace(/\b(TRSF\s+E-BANKING\s+(?:DB|CR)|BI-FAST\s+(?:DB|CR)|TRANSAKSI\s+DEBIT)\b/gi, " ")
+        .replace(/\b(?:KR|DB)\s+INTERCHANGE\b/gi, " ")
+        .replace(/\b\d{1,3}(?:,\d{3})*\.\d{2}\b/g, " ")
+        .replace(/\b(?:DB|CR)\b/g, " ")
         .replace(/\b\d{4}\/[A-Z0-9]+\/[A-Z0-9]+\b/g, " ")
         .replace(/\b\d+\.00\b/g, " ")
         .replace(/TANGGAL\s*:\s*\d{2}\/\d{2}/gi, " ")
@@ -467,6 +479,7 @@ function cleanSeaBankDescription(raw: string, isIncome: boolean): string {
 // ============================================================================
 export function parseBcaPages(pages: PageData[]): StatementParseResult {
   const allLines = extractLinesFromPages(pages);
+  const holder = detectBcaHolder(allLines);
   const fullText = allLines.join(" ");
 
   let year = new Date().getFullYear();
@@ -517,7 +530,7 @@ export function parseBcaPages(pages: PageData[]): StatementParseResult {
 
   for (const g of rawGroups) {
     const combined = g.lines.join(" ");
-    const remarkText = stripBcaFooter(combined);
+    const remarkText = stripBcaFooter(combined, holder);
     const firstLine = g.lines[0];
     const isDb = /\bDB\b/i.test(firstLine) || /\bDB\b/i.test(combined);
 
@@ -544,7 +557,7 @@ export function parseBcaPages(pages: PageData[]): StatementParseResult {
       }
     }
 
-    const cleanDesc = cleanBcaDescription(g.lines, !isDb);
+    const cleanDesc = cleanBcaDescription(g.lines, !isDb, holder);
 
     if (balance != null) {
       runningBal = balance;

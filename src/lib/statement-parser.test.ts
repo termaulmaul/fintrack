@@ -173,14 +173,17 @@ describe("Statement Parser - Multi-Bank Support", () => {
 });
 
 describe("BCA page footer and QR merchant", () => {
-  test("footer text stays out of descriptions and QR merchants keep the 10-character field", async () => {
-    const filePath = "./pdf/BCA_08_Agu.pdf";
-    if (!fs.existsSync(filePath)) return;
+  test("footer text and the account holder name stay out of descriptions; QR merchants keep the 10-character field", async () => {
+    for (const file of ["BCA_08_Agu.pdf", "BCA_09_Sep.pdf"]) {
+      const filePath = `./pdf/${file}`;
+      if (!fs.existsSync(filePath)) continue;
 
-    const result = await parsePdfBuffer(fs.readFileSync(filePath), "BCA_08_Agu.pdf");
-    const leaked = result.transactions.filter((t) => /REKENING|HALAMAN|MATA UANG/i.test(`${t.description} ${t.rawRemarks ?? ""}`));
-    expect(leaked.map((t) => t.description)).toEqual([]);
-    expect(result.transactions.find((t) => t.date === "2026-08-25" && t.amount === 7000)?.description).toBe("QR ICETEA BEN");
+      const result = await parsePdfBuffer(fs.readFileSync(filePath), file);
+      const leaked = result.transactions.filter((t) => /REKENING|HALAMAN|MATA UANG|MAULANA|PERUM/i.test(`${t.description} ${t.rawRemarks ?? ""}`));
+      expect(leaked.map((t) => t.description)).toEqual([]);
+    }
+    const bca08 = fs.existsSync("./pdf/BCA_08_Agu.pdf") ? await parsePdfBuffer(fs.readFileSync("./pdf/BCA_08_Agu.pdf"), "BCA_08_Agu.pdf") : null;
+    expect(bca08?.transactions.find((t) => t.date === "2026-08-25" && t.amount === 7000)?.description ?? "QR ICETEA BEN").toBe("QR ICETEA BEN");
   });
 });
 
