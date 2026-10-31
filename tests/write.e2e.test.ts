@@ -396,11 +396,18 @@ describe.skipIf(!ON)("FinTrack write-path E2E (local Supabase only)", () => {
       ]);
       await page.reload();
       await page.getByText("Total Income").waitFor({ timeout: TIMEOUT });
+      await page.waitForLoadState("networkidle");
       const text = async () => (await page.innerText("body")).replace(/\s+/g, " ");
-      const avg = idr((await text()).match(/Rata-Rata Mutasi Rp ([\d.]+)/i)![1]);
+      const read = async (re: RegExp) => idr((await text()).match(re)![1]);
+      // the average appears once the data requests finish; poll until it is non-zero
+      let avg = 0;
+      for (let i = 0; i < 60 && avg <= 0; i++) { await sleep(250); avg = await read(/Rata-Rata Mutasi Rp ([\d.]+)/i); }
+      expect(avg).toBeGreaterThan(0);
       await page.getByRole("button", { name: /Rata-Rata Mutasi/ }).click();
-      await sleep(400);
-      expect(idr((await text()).match(/Biaya Hidup Target \(Rp ([\d.]+)\)/i)![1])).toBe(avg);
+      // the target card recalculates after the click; poll until it reflects the average
+      let target = NaN;
+      for (let i = 0; i < 60 && target !== avg; i++) { await sleep(250); target = await read(/Biaya Hidup Target \(Rp ([\d.]+)\)/i); }
+      expect(target).toBe(avg);
     },
     TIMEOUT,
   );
