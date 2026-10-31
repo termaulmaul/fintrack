@@ -286,4 +286,11 @@ describe("statement noise on fee remarks", () => {
   it("keeps the Biaya prefix of a fee remark that mentions a transaction keyword", () => {
     expect(sanitizeStatementNoise("Biaya penarikan tunai di ATM Link 1002534")).toBe("Biaya penarikan tunai di ATM Link 1002534");
   });
+  it("matches GoPay and ShopBack inside merchant strings such as VAP-GoPayID and PTSHOPBACK", () => {
+    const cats = [...CATEGORIES, { id: "ewallet", name: "E-Wallet Topup", type: "expense" as const }];
+    const gopay = "Transaksi e-Commerce VAP-GoPayID";
+    expect(inferCategory({ type: "expense", description: gopay }, cats, parseTransactionDescription(gopay)).categoryId).toBe("ewallet");
+    const shopback = "BI-FAST Masuk PTSHOPBACKMITRASEJAHTERA";
+    expect(inferCategory({ type: "income", description: shopback }, cats, parseTransactionDescription(shopback)).categoryId).toBe("cashback");
+  });
 });
